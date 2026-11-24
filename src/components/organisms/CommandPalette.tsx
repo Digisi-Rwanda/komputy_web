@@ -15,7 +15,7 @@ import type { RunStatus } from "@/types/domain";
 export interface CommandItem { group: string; label: string; href?: string; run?: () => void; icon?: IconName; status?: RunStatus; meta?: string }
 
 type Data = NonNullable<Awaited<ReturnType<typeof paletteData>>>;
-const PAGES: [string, string, IconName, keyof Data["can"] | null][] = [["Home", "/home", "home", null], ["ECL overview", "/ecl", "ecl", "ecl"], ["ECL runs", "/ecl/runs", "ecl", "ecl"], ["Lease register", "/leases/register", "leases", "leases"], ["Month end close", "/leases/close", "calendar", "leases"], ["Workspace admin", "/admin/overview", "admin", "admin"], ["Members", "/admin/members", "users", "admin"], ["Audit log", "/admin/audit", "admin", "admin"], ["Notifications", "/notifications", "bell", null], ["Account settings", "/account/profile", "user", null], ["Security", "/account/security", "user", null], ["Platform console", "/platform", "admin", "staff"]];
+const PAGES: [string, string, IconName, keyof Data["can"] | null][] = [["Product Hub", "/hub", "hub", null], ["ECL overview", "/ecl", "ecl", "ecl"], ["ECL runs", "/ecl/runs", "ecl", "ecl"], ["Lease register", "/leases/register", "leases", "leases"], ["Month end close", "/leases/close", "calendar", "leases"], ["Workspace admin", "/admin/overview", "admin", "admin"], ["Members", "/admin/members", "users", "admin"], ["Audit log", "/admin/audit", "admin", "admin"], ["Notifications", "/notifications", "bell", null], ["Account settings", "/account/profile", "user", null], ["Security", "/account/security", "user", null], ["Platform console", "/platform", "admin", "staff"]];
 
 /** Commands for what this person can do, their workspaces and (admins) people. Runs/leases join once the engine search exists (Phase 5). */
 export function buildCommands(d: Data | null, switchTo: (id: string, name: string) => void): CommandItem[] {
@@ -44,7 +44,7 @@ export function CommandPalette({ open, onOpenChange, commands: given }: { open: 
   const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
   useEffect(() => { if (open && !given) void paletteData().then(setData).catch(() => {}); }, [open, given]);
-  const commands = given ?? buildCommands(data, async (id, name) => { const r = await switchWorkspace(id); if (!r.ok) { toast.error("Couldn't switch workspace."); return; } toast.success(`Switched to ${name}`); router.push("/home"); router.refresh(); });
+  const commands = given ?? buildCommands(data, async (id, name) => { const r = await switchWorkspace(id); if (!r.ok) { toast.error("Couldn't switch workspace."); return; } toast.success(`Switched to ${name}`); router.push("/hub"); router.refresh(); });
   const groups = [...new Set(commands.map((c) => c.group))];
   const exec = (c: CommandItem, newTab: boolean) => {
     onOpenChange(false);

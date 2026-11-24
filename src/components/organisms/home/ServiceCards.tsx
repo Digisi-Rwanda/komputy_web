@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Lock } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { Badge } from "@/components/atoms/Badge";
 import { Icon } from "@/components/atoms/Icon";
@@ -55,12 +54,3 @@ export function LeasesCard({ e, summary }: { e: Entitlement; summary?: { liabili
 }
 
 /** HM2 compact upsell card for a service the workspace doesn't have. */
-export function LockedCard({ id, name, standard, line }: { id: string; name: string; standard: string; line: string }) {
-  return (
-    <section className={`${card} justify-between`}>
-      <header className="flex items-center gap-3"><span className="inline-flex size-9 items-center justify-center rounded-card bg-surface text-fg-muted"><Lock className="size-4" /></span><h2 className="flex-1 text-h4">{name} <span className="text-fg-muted">· {standard}</span></h2></header>
-      <p className="text-small text-fg-muted">{line}</p>
-      <div className="flex flex-wrap gap-2"><Button asChild size="sm"><Link href={`/locked/${id}`}>Start 14 day trial</Link></Button><Button asChild size="sm" variant="ghost"><Link href={`/services/${id}`}>Learn more</Link></Button></div>
-    </section>
-  );
-}

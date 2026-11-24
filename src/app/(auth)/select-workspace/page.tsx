@@ -17,7 +17,7 @@ async function Picker({ searchParams }: { searchParams: PageProps<"/select-works
     <AuthCard wide title={items.length ? "Choose a workspace" : "You're not in a workspace yet"} sub={`Signed in as ${p.email}`}>
       {one(q.error) === "suspended" && <p role="alert" className="mb-4 text-small text-negative">That workspace is suspended. Contact your account manager or choose another workspace.</p>}
       {one(q.error) === "not-a-member" && <p role="alert" className="mb-4 text-small text-negative">You&apos;re no longer a member of that workspace.</p>}
-      {items.length ? <WorkspacePicker items={items.map((i) => ({ ...i, lastOpened: i.role }))} next={one(q.next) || "/home"} />
+      {items.length ? <WorkspacePicker items={items.map((i) => ({ ...i, lastOpened: i.role }))} next={one(q.next) || "/hub"} />
         : <p className="text-small text-fg-muted">Ask an administrator to invite you, or create a workspace for your company.</p>}
       <div className="mt-6 flex justify-between border-t border-line pt-4 text-small">
         <Link href="/new-workspace" className="text-link hover:underline">Create a new workspace</Link>

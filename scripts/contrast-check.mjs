@@ -1,21 +1,28 @@
-// WCAG contrast of the theme tokens (src/app/globals.css :root). Fails on any pair under its minimum.
-// Usage: node scripts/contrast-check.mjs
+// WCAG contrast of the theme tokens in src/app/globals.css: the page (:root) and the navy sidebar (.theme-navy).
+// Fails on any pair under its minimum. Usage: node scripts/contrast-check.mjs
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(
   new URL("../src/app/globals.css", import.meta.url),
   "utf8",
 );
-const root = css.slice(
-  css.indexOf(":root {"),
-  css.indexOf("\n}\n", css.indexOf(":root {")),
-);
-const raw = Object.fromEntries(
-  [...root.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
-);
-const hex = (name) => {
+const block = (selector) => {
+  const at = css.indexOf(`${selector} {`);
+  return at < 0 ? "" : css.slice(at, css.indexOf("\n}\n", at));
+};
+const vars = (text) =>
+  Object.fromEntries(
+    [...text.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [
+      m[1],
+      m[2].trim(),
+    ]),
+  );
+const base = vars(block(":root"));
+const navy = { ...base, ...vars(block(".theme-navy")) };
+
+const hexIn = (raw, name) => {
   let v = raw[name];
-  for (let i = 0; i < 5 && v?.startsWith("var("); i++) v = raw[v.slice(6, -1)];
+  for (let i = 0; i < 6 && v?.startsWith("var("); i++) v = raw[v.slice(6, -1)];
   if (!/^#[0-9a-f]{6}$/i.test(v ?? ""))
     throw new Error(`--${name} is not a solid hex colour: ${v}`);
   return v;
@@ -26,40 +33,51 @@ const lum = (h) => {
     .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 };
-const ratio = (a, b) => {
-  const [x, y] = [lum(hex(a)), lum(hex(b))].sort((p, q) => q - p);
-  return (x + 0.05) / (y + 0.05);
-};
 
 const TEXT = 4.5,
   UI = 3;
-const pairs = [];
+let bad = 0,
+  total = 0;
+const check = (label, raw, list) => {
+  for (const [a, b, min] of list) {
+    total++;
+    const [x, y] = [lum(hexIn(raw, a)), lum(hexIn(raw, b))].sort(
+      (p, q) => q - p,
+    );
+    const r = (x + 0.05) / (y + 0.05);
+    if (r < min) {
+      bad++;
+      console.log(`FAIL ${label}${a} on ${b}: ${r.toFixed(2)} (needs ${min})`);
+    }
+  }
+};
+
+const page = [];
 for (const fg of ["fg", "fg-body", "fg-muted", "fg-subtle", "link"])
   for (const bg of [
     "canvas",
     "canvas-deep",
     "raised",
-    "sidebar",
     "surface",
     "surface-hover",
     "secondary",
+    "secondary-hover",
   ])
-    pairs.push([fg, bg, TEXT]);
-for (const s of ["positive", "warning", "negative", "info"]) {
-  pairs.push([s, `${s}-tint`, TEXT], [s, "raised", TEXT], [s, "canvas", TEXT]);
-}
-pairs.push(
+    page.push([fg, bg, TEXT]);
+for (const s of ["positive", "warning", "negative", "info"])
+  page.push([s, `${s}-tint`, TEXT], [s, "raised", TEXT], [s, "canvas", TEXT]);
+page.push(
   ["fg", "neutral-tint", TEXT],
   ["fg-muted", "neutral-tint", TEXT],
   ["fg", "selected", TEXT],
 );
-pairs.push(
+page.push(
   ["primary-fg", "primary", TEXT],
   ["primary-fg", "primary-hover", TEXT],
   ["secondary-fg", "secondary", TEXT],
   ["secondary-fg", "secondary-hover", TEXT],
 );
-pairs.push(
+page.push(
   ["fg-inverse", "accent", TEXT],
   ["fg-inverse", "negative", TEXT],
   ["fg-inverse", "fg", TEXT],
@@ -72,20 +90,32 @@ for (const c of [
   "chart-5",
   "chart-6",
 ])
-  pairs.push([c, "canvas", UI], [c, "raised", UI]);
-pairs.push(
+  page.push([c, "canvas", UI], [c, "raised", UI]);
+page.push(
   ["focus", "canvas", UI],
   ["focus", "raised", UI],
   ["accent", "raised", UI],
 );
+check("", base, page);
 
-let bad = 0;
-for (const [a, b, min] of pairs) {
-  const r = ratio(a, b);
-  if (r < min) {
-    bad++;
-    console.log(`FAIL ${a} on ${b}: ${r.toFixed(2)} (needs ${min})`);
-  }
-}
-console.log(`${pairs.length - bad} of ${pairs.length} pairs pass`);
+const side = [];
+for (const fg of [
+  "fg",
+  "fg-body",
+  "fg-muted",
+  "fg-subtle",
+  "link",
+  "positive",
+  "warning",
+])
+  for (const bg of ["sidebar", "surface", "surface-hover", "raised"])
+    side.push([fg, bg, TEXT]);
+side.push(
+  ["positive", "positive-tint", TEXT],
+  ["warning", "warning-tint", TEXT],
+  ["focus", "sidebar", UI],
+);
+check("[navy sidebar] ", navy, side);
+
+console.log(`${total - bad} of ${total} pairs pass`);
 process.exit(bad ? 1 : 0);

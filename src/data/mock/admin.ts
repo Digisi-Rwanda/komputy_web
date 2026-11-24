@@ -13,14 +13,14 @@ export type { AccessRequest };
 export const requests: AccessRequest[] = [
   { id: "rq1", who: "Jean Habimana", initials: "JH", title: "Jean Habimana asked for Lease Accounting access", meta: "Role requested: Reviewer · “I review month end close for the property portfolio.”", age: "2 h ago", kind: "grant", current: "ECL Reviewer · Leases Reviewer", requested: "Lease Accounting · Reviewer" },
   { id: "rq2", who: "Eric Uwase", initials: "EU", title: "Eric Uwase asked for the Reviewer role in ECL", meta: "Currently Analyst", age: "Yesterday", kind: "role", note: "Eric submitted RUN 0143. He won't be able to approve it (segregation of duties).", current: "ECL Analyst · Leases no access", requested: "ECL · Reviewer" },
-  { id: "rq3", who: "Grace Ineza", initials: "GI", title: "Grace Ineza asked for Tax Provision", meta: "Service not active in this workspace", age: "3 days ago", kind: "service", current: "ECL Viewer · Leases Auditor", requested: "Tax Provision" },
+  { id: "rq3", who: "Grace Ineza", initials: "GI", title: "Grace Ineza asked for Credit Score Modeling", meta: "Service not active in this workspace", age: "3 days ago", kind: "service", current: "ECL Viewer · Leases Auditor", requested: "Credit Score Modeling" },
 ];
 
 export const services = [
   { id: "ecl", name: "Expected Credit Loss (IFRS 9)", state: ["positive", "Active"] as [Tone, string], dates: "Contract 1 Jan 2026 to 31 Dec 2026 · Ref KCB 2026 ECL", meters: [["Runs this month", 7, 20], ["Loans per run limit", 250000, 0]] as [string, number, number][] },
   { id: "leases", name: "Lease Accounting (IFRS 16)", state: ["warning", "Trial"] as [Tone, string], dates: "Started 2 Nov 2026 · ends 16 Nov 2026 (9 days left)", meters: [["Active leases", 8, 10], ["Entities", 1, 1]] as [string, number, number][] },
 ];
-export const notEnabled = ["Lease Planning & Analytics", "Document Intelligence", "ERP Connect"];
+export const notEnabled = ["Credit Score Modeling", "IFRS 17 Insurance Contracts"];
 export const requestHistory = [["Request full access · Lease Accounting", "info", "Contacted", "by M. Achieng · 8 Nov"], ["Increase runs to 30/month · ECL", "positive", "Won ✓", "3 Oct"]] as [string, Tone, string, string][];
 
 export const supportRequest = { who: "J. Kamau (Komputy Support)", reason: "Investigate failed run RUN 0136 reconciliation check 4.", duration: "2 hours", age: "10 min ago" };

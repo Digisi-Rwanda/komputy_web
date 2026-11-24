@@ -105,9 +105,9 @@ export function Sidebar({ nav, footer = [], workspace, workspaces = [], roles, u
   };
 
   return (
-    <aside aria-label="Sidebar" className={cn("flex h-full shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-base", collapsed ? "w-sidebar-collapsed" : "w-sidebar")}>
+    <aside aria-label="Sidebar" className={cn("theme-navy flex h-full shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-base", collapsed ? "w-sidebar-collapsed" : "w-sidebar")}>
       <div className={cn("flex h-topbar shrink-0 items-center gap-1 px-3", collapsed && "justify-center px-0")}>
-        {collapsed ? <Link href="/home" aria-label="Home"><Logo wordmark={false} /></Link> : header ?? (workspace && <WorkspaceSwitcher current={workspace} workspaces={workspaces} roles={roles} staff />)}
+        {collapsed ? <Link href="/hub" aria-label="Product Hub"><Logo wordmark={false} /></Link> : header ?? (workspace && <WorkspaceSwitcher current={workspace} workspaces={workspaces} roles={roles} staff />)}
         {mode === "auto" && !collapsed && (
           <button type="button" aria-label="Collapse sidebar" title="Collapse sidebar" onClick={() => setCollapsedPref(true)} className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-fg-muted hover:bg-surface hover:text-fg">
             <PanelLeftClose className="size-4" />

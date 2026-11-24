@@ -116,49 +116,29 @@ export const SERVICE_PAGES: Record<ServiceId, LiveServicePage | SoonServicePage>
     faq: [
       { q: "Can I import leases in bulk?", a: "Yes. Upload a spreadsheet (up to 10,000 rows), map columns, fix issues and commit as drafts for approval." },
       { q: "Which standards are supported?", a: "IFRS 16 for lessees, including short term and low value exemptions, modifications and remeasurements." },
-      { q: "Can journals post to our ERP?", a: "Today you export balanced journals and record the ERP reference. Direct posting arrives with ERP Connect." },
+      { q: "Can journals post to our ERP?", a: "Today you export balanced journals and record the ERP reference. Direct ERP posting is on our roadmap." },
       { q: "Is there an API?", a: "Not yet publicly. Talk to us if you need one for your integration." },
     ],
     cta: { title: "Close your next month without the spreadsheet.", sub: "Free for 14 days with 10 leases. No card required." },
   },
-  tax: {
-    kind: "soon", id: "tax", icon: "tax",
-    title: "Tax provision, straight from your ECL and lease balances.",
-    sub: "Deferred tax schedules for IAS 12, built on the numbers you've already signed off.",
+  "credit-score": {
+    kind: "soon", id: "credit-score", icon: "credit-score",
+    title: "Credit scorecards your risk committee can trust.",
+    sub: "Build, calibrate and deploy credit scorecards to support credit assessment, pricing and portfolio monitoring.",
     willDo: [
-      { icon: "sheet", title: "Temporary differences from ECL and leases", body: "Identify and track taxable and deductible differences across your IFRS 9 and IFRS 16 data." },
-      { icon: "refresh", title: "Deferred tax roll forward", body: "Accurate roll forwards with full audit trails and version history." },
-      { icon: "file", title: "Disclosure notes", body: "Consistent, reconciled figures for your financial statements." },
+      { icon: "layers", title: "Scorecard development", body: "Variable selection, binning and weights of evidence on your own loan history." },
+      { icon: "gauge", title: "Calibration and validation", body: "Probability of default calibration with discrimination and stability tests." },
+      { icon: "ecl", title: "Portfolio monitoring", body: "Score distributions, drift and overrides tracked over time." },
     ],
   },
-  "lease-planning": {
-    kind: "soon", id: "lease-planning", icon: "workflow",
-    title: "Plan your lease portfolio before you sign.",
-    sub: "Scenario modelling, renewals and lease versus buy on the same data as your IFRS 16 register.",
+  ifrs17: {
+    kind: "soon", id: "ifrs17", icon: "ifrs17",
+    title: "Insurance contracts under IFRS 17, measured and reported.",
+    sub: "Measure, account for and report insurance contracts in compliance with IFRS 17.",
     willDo: [
-      { icon: "workflow", title: "Scenario modelling", body: "See the P&L and balance sheet effect of renewals and exits." },
-      { icon: "ecl", title: "Portfolio analysis", body: "Cost per site, expiry walls and concentration." },
-      { icon: "calendar", title: "Renewal pipeline", body: "Never miss an option date again." },
-    ],
-  },
-  "doc-intel": {
-    kind: "soon", id: "doc-intel", icon: "file",
-    title: "Lease and loan terms, read from the documents.",
-    sub: "Extract dates, payments and clauses from contracts, with citations you can verify.",
-    willDo: [
-      { icon: "file", title: "Contract analysis", body: "Key terms pulled from PDFs and scans." },
-      { icon: "search", title: "Clause extraction", body: "Options, escalations and penalties, each with its source." },
-      { icon: "check-circle", title: "Review before import", body: "Nothing enters the register without your approval." },
-    ],
-  },
-  erp: {
-    kind: "soon", id: "erp", icon: "external",
-    title: "Post approved journals to your ERP, once.",
-    sub: "Secure transfer of balanced journals with a full reconciliation log.",
-    willDo: [
-      { icon: "send", title: "Secure transfer", body: "Approved batches only, posted exactly once." },
-      { icon: "check-circle", title: "Reconciliation logs", body: "Every posting matched to its ERP document number." },
-      { icon: "settings", title: "Common ERPs", body: "SAP, Oracle, Dynamics and CSV based systems." },
+      { icon: "layers", title: "Grouping and measurement", body: "Portfolios, cohorts and the general, premium allocation and variable fee approaches." },
+      { icon: "refresh", title: "CSM roll forward", body: "Contractual service margin movements with a full audit trail." },
+      { icon: "file", title: "Disclosure notes", body: "Reconciled figures for your financial statements." },
     ],
   },
 };

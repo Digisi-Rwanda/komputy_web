@@ -2,7 +2,7 @@ import type { NavItem } from "@/types/ui";
 
 // Single source of truth for app + platform navigation (sidebar, breadcrumbs, command palette).
 export const APP_NAV: NavItem[] = [
-  { label: "Home", href: "/home", icon: "home" },
+  { label: "Product Hub", href: "/hub", icon: "hub" },
   {
     label: "Expected Credit Loss", href: "/ecl", icon: "ecl",
     children: [
@@ -28,12 +28,16 @@ export const APP_NAV: NavItem[] = [
       { label: "Setup", href: "/leases/setup" },
     ],
   },
-  { label: "Tax Provision", href: "/locked/tax", icon: "tax", badge: "Soon" },
+  { label: "Credit Score Modeling", href: "/locked/credit-score", icon: "credit-score", badge: "Soon" },
+  { label: "IFRS 17", href: "/locked/ifrs17", icon: "ifrs17", badge: "Soon" },
 ];
 
+// Workspace administration (Platform Blueprint: Users & Access, Subscriptions, Settings, Audit Logs).
 export const APP_NAV_FOOTER: NavItem[] = [
-  { label: "Activity", href: "/activity", icon: "activity" },
-  { label: "Admin", href: "/admin", icon: "admin" },
+  { label: "Users & Access", href: "/admin/members", icon: "users" },
+  { label: "Subscriptions", href: "/admin/services", icon: "services" },
+  { label: "Settings", href: "/admin/profile", icon: "settings" },
+  { label: "Audit Logs", href: "/admin/audit-log", icon: "audit" },
   { label: "Help", href: "/help", icon: "help" },
 ];
 

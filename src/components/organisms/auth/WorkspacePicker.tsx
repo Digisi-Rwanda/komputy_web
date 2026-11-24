@@ -13,7 +13,7 @@ import type { Workspace } from "@/types/domain";
 export interface PickerItem { ws: Workspace; role: string; lastOpened: string; suspended?: boolean }
 
 /** A5: searchable workspace cards (radio), service chips with state, remember choice. */
-export function WorkspacePicker({ items, next = "/home" }: { items: PickerItem[]; next?: string }) {
+export function WorkspacePicker({ items, next = "/hub" }: { items: PickerItem[]; next?: string }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(items[0]?.ws.id);
   const list = items.filter((i) => i.ws.name.toLowerCase().includes(q.toLowerCase()));

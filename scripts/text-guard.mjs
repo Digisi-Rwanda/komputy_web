@@ -3,7 +3,7 @@
 // With GUARD_EMAIL and GUARD_PASSWORD (a seeded workspace owner) it also signs in and checks the app screens.
 // With GUARD_BROWSER=1 it reads the text a real browser shows after rendering (catches client-only text).
 const BASE = process.argv[2] ?? process.env.GUARD_BASE ?? "http://localhost:3000";
-const PAGES = ["/", "/pricing", "/contact", "/security", "/updates", "/services/ecl", "/services/leases", "/services/tax",
+const PAGES = ["/", "/pricing", "/contact", "/security", "/updates", "/services/ecl", "/services/leases",
   "/legal/terms", "/legal/privacy", "/legal/dpa", "/legal/cookies", "/sign-in", "/sign-up", "/forgot-password"];
 // Allowed: customer data shown verbatim in demos (loan and customer IDs), email addresses, the date format users type.
 const ALLOW = [/^(LN|CU)-[\w-]+$/, /^YYYY-MM(-DD)?$/, /_/, /^ws-[a-z]+$/]; // loan/customer IDs, file names, demo seed workspace ids
@@ -14,7 +14,7 @@ const visibleText = (html) => html
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#x27;|&apos;/g, "'").replace(/&quot;/g, '"')
   .replace(/\S+@\S+\.\w+/g, " ");
 
-const APP = ["/home", "/ecl", "/ecl/runs", "/ecl/results", "/ecl/reports", "/ecl/setup/segments", "/leases", "/leases/register",
+const APP = ["/hub", "/ecl", "/ecl/runs", "/ecl/results", "/ecl/reports", "/ecl/setup/segments", "/leases", "/leases/register",
   "/leases/inbox", "/leases/journals", "/leases/close", "/leases/imports", "/leases/reports", "/admin/overview", "/admin/members",
   "/admin/services", "/admin/requests", "/admin/profile", "/admin/security", "/admin/audit-log", "/account/profile",
   "/account/security", "/account/notifications", "/account/appearance", "/notifications", "/activity", "/help",

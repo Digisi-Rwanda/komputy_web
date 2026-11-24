@@ -51,7 +51,7 @@ export async function platformOverview() {
   const [{ mrr }] = await db.select({ mrr: sql<number>`coalesce(sum(${schema.tenants.mrrCents}),0)::int` }).from(schema.tenants).where(and(isNull(schema.tenants.deletedAt), eq(schema.tenants.status, "active")));
   const soon = workspaces.filter((w) => w.trialEnds && (Date.parse(w.trialEnds) - Date.now()) / 864e5 <= 7).sort((a, b) => a.trialEnds!.localeCompare(b.trialEnds!));
   const count = (svc: string, state?: string) => ents.filter((e) => e.service === svc && (!state || e.state === state)).reduce((a, e) => a + e.n, 0);
-  const NAMES: Record<string, string> = { tax: "Tax Provision", "lease-planning": "Lease Planning", "doc-intel": "Document Intelligence", erp: "ERP Connect" };
+  const NAMES: Record<string, string> = { "credit-score": "Credit Score Modeling", ifrs17: "IFRS 17 Insurance Contracts" };
   return {
     stats: [
       ["Workspaces", String(workspaces.length), `+${newThisMonth} this month`, ""], ["Active trials", String(count("ecl", "trial") + count("leases", "trial")), "", ""],

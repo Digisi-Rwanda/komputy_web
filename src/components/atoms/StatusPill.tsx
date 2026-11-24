@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { toneVariants, type Tone } from "@/components/atoms/Badge";
@@ -32,12 +33,15 @@ export const SERVICE_STATE: Record<ServiceState, [Tone, string]> = {
   suspended: ["negative", "Suspended"],
   expired: ["neutral", "Expired"],
   requested: ["info", "Requested"],
-  locked: ["neutral", "Not active"],
+  locked: ["neutral", "Locked"],
   "coming-soon": ["neutral", "Coming soon"],
 };
 
 export const RunStatusPill = ({ status }: { status: RunStatus }) => <StatusPill tone={RUN_STATUS[status][0]}>{RUN_STATUS[status][1]}</StatusPill>;
-export const ServiceStatePill = ({ state }: { state: ServiceState }) => <StatusPill tone={SERVICE_STATE[state][0]}>{SERVICE_STATE[state][1]}</StatusPill>;
+// Board styles: Active is mint with a teal dot; Locked carries a lock.
+export const ServiceStatePill = ({ state }: { state: ServiceState }) => (
+  <StatusPill tone={SERVICE_STATE[state][0]} icon={state === "locked" ? <Lock aria-hidden /> : state === "active" ? <span aria-hidden className="size-1.5 rounded-full bg-accent" /> : undefined}>{SERVICE_STATE[state][1]}</StatusPill>
+);
 
 const STAGE_TONE: Record<Stage, Tone> = { 1: "positive", 2: "warning", 3: "negative" };
 export const stageDot: Record<Stage, string> = { 1: "bg-stage-1", 2: "bg-stage-2", 3: "bg-stage-3" };

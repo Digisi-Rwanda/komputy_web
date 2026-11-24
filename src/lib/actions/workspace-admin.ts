@@ -35,7 +35,7 @@ export const setWorkspaceLogo = mutate({
 /** CA4 levers: every change to entitlements is a request to Komputy (client entitlements are read-only). */
 export const requestService = mutate({
   action: "services.request",
-  schema: z.object({ kind: z.enum(["capacity", "access", "extend", "waitlist"]), service: z.enum(["ecl", "leases", "tax", "lease-planning", "doc-intel", "erp"]), need: z.string().max(40).optional(), amount: z.number().int().positive().max(100000).optional(), note: z.string().max(1000).optional() }),
+  schema: z.object({ kind: z.enum(["capacity", "access", "extend", "waitlist"]), service: z.enum(["ecl", "leases", "credit-score", "ifrs17"]), need: z.string().max(40).optional(), amount: z.number().int().positive().max(100000).optional(), note: z.string().max(1000).optional() }),
   run: async ({ p, input, tx, audit }) => {
     const [t] = await tx.select({ name: schema.tenants.name }).from(schema.tenants).where(eq(schema.tenants.id, p.tenantId!));
     const open = await tx.select({ id: schema.accessRequests.id }).from(schema.accessRequests).where(and(eq(schema.accessRequests.tenantId, p.tenantId!), eq(schema.accessRequests.scope, "platform"), eq(schema.accessRequests.kind, input.kind === "extend" ? "trial" : input.kind), eq(schema.accessRequests.service, input.service), eq(schema.accessRequests.status, "new")));

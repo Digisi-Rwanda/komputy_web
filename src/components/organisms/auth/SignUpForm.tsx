@@ -83,7 +83,8 @@ export function SignUpForm({ preselect }: { preselect?: string }) {
         <CardMultiSelector label="Services to try" value={services} onChange={setServices} options={[
           { value: "ecl", title: "Expected Credit Loss", description: "IFRS 9", icon: <Icon name="ecl" /> },
           { value: "leases", title: "Lease Accounting", description: "IFRS 16", icon: <Icon name="leases" /> },
-          { value: "tax", title: "Tax Provision", description: "IAS 12", icon: <Icon name="tax" />, badge: <Badge>Soon</Badge>, disabled: true },
+          { value: "credit-score", title: "Credit Score Modeling", description: "Credit risk and scoring", icon: <Icon name="credit-score" />, badge: <Badge>Soon</Badge>, disabled: true },
+          { value: "ifrs17", title: "Insurance Contracts", description: "IFRS 17", icon: <Icon name="ifrs17" />, badge: <Badge>Soon</Badge>, disabled: true },
         ]} />
         <p className="text-micro text-fg-muted">Choose one or more. You can add others later.</p>
         {err.service && <p role="alert" className="text-micro text-negative">{err.service}</p>}

@@ -3,7 +3,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const isEmail = (v: string) => EMAIL.test(v.trim());
 
-export const SERVICE_IDS = ["ecl", "leases", "lease-planning", "tax", "doc-intel", "erp"] as const;
+export const SERVICE_IDS = ["ecl", "leases", "credit-score", "ifrs17"] as const;
 export const TOPICS = ["sales", "quote", "waitlist", "design-partner", "support"] as const;
 
 export interface ContactInput {

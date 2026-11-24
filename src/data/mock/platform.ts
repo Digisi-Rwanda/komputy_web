@@ -5,7 +5,7 @@ export type { Lead, PWorkspace, Stage };
 export const TODAY_LABEL = "11 Nov 2026";
 export const stats = [["Workspaces", "128", "+6 this month", ""], ["Active trials", "17", "", ""], ["Trials ending ≤ 7 days", "5", "", "bg-warning"], ["Open requests", "6", "", "bg-info"], ["Paying workspaces", "74", "", ""], ["MRR (manual)", "USD 61,400", "", ""]] as const;
 export const adoption = [["Expected Credit Loss", 96, "Active 68 · Trial 11"], ["Lease Accounting", 41, "Active 22 · Trial 6"]] as const;
-export const waitlist = [["Tax Provision", 23], ["Lease Planning", 15], ["Document Intelligence", 31], ["ERP Connect", 12]] as const;
+export const waitlist = [["Credit Score Modeling", 23], ["IFRS 17 Insurance Contracts", 15]] as const;
 export const byState = [
   { m: "Jun", trial: 9, active: 58, suspended: 2, expired: 3 }, { m: "Jul", trial: 11, active: 61, suspended: 2, expired: 4 }, { m: "Aug", trial: 12, active: 64, suspended: 3, expired: 4 },
   { m: "Sep", trial: 14, active: 67, suspended: 2, expired: 5 }, { m: "Oct", trial: 15, active: 71, suspended: 3, expired: 5 }, { m: "Nov", trial: 17, active: 74, suspended: 3, expired: 6 },
@@ -28,8 +28,8 @@ export const AMS = ["M. Achieng", "J. Kamau", "T. Bizimana"];
 
 export const leads: Lead[] = [
   { id: "REQ-0231", stage: "new", type: "Quote", company: "Coastal Credit Ltd", services: ["ECL"], size: "40k loans/run", source: "From pricing calculator", age: "3 d", contact: "Amina Said · a.said@coastalcredit.tz", message: "We report quarterly to the Bank of Tanzania and need IFRS 9 staging." },
-  { id: "REQ-0233", stage: "new", type: "Forwarded", company: "Grace Ineza (Kivu)", services: ["Tax Provision"], size: "Forwarded by a member", source: "Kivu admin", age: "1 d", workspace: "ws-kivu" },
-  { id: "REQ-0234", stage: "new", type: "Waitlist", company: "Waitlist: 4 sign ups", services: ["Document Intelligence"], size: "4 workspaces", source: "Locked screens", age: "2 d" },
+  { id: "REQ-0233", stage: "new", type: "Forwarded", company: "Grace Ineza (Kivu)", services: ["Credit Score Modeling"], size: "Forwarded by a member", source: "Kivu admin", age: "1 d", workspace: "ws-kivu" },
+  { id: "REQ-0234", stage: "new", type: "Waitlist", company: "Waitlist: 4 sign ups", services: ["IFRS 17 Insurance Contracts"], size: "4 workspaces", source: "Locked screens", age: "2 d" },
   { id: "REQ-0219", stage: "contacted", type: "Full access", company: "Kivu Commercial Bank", services: ["Leases"], size: "250 leases", source: "Trial banner", age: "4 d", assignee: "M. Achieng", workspace: "ws-kivu", contact: "Aline Mugisha · a.mugisha@kivubank.rw · +250 788 000 114", message: "We'd like to move Lease Accounting to full access before our December close." },
   { id: "REQ-0214", stage: "negotiating", type: "Activate", company: "Northgate Leasing", services: ["Leases"], size: "3 entities", source: "Sales call", age: "9 d", assignee: "M. Achieng", workspace: "ws-northgate" },
   { id: "REQ-0205", stage: "won", type: "More capacity", company: "Lakeshore Microfinance", services: ["ECL"], size: "10 → 20 runs", source: "Request more drawer", age: "6 d", assignee: "J. Kamau", workspace: "ws-lakeshore" },
@@ -37,7 +37,7 @@ export const leads: Lead[] = [
 ];
 export const STAGES: [Stage, string][] = [["new", "New"], ["contacted", "Contacted"], ["negotiating", "Negotiating"], ["won", "Won (30 days)"], ["lost", "Lost"]];
 
-export const serviceCatalog = [["Expected Credit Loss", "live"], ["Lease Accounting", "live"], ["Lease Planning & Analytics", "soon"], ["Tax Provision", "soon"], ["Document Intelligence", "soon"], ["ERP Connect", "soon"]] as [string, string][];
+export const serviceCatalog = [["Expected Credit Loss", "live"], ["Lease Accounting", "live"], ["Credit Score Modeling", "soon"], ["IFRS 17 Insurance Contracts", "soon"]] as [string, string][];
 export const trialDefaults = [["Expected Credit Loss", "3 runs · 5,000 loans/run · 14 days"], ["Lease Accounting", "10 leases · 1 entity · 14 days"]] as const;
 
 export const people = [

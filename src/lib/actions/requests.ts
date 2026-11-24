@@ -40,7 +40,7 @@ export const decideRequest = mutate({
     if (r.requesterId) await notify([r.requesterId], {
       event: "requests", kind: "access", tenantId: p.tenantId!,
       title: input.decision === "approved" ? `Your request was approved: ${d.requested}` : input.decision === "declined" ? `Your request was declined: ${d.requested}` : `Your request was forwarded to Komputy`,
-      body: input.reply ? `${p.name}: “${input.reply}”` : `by ${p.name}`, href: "/home",
+      body: input.reply ? `${p.name}: “${input.reply}”` : `by ${p.name}`, href: "/hub",
     }, tx);
     await audit(`request.${input.decision}`, { requestId: r.id, kind: r.kind, service: r.service, requested: d.requested });
   },

@@ -3,12 +3,12 @@ import type { IconName } from "@/components/atoms/Icon";
 import type { ServiceId } from "@/types/domain";
 
 export const hero = {
-  announcement: { tag: "NEW", text: "ECL engine v1.3: seven reconciliation checks on every run", href: "/updates#v1-3" },
-  title: "IFRS reporting, from upload to sign off.",
-  sub: "Expected credit loss and lease accounting for finance and risk teams. Validated inputs, reproducible runs, an audit trail on every number.",
-  primary: { label: "Start free trial", href: "/sign-up" },
-  secondary: { label: "Talk to sales", href: "/contact" },
-  checks: ["14 day trial", "No card required", "Sample data included"],
+  eyebrow: "FINANCIAL OPERATIONS, SIMPLIFIED",
+  title: "More time for impact. Less time on complexity.",
+  sub: "Automate complex calculations, simplify reporting and manage key financial processes in one secure platform.",
+  primary: { label: "Book a Demo", href: "/contact?topic=demo" },
+  secondary: { label: "Explore Products", href: "#services" },
+  checks: ["IFRS 9 and IFRS 16 live", "14 day trial", "Sample data included"],
 };
 
 export const trust: { icon: IconName; label: string }[] = [
@@ -41,10 +41,8 @@ export const servicesSection = {
 export const serviceCards: Record<ServiceId, { icon: IconName; ticks: [string, string]; cta: string }> = {
   ecl: { icon: "ecl", ticks: ["PD transition matrices", "Collateral aware LGD"], cta: "Explore ECL" },
   leases: { icon: "calendar", ticks: ["Lease register & approvals", "Modifications with history"], cta: "Explore Leases" },
-  "lease-planning": { icon: "workflow", ticks: ["Scenario modelling", "Portfolio analysis"], cta: "Join waitlist" },
-  tax: { icon: "tax", ticks: ["Tax rate scenarios", "Deferred tax roll forward"], cta: "Join waitlist" },
-  "doc-intel": { icon: "file", ticks: ["Contract analysis", "Clause extraction"], cta: "Join waitlist" },
-  erp: { icon: "external", ticks: ["Secure transfer", "Reconciliation logs"], cta: "Join waitlist" },
+  "credit-score": { icon: "credit-score", ticks: ["Scorecard development", "Calibration and monitoring"], cta: "Register interest" },
+  ifrs17: { icon: "ifrs17", ticks: ["Measurement models", "CSM roll forward"], cta: "Register interest" },
 };
 
 export const howItWorks = {

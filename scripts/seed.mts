@@ -12,7 +12,7 @@ import * as platform from "@/data/mock/platform";
 export const DEMO_PASSWORD = "Komputy-Demo-2026";
 const days = (n: number) => new Date(Date.now() + n * 864e5);
 // Display names in the mocks → ServiceId used everywhere else (types/domain.ts).
-const SERVICE_ID: Record<string, string> = { ECL: "ecl", Leases: "leases", "Tax Provision": "tax", "Document Intelligence": "doc-intel", "Lease Planning": "lease-planning", "ERP Connect": "erp" };
+const SERVICE_ID: Record<string, string> = { ECL: "ecl", Leases: "leases", "Credit Score Modeling": "credit-score", "IFRS 17 Insurance Contracts": "ifrs17" };
 
 const people: { key: string; name: string; email: string; title?: string; staff?: string; mfa?: boolean }[] = [
   ...mock.members.map((m) => ({ key: m.id, name: m.name, email: m.email, title: m.title, mfa: m.mfa })),
@@ -87,7 +87,7 @@ await db.transaction(async (tx) => {
   for (const [i, r] of admin.requests.entries()) {
     const requester = mock.members.find((m) => m.name === r.who)!;
     await tx.insert(schema.accessRequests).values({ id: ulid(), code: `REQ-30${40 + i}`, tenantId: "ws-kivu", requesterId: uid.get(requester.id)!, kind: reqKind[r.kind], scope: "member", status: "open",
-      service: r.kind === "service" ? "tax" : r.requested.startsWith("Lease") ? "leases" : "ecl", details: { title: r.title, meta: r.meta, note: r.note, current: r.current, requested: r.requested }, createdAt: days(-[0.1, 1, 3][i]) });
+      service: r.kind === "service" ? "credit-score" : r.requested.startsWith("Lease") ? "leases" : "ecl", details: { title: r.title, meta: r.meta, note: r.note, current: r.current, requested: r.requested }, createdAt: days(-[0.1, 1, 3][i]) });
   }
   const kindOf: Record<string, string> = { Quote: "quote", Trial: "trial", "More capacity": "capacity", Waitlist: "waitlist", Forwarded: "service", "Full access": "access", Activate: "access" };
   for (const l of platform.leads) {

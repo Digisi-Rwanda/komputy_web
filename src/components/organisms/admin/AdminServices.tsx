@@ -16,7 +16,7 @@ import type { ServiceCard } from "@/server/dal/workspace-admin";
 import type { Tone } from "@/types/ui";
 
 /** CA4: entitlements are read-only for the client; every lever is a request to Komputy. */
-const WAITLIST: [string, "tax" | "lease-planning" | "doc-intel" | "erp"][] = [["Lease Planning & Analytics", "lease-planning"], ["Document Intelligence", "doc-intel"], ["ERP Connect", "erp"]];
+const WAITLIST: [string, "credit-score" | "ifrs17"][] = [["Credit Score Modeling", "credit-score"], ["IFRS 17 Insurance Contracts", "ifrs17"]];
 
 export function Services({ cards, history, accountManager }: { cards: ServiceCard[]; history: [string, Tone, string, string][]; accountManager?: { name: string; email: string } }) {
   const router = useRouter();
@@ -50,11 +50,9 @@ export function Services({ cards, history, accountManager }: { cards: ServiceCar
             </div>
           </section>
         ))}
-        <section className="flex flex-col gap-3 rounded-panel border border-line p-5 opacity-70 lg:col-span-2"><div className="flex flex-wrap items-center gap-3"><span className="inline-flex size-9 items-center justify-center rounded-full bg-surface text-fg-muted"><Icon name="tax" /></span><h2 className="text-h4">Tax Provision (IAS 12)</h2><StatusPill>Coming soon</StatusPill>
-          <Button size="sm" variant="secondary" className="ml-auto" disabled={waitlist.includes("Tax Provision")} onClick={() => join("Tax Provision", "tax")}>{waitlist.includes("Tax Provision") ? "On waitlist ✓" : "Join waitlist"}</Button></div></section>
       </div>
-      <section className="flex flex-col gap-3"><h2 className="text-h4">Not enabled</h2>
-        <div className="grid gap-3 sm:grid-cols-3">{WAITLIST.map(([n, id]) => <div key={n} className="flex flex-col gap-2 rounded-card border border-line p-4"><span className="text-small text-fg">{n}</span><span className="text-micro text-fg-muted">Coming soon · {waitlist.includes(n) ? "On waitlist ✓" : <button type="button" className="text-link hover:underline" onClick={() => join(n, id)}>Join waitlist</button>}</span></div>)}</div>
+      <section className="flex flex-col gap-3"><h2 className="text-h4">Coming soon</h2>
+        <div className="grid gap-3 sm:grid-cols-2">{WAITLIST.map(([n, id]) => <div key={n} className="flex flex-col gap-2 rounded-card border border-line p-4"><span className="text-small text-fg">{n}</span><span className="text-micro text-fg-muted">Coming soon · {waitlist.includes(n) ? "On waitlist ✓" : <button type="button" className="text-link hover:underline" onClick={() => join(n, id)}>Join waitlist</button>}</span></div>)}</div>
       </section>
       <section className="flex flex-col gap-3"><h2 className="text-h4">Request history</h2>
         {history.length === 0 ? <p className="text-small text-fg-muted">No requests yet.</p> : <ul className="divide-y divide-line rounded-panel border border-line">{history.map(([t, tone, st, when], i) => <li key={t + i} className="flex flex-wrap items-center gap-3 px-4 py-3 text-small"><span className="flex-1 text-fg">{t}</span><StatusPill tone={tone}>{st}</StatusPill><span className="w-40 text-right text-micro text-fg-muted">{when}</span></li>)}</ul>}

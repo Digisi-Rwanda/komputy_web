@@ -9,8 +9,8 @@ export const PLANS: Plan[] = [
 ];
 
 export const ADDONS = [
-  { name: "Document Intelligence", note: "Coming soon", price: "Per add on" },
-  { name: "ERP Connect", note: "Coming soon", price: "Per add on" },
+  { name: "Credit Score Modeling", note: "Coming soon", price: "Per product" },
+  { name: "IFRS 17 Insurance Contracts", note: "Coming soon", price: "Per product" },
   { name: "Extra quota", note: "Runs, loans, leases or entities", price: "Per add on" },
 ];
 

@@ -8,7 +8,7 @@ import {
 
 // Name -> icon so config/data can reference icons by string. Lucide (ISC licence) is our icon set.
 export const ICONS = {
-  home: Home, ecl: BarChart3, leases: Building2, tax: Scale, activity: Activity, admin: Settings, settings: Settings, help: CircleHelp,
+  home: Home, hub: LayoutGrid, ecl: BarChart3, leases: Building2, "credit-score": Layers, ifrs17: ShieldCheck, tax: Scale, activity: Activity, admin: Settings, settings: Settings, help: CircleHelp,
   bell: Bell, search: Search, plus: Plus, check: Check, "check-circle": CheckCircle2, x: X, "x-circle": XCircle, alert: AlertTriangle,
   info: Info, lock: Lock, menu: Menu, more: MoreHorizontal, collapse: PanelLeftClose, "chevron-down": ChevronDown, "chevron-right": ChevronRight,
   "chevron-left": ChevronLeft, "arrow-right": ArrowRight, download: Download, upload: Upload, file: FileText, sheet: FileSpreadsheet,

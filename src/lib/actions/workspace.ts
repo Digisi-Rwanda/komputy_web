@@ -55,5 +55,5 @@ export async function createMyWorkspace(_: { ok: false; error: string } | null, 
     return r;
   });
   await auth.api.setActiveOrganization({ body: { organizationId: ws.tenantId }, headers: await headers() });
-  redirect("/home?welcome=1");
+  redirect("/hub?welcome=1");
 }

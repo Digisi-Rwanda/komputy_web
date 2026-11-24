@@ -3,7 +3,7 @@ import { Sidebar, type SidebarProps } from "@/components/organisms/Sidebar";
 import { MobileNav } from "@/components/organisms/MobileNav";
 import { TopBar } from "@/components/organisms/TopBar";
 
-const Fallback = ({ w }: { w: string }) => <div aria-hidden className={`h-full shrink-0 border-r border-line bg-sidebar ${w}`} />;
+const Fallback = ({ w }: { w: string }) => <div aria-hidden className={`h-full shrink-0 border-r border-line bg-sidebar theme-navy ${w}`} />;
 
 /** Signed in frame (SH1/SH6): desktop sidebar (≥lg), tablet 72px rail (md-lg), phone drawer (<md); solid top bar; content max 1120px.
  *  URL-reading parts sit in Suspense (cacheComponents requirement). */

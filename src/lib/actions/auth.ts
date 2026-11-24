@@ -17,7 +17,7 @@ import { ulid } from "@/server/ids";
 export type FormState = { ok: false; error?: string; fields?: Record<string, string>; attemptsLeft?: number; lockedUntil?: number } | { ok: true; message?: string } | null;
 
 const LOCK_AFTER = 5;
-const safeNext = (n: string) => (n.startsWith("/") && !n.startsWith("//") ? n : "/home");
+const safeNext = (n: string) => (n.startsWith("/") && !n.startsWith("//") ? n : "/hub");
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const code = (e: unknown) => (e instanceof APIError ? String((e.body as { code?: string } | undefined)?.code ?? e.status) : "");
 
@@ -171,7 +171,7 @@ export async function acceptInvite(_: FormState, f: FormData): Promise<FormState
   } catch {
     return { ok: false, error: "We couldn't accept this invite. It may have been revoked." };
   }
-  redirect("/home");
+  redirect("/hub");
 }
 
 /** Copies the per-service roles chosen in the invite (CA3) onto the new membership. */

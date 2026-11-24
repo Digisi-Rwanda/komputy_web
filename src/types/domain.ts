@@ -1,4 +1,4 @@
-export type ServiceId = "ecl" | "leases" | "lease-planning" | "tax" | "doc-intel" | "erp";
+export type ServiceId = "ecl" | "leases" | "credit-score" | "ifrs17";
 /** Entitlement of a service inside one workspace */
 export type ServiceState = "active" | "trial" | "trial-expired" | "suspended" | "expired" | "requested" | "locked" | "coming-soon";
 export type WorkspaceRole = "owner" | "admin" | "member";

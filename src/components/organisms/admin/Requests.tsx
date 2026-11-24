@@ -56,7 +56,7 @@ export function Requests({ initial }: { initial: AccessRequest[] }) {
             <KeyValue columns={1} items={[["Current roles", cur.current], ["Requested", cur.requested]]} />
             {!("decision" in cur) && cur.kind !== "service" && <><label className="flex flex-col gap-1.5 text-small text-fg-body">Reply (optional)<Textarea value={reply} onChange={(e) => setReply(e.target.value)} maxLength={500} /></label>
               <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => decide(cur, "declined")}>Decline</Button><Button onClick={() => decide(cur, "approved")}>Approve</Button></div></>}
-            <div className="border-t border-line pt-3"><p className="mb-2 font-mono text-micro uppercase tracking-wider text-fg-muted">History</p><p className="text-micro text-fg-body">Requested from the locked {cur.kind === "service" ? "Tax Provision" : "service"} screen · {cur.age}</p></div>
+            <div className="border-t border-line pt-3"><p className="mb-2 font-mono text-micro uppercase tracking-wider text-fg-muted">History</p><p className="text-micro text-fg-body">Requested from the locked {cur.requested ?? "product"} screen · {cur.age}</p></div>
           </aside>}
         </div>
       )}

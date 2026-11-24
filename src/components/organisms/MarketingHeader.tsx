@@ -45,7 +45,7 @@ export function MarketingHeader() {
         </nav>
         <div className="ml-auto hidden items-center gap-2 md:flex">
           <Button asChild variant="ghost" size="sm"><Link href="/sign-in">Sign in</Link></Button>
-          <Button asChild size="sm"><Link href="/sign-up">Start free trial</Link></Button>
+          <Button asChild size="sm"><Link href="/contact?topic=demo">Book a Demo</Link></Button>
         </div>
         <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)} className="ml-auto inline-flex size-10 items-center justify-center rounded-full text-fg md:hidden">
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -56,7 +56,7 @@ export function MarketingHeader() {
           {SERVICES.filter((s) => s.live).map((s) => <Link key={s.id} href={`/services/${s.id}`} onClick={() => setOpen(false)} className="rounded-card px-3 py-3 text-h4 text-fg hover:bg-surface">{s.name}</Link>)}
           {MARKETING_NAV.filter((n) => n.label !== "Services").map((n) => <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="rounded-card px-3 py-3 text-h4 text-fg hover:bg-surface">{n.label}</Link>)}
           <div className="mt-auto flex flex-col gap-2 pt-6">
-            <Button asChild size="lg"><Link href="/sign-up">Start free trial</Link></Button>
+            <Button asChild size="lg"><Link href="/contact?topic=demo">Book a Demo</Link></Button>
             <Button asChild variant="secondary" size="lg"><Link href="/sign-in">Sign in</Link></Button>
           </div>
         </nav>

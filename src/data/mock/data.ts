@@ -9,7 +9,8 @@ export const workspaces: Workspace[] = [
     entitlements: [
       { service: "ecl", state: "active", quota: { used: 7, limit: 20, unit: "runs / month" } },
       { service: "leases", state: "trial", trialEndsAt: "2026-11-16", quota: { used: 8, limit: 10, unit: "leases" } },
-      { service: "tax", state: "coming-soon" },
+      { service: "credit-score", state: "coming-soon" },
+      { service: "ifrs17", state: "coming-soon" },
     ],
   },
   { id: "ws-lakeshore", name: "Lakeshore Microfinance", legalName: "Lakeshore Microfinance Ltd", initial: "L", country: "Uganda", currency: "USD", entitlements: [{ service: "ecl", state: "active" }] },
