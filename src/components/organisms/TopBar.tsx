@@ -16,7 +16,7 @@ import { crumbsFor } from "@/lib/nav";
 const iconLink = "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-surface hover:text-fg";
 
 /** Glass top bar (DS7.7, SH1): menu slot, breadcrumb, ⌘K search, help, notifications, avatar menu. */
-export function TopBar({ initials, image, notifications, menu }: { initials: string; image?: string; notifications: boolean; menu?: ReactNode }) {
+export function TopBar({ initials, image, notifications, menu, institution }: { initials: string; image?: string; notifications: boolean; menu?: ReactNode; institution?: string }) {
   const [palette, setPalette] = useState(false);
   const path = usePathname();
   const crumbs = crumbsFor(path);
@@ -24,7 +24,7 @@ export function TopBar({ initials, image, notifications, menu }: { initials: str
   return (
     <header className="bg-canvas sticky top-0 z-[var(--z-sticky)] flex h-topbar shrink-0 items-center gap-2 border-b border-line px-3 lg:px-6">
       {menu}
-      <div className="hidden min-w-0 flex-1 md:block">{crumbs.length > 0 && <Breadcrumb items={crumbs} />}</div>
+      <div className="hidden min-w-0 flex-1 md:block">{path === "/hub" && institution ? <p className="truncate leading-tight"><span className="block text-small font-semibold text-fg">Welcome, {institution}</span><span className="text-micro text-fg-muted">Your institution workspace</span></p> : crumbs.length > 0 && <Breadcrumb items={crumbs} />}</div>
       <p className="min-w-0 flex-1 truncate text-small text-fg md:hidden">{crumbs.at(-1)?.label}</p>
       <div className="hidden w-full max-w-sm sm:block"><SearchPill onClick={() => setPalette(true)} /></div>
       <div className="flex flex-1 items-center justify-end gap-1">

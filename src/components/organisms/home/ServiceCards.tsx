@@ -8,7 +8,11 @@ import { ProgressBar } from "@/components/molecules/Progress";
 import { compact } from "@/lib/format";
 import type { Entitlement, Run } from "@/types/domain";
 
-const card = "flex min-w-0 flex-col gap-4 rounded-panel border border-line p-6";
+const card = "flex min-w-0 flex-col gap-4 rounded-panel border border-line bg-gradient-to-b from-raised to-canvas p-6 shadow-panel";
+// Product card header (Platform Blueprint): teal icon, standard as title, product name below, status pill.
+const Head = ({ id, icon, standard, name, e }: { id: string; icon: "ecl" | "leases"; standard: string; name: string; e: Entitlement }) => (
+  <header className="flex items-center gap-3"><span className="inline-flex size-10 items-center justify-center rounded-card bg-surface text-accent"><Icon name={icon} /></span><div className="flex-1"><h2 id={id} className="text-h4 text-fg">{standard}</h2><p className="text-small text-fg-muted">{name}</p></div><ServiceStatePill state={e.state} /></header>
+);
 const Meter = ({ e }: { e: Entitlement }) => e.quota ? (
   <div className="flex flex-col gap-1.5 text-micro text-fg-muted"><span className="flex justify-between"><span>{e.state === "trial" ? "Trial " : ""}{e.quota.unit}</span><span className="font-mono tabular-nums text-fg-body">{e.quota.used} / {e.quota.limit}</span></span><ProgressBar value={e.quota.used} max={e.quota.limit} label={e.quota.unit} /></div>
 ) : null;
@@ -17,7 +21,7 @@ const Meter = ({ e }: { e: Entitlement }) => e.quota ? (
 export function EclCard({ e, run, sample }: { e: Entitlement; run?: Run; sample?: boolean }) {
   return (
     <section aria-labelledby="ecl-card" className={card}>
-      <header className="flex items-center gap-3"><span className="inline-flex size-9 items-center justify-center rounded-card bg-surface"><Icon name="ecl" /></span><h2 id="ecl-card" className="flex-1 text-h4">Expected Credit Loss</h2><ServiceStatePill state={e.state} /></header>
+      <Head id="ecl-card" icon="ecl" standard="IFRS 9" name="Expected Credit Loss" e={e} />
       {run ? (
         <>
           <p className="text-small text-fg-muted">{run.status === "signed-off" ? "Latest signed off run" : "Latest run (awaiting sign off)"} · <span>{run.name}</span>{sample && <Badge mono tone="info" className="ml-2">Sample</Badge>}</p>
@@ -28,7 +32,7 @@ export function EclCard({ e, run, sample }: { e: Entitlement; run?: Run; sample?
         </>
       ) : <p className="py-6 text-small text-fg-muted">No runs yet.</p>}
       <Meter e={e} />
-      <div className="mt-auto flex flex-wrap items-center gap-4"><Button asChild><Link href="/ecl/runs/new">New run</Link></Button><Link href="/ecl/results" className="text-small text-link hover:underline">Open results →</Link></div>
+      <div className="mt-auto flex flex-wrap items-center gap-3"><Button asChild><Link href="/ecl">Open</Link></Button><Button asChild variant="secondary"><Link href="/ecl/runs/new">New run</Link></Button></div>
     </section>
   );
 }
@@ -37,7 +41,7 @@ export function EclCard({ e, run, sample }: { e: Entitlement; run?: Run; sample?
 export function LeasesCard({ e, summary }: { e: Entitlement; summary?: { liability: number; rou: number; close: { label: string; step: number; of: number } } }) {
   return (
     <section aria-labelledby="leases-card" className={card}>
-      <header className="flex items-center gap-3"><span className="inline-flex size-9 items-center justify-center rounded-card bg-surface"><Icon name="leases" /></span><h2 id="leases-card" className="flex-1 text-h4">Lease Accounting</h2><ServiceStatePill state={e.state} /></header>
+      <Head id="leases-card" icon="leases" standard="IFRS 16" name="Lease Accounting" e={e} />
       {summary ? (
         <>
           <dl className="grid grid-cols-2 gap-4">
@@ -48,9 +52,8 @@ export function LeasesCard({ e, summary }: { e: Entitlement; summary?: { liabili
         </>
       ) : <p className="py-6 text-small text-fg-muted">No leases yet.</p>}
       <Meter e={e} />
-      <div className="mt-auto"><Button asChild variant="secondary"><Link href="/leases/close">Continue close</Link></Button></div>
+      <div className="mt-auto flex flex-wrap items-center gap-3"><Button asChild><Link href="/leases">Open</Link></Button><Button asChild variant="secondary"><Link href="/leases/close">Continue close</Link></Button></div>
     </section>
   );
 }
 
-/** HM2 compact upsell card for a service the workspace doesn't have. */

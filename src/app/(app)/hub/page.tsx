@@ -61,8 +61,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/hub">["searchP
     <>
       {one(sp.tour) && <TourMode />}
       <WelcomeModal force={Boolean(one(sp.welcome))} name={first} workspace={ws.name} trial={ecl.state === "trial" ? `Your Expected Credit Loss trial runs for ${daysLeft(ecl)} more days.` : "Expected Credit Loss is active."} />
-      {isNew ? <FirstRun /> : <PageHeader title={`Welcome, ${ws.name}`} description="Your institution workspace" />}
-      {!isNew && <div className="max-md:order-last"><Checklist workspace={ws.name} states={states} progress={progress} /></div>}
+      {isNew ? <FirstRun /> : <PageHeader title="Product Hub" description={`Welcome, ${first}. Open a product or explore what else ${ws.name} can use.`} />}
       {mine.length > 0 && (
         <Section title={mine.length > 1 ? "Your products" : "Your product"}>
           <div className={mine.length > 1 ? "grid gap-4 md:grid-cols-2" : "grid gap-4"}>
@@ -73,11 +72,12 @@ async function Body({ searchParams }: { searchParams: PageProps<"/hub">["searchP
       )}
       {more.length > 0 && (
         <Section title="More from Komputy">
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2">
             {more.map((s) => <MoreCard key={s.id} id={s.id} state={(s.id === "ecl" || s.id === "leases" ? ent[s.id] : entitlement(ws, s.id)).state} noRole={s.noRole} />)}
           </div>
         </Section>
       )}
+      {!isNew && <div className="max-md:order-last"><Checklist workspace={ws.name} states={states} progress={progress} /></div>}
       {isNew && <Checklist workspace={ws.name} states={states} progress={progress} />}
       {!isNew && <Section title="Needs your attention"><Attention items={(await homeAttention(p, ws.entitlements, { runs: runs?.ok ? runs.data : [], leaseInbox: lb?.inbox ?? [], reviewer: can(p, "ecl.review") })).filter((a) => usable(leases) || a.service !== "leases")} /></Section>}
       {!isNew && (
