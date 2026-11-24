@@ -11,7 +11,7 @@ export async function PricingTeaser() {
   const plans = await publishedPlans();
   return (
     <Frame id="pricing" label="Pricing" inner="overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute -top-20 left-1/2 h-72 w-[60%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(20_184_166/0.18),rgb(110_61_245/0.08),transparent)] blur-2xl" />
+      <div aria-hidden className="pointer-events-none absolute -top-20 left-1/2 h-72 w-[60%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(20_184_166/0.18),rgb(142_197_255/0.08),transparent)] blur-2xl" />
       <SectionHeading label={pricing.label} title={<>{pricing.title[0]}<br />{pricing.title[1]}</>} className="relative" />
       <ul className="relative mt-12 grid gap-4 md:grid-cols-3">
         {plans.map((p) => (

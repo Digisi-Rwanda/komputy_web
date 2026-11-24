@@ -22,7 +22,7 @@ const SOCIAL = [
 /** Marketing footer: newsletter band on the blueprint grid, 4 columns, status line. */
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-line">
+    <footer className="border-t border-line bg-canvas-deep">
       <div className="bg-blueprint border-b border-line">
         <div className="mx-auto flex max-w-site flex-wrap items-center justify-between gap-6 px-4 py-12 lg:px-6">
           <p className="max-w-lg text-h3 text-fg">Stay in the loop. <span className="text-fg-muted">Product and methodology updates, monthly.</span></p>

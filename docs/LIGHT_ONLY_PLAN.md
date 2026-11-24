@@ -1,5 +1,7 @@
 # Komputy light only plan
 
+
+> Superseded (2026-11-24) by docs/NAVY_THEME_PLAN.md: the one theme is now navy dominant. The "one theme, no switch" rule below still holds.
 Goal: Komputy has one theme, a soft light theme, everywhere (marketing site, sign in, the app, the staff console,
 emails, share card, icons). No dark mode, no theme switch anywhere, no code path that could turn it back on.
 Light does not mean glaring white: the page is a soft grey, panels are a step lighter, text is near black, and

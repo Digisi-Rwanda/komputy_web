@@ -78,7 +78,7 @@ export function isActive(pathname: string, href: string) {
   return pathname === href || (href !== "/ecl" && href !== "/leases" && pathname.startsWith(href + "/"));
 }
 
-const SECTION: Record<string, string> = { home: "Home", ecl: "Expected Credit Loss", leases: "Lease Accounting", admin: "Admin", account: "Account", notifications: "Notifications", activity: "Activity", help: "Help", locked: "Services", platform: "Platform" };
+const SECTION: Record<string, string> = { hub: "Product Hub", home: "Product Hub", ecl: "Expected Credit Loss", leases: "Lease Accounting", admin: "Admin", account: "Account", notifications: "Notifications", activity: "Activity", help: "Help", locked: "Products", platform: "Platform" };
 
 /** Breadcrumb trail for the top bar from the path, using nav labels where known. */
 export function crumbsFor(path: string): { label: string; href?: string }[] {

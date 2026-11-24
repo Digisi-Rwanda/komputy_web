@@ -12,18 +12,18 @@ const mark = `data:image/svg+xml;base64,${readFileSync(join(process.cwd(), "src/
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, background: "linear-gradient(135deg, #F4FAF9 0%, #E6F7F5 100%)", color: "#0B2D4D" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, background: "linear-gradient(135deg, #0B2D4D 0%, #082440 60%, #0F4A5A 100%)", color: "#FFFFFF" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           { }
           <img src={mark} width={96} height={96} alt="" />
           <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: -2 }}>Komputy</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: 3, color: "#0F766E" }}>FINANCIAL OPERATIONS, SIMPLIFIED</div>
+          <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: 3, color: "#5FD8C9" }}>FINANCIAL OPERATIONS, SIMPLIFIED</div>
           <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.1, letterSpacing: -2, maxWidth: 1000 }}>More time for impact. Less time on complexity.</div>
-          <div style={{ fontSize: 30, color: "#46607A" }}>IFRS 9, IFRS 16, credit scoring and IFRS 17 in one secure platform.</div>
+          <div style={{ fontSize: 30, color: "#DCE7EF" }}>IFRS 9, IFRS 16, credit scoring and IFRS 17 in one secure platform.</div>
         </div>
-        <div style={{ fontSize: 26, color: "#53697C" }}>komputy.com · Powered by FSC (Rwanda) Limited</div>
+        <div style={{ fontSize: 26, color: "#BCCBD8" }}>komputy.com · Powered by FSC (Rwanda) Limited</div>
       </div>
     ),
     size,

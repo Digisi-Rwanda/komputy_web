@@ -1,4 +1,5 @@
-// WCAG contrast of the theme tokens in src/app/globals.css: the page (:root) and the navy sidebar (.theme-navy).
+// WCAG contrast of the theme tokens in src/app/globals.css: the navy page (:root), the darker sidebar (.theme-navy)
+// and the print palette (@media print).
 // Fails on any pair under its minimum. Usage: node scripts/contrast-check.mjs
 import { readFileSync } from "node:fs";
 
@@ -19,6 +20,7 @@ const vars = (text) =>
   );
 const base = vars(block(":root"));
 const navy = { ...base, ...vars(block(".theme-navy")) };
+const paper = { ...base, ...vars(block("  :root, .theme-navy")) }; // print palette
 
 const hexIn = (raw, name) => {
   let v = raw[name];
@@ -97,6 +99,7 @@ page.push(
   ["accent", "raised", UI],
 );
 check("", base, page);
+check("[print] ", paper, page);
 
 const side = [];
 for (const fg of [

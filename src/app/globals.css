@@ -5,17 +5,25 @@
    Layer 2: semantic tokens (what components use).
    Layer 3: scales (type, radius, layout, motion, z-index). Source: DESIGN_LANGUAGE_INSPIRATION.md + LM1 board. */
 
-/* Komputy brand theme (Platform Blueprint v1.0): navy, teal and mint on soft white. One theme only; the navy
-   sidebar is part of it (see .theme-navy). Signals are tuned so text on their tints passes AA. */
+/* Komputy brand theme (Platform Blueprint v1.0), navy dominant: Komputy Navy (#0B2D4D) is the ground, white is the
+   text, teal is the accent. One theme only (not a dark mode, no switch); paper (print) keeps the light palette below.
+   docs/NAVY_THEME_PLAN.md. Every text and signal pair is checked by scripts/contrast-check.mjs. */
 :root {
   /* ---- Layer 1: brand palette ---- */
-  --navy-900: #0b2d4d; /* Primary */
+  --navy-975: #071f36;
+  --navy-950: #082440;
+  --navy-900: #0b2d4d; /* Komputy Navy */
+  --navy-850: #0f3557;
   --navy-800: #123b60;
+  --navy-750: #1a4670;
   --navy-700: #24425e;
+  --navy-650: #24527d;
   --navy-500: #46607a;
   --navy-400: #53697c;
   --teal-700: #0f766e; /* Teal */
   --teal-500: #14b8a6; /* Accent */
+  --teal-400: #2dd4bf;
+  --teal-300: #5fd8c9;
   --mint-50: #e6f7f5; /* Background */
   --mint-25: #f4faf9;
   --mint-100: #d5e6e4;
@@ -23,6 +31,102 @@
   --white: #ffffff;
 
   /* ---- Layer 2: semantic tokens (what components use) ---- */
+  --canvas: var(--navy-900);
+  --canvas-deep: var(--navy-950);
+  --raised: var(--navy-850);
+  --sidebar: var(--navy-975);
+  --surface: var(--navy-800);
+  --surface-hover: var(--navy-750);
+  --surface-active: var(--navy-650);
+  --overlay: var(--raised);
+  --scrim: rgb(2 12 23 / 0.6); /* dims the page behind dialogs; no blur */
+
+  --fg: var(--white);
+  --fg-body: #dce7ef;
+  --fg-muted: #bccbd8;
+  --fg-subtle: #a9bccc;
+  --fg-inverse: var(--navy-900);
+
+  --line: #1f4a72;
+  --line-strong: #2e5c86;
+  --hairline: #18406a;
+  --ring-light: #1f4a72;
+  --focus: var(--teal-500);
+
+  --primary: var(--teal-500);
+  --primary-fg: var(--navy-900);
+  --primary-hover: var(--teal-400);
+  --secondary: var(--navy-900);
+  --secondary-fg: var(--white);
+  --secondary-hover: var(--navy-800);
+  --accent: var(--teal-500);
+  --link: var(--teal-300);
+
+  --positive: var(--teal-300);
+  --warning: #f2c94c;
+  --negative: #ff8a80;
+  --info: #8ec5ff;
+  --positive-tint: #0f4a5a;
+  --warning-tint: #4a4320;
+  --negative-tint: #5a2430;
+  --info-tint: #163f66;
+  --neutral-tint: var(--navy-750);
+
+  --stage-1: var(--positive);
+  --stage-2: var(--warning);
+  --stage-3: var(--negative);
+  --stage-1-tint: var(--positive-tint);
+  --stage-2-tint: var(--warning-tint);
+  --stage-3-tint: var(--negative-tint);
+
+  --svc-ecl: var(--teal-500);
+  --svc-leases: #8ec5ff;
+  --svc-soon: #a9bccc;
+
+  /* Chart series: at least 3:1 against the canvas and cards */
+  --chart-1: var(--teal-500);
+  --chart-2: var(--teal-300);
+  --chart-3: #8ec5ff;
+  --chart-4: #ff8a80;
+  --chart-5: #f2c94c;
+  --chart-6: #c4b5fd;
+  --chart-grid: #1f4a72;
+  --chart-area: rgb(20 184 166 / 0.18);
+
+  --grid-line: #12385c;
+  --grain-opacity: 0.03;
+
+  --chart-tooltip: var(--navy-975);
+  --chart-crosshair: rgb(255 255 255 / 0.3);
+  --skeleton: var(--navy-800);
+  --skeleton-shine: var(--navy-750);
+  --selected: var(--navy-650);
+
+  /* Elevation: on navy, depth comes from the lighter card colour, a faint top light and a black shadow */
+  --elev-panel: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 18px rgb(0 0 0 / 0.18);
+  --elev-overlay: 0 6px 16px rgb(0 0 0 / 0.3), 0 20px 48px rgb(0 0 0 / 0.45);
+
+  /* Density (NA5 appearance): compact tightens rows and controls */
+  --row-h: 56px;
+  --control-h: 40px;
+
+  color-scheme: dark;
+}
+
+/* The app sidebar: one step darker than the navy page. Menus that pop out of it render in a portal outside this
+   scope, so they use the page tokens. */
+.theme-navy {
+  --canvas: var(--navy-975);
+  --raised: var(--navy-900);
+  --surface: var(--navy-800);
+  --surface-hover: var(--navy-850);
+  --surface-active: var(--navy-750);
+  --selected: var(--navy-800);
+}
+
+/* Paper: printed reports and print previews stay black on white (docs/NAVY_THEME_PLAN.md N-9). */
+/* A light "screen" or tile inside the navy page (hero product window, QR code): the paper palette. */
+.theme-paper {
   --canvas: var(--mint-25);
   --canvas-deep: var(--mint-50);
   --raised: var(--white);
@@ -98,37 +202,89 @@
   --elev-panel: 0 1px 2px rgb(11 45 77 / 0.05), 0 4px 14px rgb(11 45 77 / 0.05);
   --elev-overlay: 0 6px 16px rgb(11 45 77 / 0.08), 0 20px 48px rgb(11 45 77 / 0.14);
 
-  /* Density (NA5 appearance): compact tightens rows and controls */
-  --row-h: 56px;
-  --control-h: 40px;
-
   color-scheme: light;
+  color: var(--fg-body);
 }
 
-/* The navy sidebar: tokens redefined for everything inside it (white on navy). Menus that pop out of it render
-   in a portal outside this scope, so they stay white. */
-.theme-navy {
-  --fg: var(--white);
-  --fg-body: #dce7ef;
-  --fg-muted: #bccbd8;
-  --fg-subtle: #a9bccc;
-  --surface: #1a4670;
-  --surface-hover: var(--navy-800);
-  --surface-active: #1f5180;
-  --line: #1f4a72;
-  --line-strong: #2b5a85;
-  --ring-light: #1f4a72;
-  --raised: var(--navy-800);
-  --canvas: var(--navy-900);
-  --accent: var(--teal-500);
-  --link: #5fd8c9;
-  --positive: #5fd8c9;
-  --positive-tint: #0f4a5a;
-  --warning: #f2c94c;
-  --warning-tint: #4a4320;
-  --neutral-tint: #1a4670;
-  --selected: #1a4670;
-  --focus: var(--teal-500);
+@media print {
+  :root, .theme-navy {
+  --canvas: var(--mint-25);
+  --canvas-deep: var(--mint-50);
+  --raised: var(--white);
+  --sidebar: var(--navy-900);
+  --surface: #eef5f4;
+  --surface-hover: #e3efed;
+  --surface-active: #d5e6e4;
+  --overlay: var(--raised);
+  --scrim: rgb(11 45 77 / 0.45); /* dims the page behind dialogs; no blur */
+
+  --fg: var(--navy-900);
+  --fg-body: var(--navy-700);
+  --fg-muted: var(--navy-500);
+  --fg-subtle: var(--navy-400);
+  --fg-inverse: var(--white);
+
+  --line: var(--mint-100);
+  --line-strong: var(--mint-200);
+  --hairline: #e2eeec;
+  --ring-light: var(--mint-100);
+  --focus: var(--teal-700);
+
+  --primary: var(--navy-900);
+  --primary-fg: var(--white);
+  --primary-hover: var(--navy-800);
+  --secondary: var(--white);
+  --secondary-fg: var(--navy-900);
+  --secondary-hover: var(--mint-50);
+  --accent: var(--teal-700);
+  --link: var(--teal-700);
+
+  --positive: var(--teal-700);
+  --warning: #8a6100;
+  --negative: #b42318;
+  --info: #0b5394;
+  --positive-tint: var(--mint-50);
+  --warning-tint: #fbf0d4;
+  --negative-tint: #fce4e1;
+  --info-tint: #e1ecf7;
+  --neutral-tint: #edf2f2;
+
+  --stage-1: var(--positive);
+  --stage-2: var(--warning);
+  --stage-3: var(--negative);
+  --stage-1-tint: var(--positive-tint);
+  --stage-2-tint: var(--warning-tint);
+  --stage-3-tint: var(--negative-tint);
+
+  --svc-ecl: var(--teal-500);
+  --svc-leases: var(--navy-800);
+  --svc-soon: var(--navy-400);
+
+  /* Chart series: at least 3:1 against the canvas */
+  --chart-1: var(--teal-700);
+  --chart-2: #0e9384;
+  --chart-3: var(--navy-900);
+  --chart-4: #b42318;
+  --chart-5: #3b6fb0;
+  --chart-6: #b07a00;
+  --chart-grid: var(--mint-100);
+  --chart-area: rgb(15 118 110 / 0.14);
+
+  --grid-line: #dcebe9;
+  --grain-opacity: 0.02;
+
+  --chart-tooltip: var(--white);
+  --chart-crosshair: rgb(11 45 77 / 0.25);
+  --skeleton: #e3efed;
+  --skeleton-shine: var(--mint-25);
+  --selected: var(--mint-50);
+
+  /* Elevation: soft navy tinted shadows */
+  --elev-panel: 0 1px 2px rgb(11 45 77 / 0.05), 0 4px 14px rgb(11 45 77 / 0.05);
+  --elev-overlay: 0 6px 16px rgb(11 45 77 / 0.08), 0 20px 48px rgb(11 45 77 / 0.14);
+
+    color-scheme: light;
+  }
 }
 
 [data-density="compact"] {

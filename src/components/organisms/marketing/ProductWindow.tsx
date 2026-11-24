@@ -110,7 +110,7 @@ export function ProductWindow() {
     <div ref={ref} className="relative mx-auto max-w-[960px] [perspective:1400px]">
       <motion.div
         style={reduce ? undefined : { rotateX, scale, transformOrigin: "center bottom" }}
-        className="ring-inner overflow-hidden rounded-t-panel border border-b-0 border-line-strong bg-canvas"
+        className="ring-inner overflow-hidden rounded-t-panel border border-b-0 border-line-strong bg-raised"
         role="img"
         aria-label={screen === "ecl" ? "Komputy ECL run Q3 2026 provisioning, signed off, total ECL USD 12,846,210.55" : "Komputy lease LSE 0087 Kigali Heights, approved, liability USD 24,868.52"}
       >
@@ -128,7 +128,7 @@ export function ProductWindow() {
             <span className={cn("flex items-center gap-2 rounded-full px-2 py-1.5", screen === "leases" ? "text-fg" : "text-fg-muted")}><Icon name="leases" size={14} />Lease Accounting</span>
             {screen === "leases" && <span className="ml-5 rounded-full bg-surface px-2 py-1.5 text-fg">Register</span>}
           </div>
-          <div className="relative min-h-[330px] min-w-0 flex-1 p-4 sm:min-h-[360px] sm:p-6">
+          <div className="theme-paper relative min-h-[330px] min-w-0 flex-1 bg-raised p-4 sm:min-h-[360px] sm:p-6">
             <AnimatePresence mode="wait" initial={false} presenceAffectsLayout={false}>
               <motion.div key={screen} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35 }}>
                 {screen === "ecl" ? <EclScreen /> : <LeaseScreen />}

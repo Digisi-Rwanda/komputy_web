@@ -6,8 +6,8 @@ function Email({ subject, children, cta, note }: { subject: string; children: Re
   return (
     <figure className="flex w-full max-w-[600px] flex-col overflow-hidden rounded-panel border border-line">
       <figcaption className="border-b border-line bg-raised px-4 py-2.5 text-micro text-fg-muted"><span className="text-fg">Komputy</span> &lt;no-reply@komputy.com&gt;<span className="mt-0.5 block text-small text-fg">{subject}</span></figcaption>
-      <div className="bg-[#F4FAF9] p-6 sm:p-8"><div className="flex flex-col gap-5 rounded-card bg-[#FFFFFF] border border-[#D5E6E4] p-6 sm:p-8 text-[#24425E]">
-        <Logo />{children}
+      <div className="theme-paper bg-[#F4FAF9] p-6 sm:p-8"><div className="flex flex-col gap-5 overflow-hidden rounded-card bg-[#FFFFFF] border border-[#D5E6E4] p-6 sm:p-8 text-[#24425E]">
+        <div className="-mx-6 -mt-6 bg-[#0B2D4D] px-6 py-4 sm:-mx-8 sm:-mt-8 sm:px-8"><Logo className="text-[#FFFFFF]" /></div>{children}
         <span className="inline-flex h-11 w-fit items-center rounded-full bg-[#0B2D4D] px-6 text-small font-medium text-[#FFFFFF]">{cta}</span>
         {note && <p className="text-small text-[#46607A]">{note}</p>}
         <hr className="border-[#D5E6E4]" />

@@ -13,8 +13,9 @@ export function renderMessage(m: MessageProps): { html: string; text: string } {
 <body style="margin:0;padding:32px 0;background:#F4FAF9;font-family:${font}">
 <div style="display:none;max-height:0;overflow:hidden">${esc(m.preview)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border:1px solid #D5E6E4;border-radius:16px"><tr><td style="padding:32px">
-<p style="margin:0 0 24px;color:#0B2D4D;font-size:18px;font-weight:600"><img src="${process.env.BETTER_AUTH_URL ?? "https://komputy.com"}/brand/icon-192.png" width="28" height="28" alt="" style="vertical-align:middle;border-radius:8px;margin-right:8px">Komputy</p>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border:1px solid #D5E6E4;border-radius:16px;overflow:hidden"><tr><td style="background:#0B2D4D;padding:20px 32px;border-radius:15px 15px 0 0">
+<p style="margin:0;color:#FFFFFF;font-size:18px;font-weight:600"><img src="${process.env.BETTER_AUTH_URL ?? "https://komputy.com"}/brand/icon-192.png" width="28" height="28" alt="" style="vertical-align:middle;border-radius:8px;margin-right:8px">Komputy</p>
+</td></tr><tr><td style="padding:32px">
 ${p(m.headline, "color:#0B2D4D;font-size:28px;line-height:34px;font-weight:500;letter-spacing:-0.02em;margin-bottom:16px")}
 ${m.paragraphs.map((t) => p(t, "color:#24425E;font-size:16px;line-height:24px;margin-bottom:12px")).join("\n")}
 ${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px">${rows}</table>` : ""}

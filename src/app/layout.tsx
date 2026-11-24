@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Toaster } from "@/components/organisms/Toaster";
 import "./globals.css";
@@ -7,6 +7,8 @@ import "./globals.css";
 const googleSans = localFont({ src: "./fonts/google-sans.woff2", variable: "--font-google-sans", weight: "400 500", display: "swap" });
 const googleSansCode = localFont({ src: "./fonts/google-sans-code.woff2", variable: "--font-google-sans-code", weight: "400 500", display: "swap" });
 const coustard = localFont({ src: "./fonts/coustard.woff2", variable: "--font-coustard", weight: "400", display: "swap" });
+
+export const viewport: Viewport = { themeColor: "#0b2d4d" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://komputy.com"),

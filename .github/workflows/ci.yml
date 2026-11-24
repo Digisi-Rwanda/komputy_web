@@ -37,10 +37,10 @@ jobs:
           if git grep -nIE '\bglass\b|backdrop-(blur|filter)|bg-(canvas|canvas-deep|surface|raised|overlay|sidebar)/[0-9]+' -- src; then
             echo "Panels must be solid: use bg-canvas, bg-raised or bg-surface-hover"; exit 1
           fi
-      - name: "Light only guard: no dark mode or theme switching (docs/LIGHT_ONLY_PLAN.md)"
+      - name: "One theme guard: no theme switching or second palette (docs/NAVY_THEME_PLAN.md)"
         run: |
-          if git grep -nIE 'data-theme|prefers-color-scheme|toggleTheme|ThemeToggle|color-scheme: ?dark' -- src; then
-            echo "Komputy has one light theme: remove the dark mode or theme switch code"; exit 1
+          if git grep -nIE 'data-theme|prefers-color-scheme|toggleTheme|ThemeToggle' -- src; then
+            echo "Komputy has one navy theme: remove the theme switch or second palette code"; exit 1
           fi
       - name: "Contrast: every text and signal colour pair passes WCAG"
         run: node scripts/contrast-check.mjs

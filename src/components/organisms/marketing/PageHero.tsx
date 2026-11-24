@@ -10,7 +10,7 @@ export function PageHero({ crumbs, eyebrow, title, sub, actions, visual, childre
     <section className={cn("relative overflow-hidden", className)}>
       <div className="relative mx-auto max-w-site border-x border-line">
         <div aria-hidden className="bg-blueprint fade-y absolute inset-0 opacity-40" />
-        <div aria-hidden className="pointer-events-none absolute -right-20 -top-32 h-[420px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgb(20_184_166/0.28),rgb(110_61_245/0.12),transparent)] blur-2xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-20 -top-32 h-[420px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgb(20_184_166/0.28),rgb(142_197_255/0.12),transparent)] blur-2xl" />
         <div className={cn("relative grid gap-10 px-4 pb-16 pt-10 sm:px-8 lg:px-12 lg:pb-20", visual && "lg:grid-cols-[1.05fr_1fr] lg:items-center")}>
           <div className="flex min-w-0 flex-col gap-5">
             {crumbs && <Breadcrumb items={crumbs} />}

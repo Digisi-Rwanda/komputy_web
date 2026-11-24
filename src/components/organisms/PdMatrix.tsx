@@ -12,7 +12,7 @@ export function PdMatrix({ rows, cols, values, caption = "PD transition matrix" 
             <tr key={r}>
               <th scope="row" className="p-2 text-left font-normal text-fg-muted">{r}</th>
               {values[i].map((v, j) => (
-                <td key={j} className={`rounded-md p-3 text-center text-fg ${i === j ? "ring-1 ring-accent" : ""}`} style={{ background: `color-mix(in srgb, var(--chart-1) ${Math.round(Math.sqrt(v) * 80)}%, var(--surface))` }}>{pd(v)}</td>
+                <td key={j} className={`rounded-md p-3 text-center text-fg ${i === j ? "ring-1 ring-accent" : ""}`} style={{ background: `color-mix(in srgb, var(--chart-1) ${Math.round(Math.sqrt(v) * 55)}%, var(--surface))` }}>{pd(v)}</td>
               ))}
             </tr>
           ))}

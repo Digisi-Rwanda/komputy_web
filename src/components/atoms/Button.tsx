@@ -11,7 +11,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-primary text-primary-fg shadow-panel hover:bg-primary-hover hover:ring-4 hover:ring-line",
-        secondary: "border border-primary bg-secondary text-secondary-fg hover:bg-secondary-hover data-[state=open]:bg-secondary-hover",
+        secondary: "border border-fg/70 bg-secondary text-secondary-fg hover:bg-secondary-hover data-[state=open]:bg-secondary-hover",
         outline: "border border-line-strong text-fg hover:bg-surface data-[state=open]:bg-surface",
         ghost: "text-fg-muted hover:bg-surface hover:text-fg data-[state=open]:bg-surface data-[state=open]:text-fg",
         danger: "bg-negative text-fg-inverse hover:opacity-90 hover:ring-4 hover:ring-negative-tint",
