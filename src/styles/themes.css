@@ -1,0 +1,66 @@
+:root,
+.light {
+  /* Komputy light theme: ice blue ground, white cards, Komputy Navy text, teal accent. */
+  --bg-default: 255 255 255;   /* cards, panels */
+  --bg-muted: 242 248 251;     /* #F2F8FB page ground (ice) */
+  --bg-subtle: 234 243 248;    /* #EAF3F8 hover, wells */
+  --bg-emphasis: 213 229 238;  /* #D5E5EE selected */
+  --bg-inverted: 11 45 77;     /* #0B2D4D navy: primary buttons, tooltips */
+
+  --bg-info: 219 234 254;
+  --bg-success: 204 251 241;
+  --bg-attention: 255 237 213;
+  --bg-warning: 254 249 195;
+  --bg-error: 254 226 226;
+
+  --border-emphasis: 127 150 171;
+  --border-default: 201 218 230;
+  --border-muted: 234 243 248;
+  --border-subtle: 220 232 239;
+
+  --content-inverted: 255 255 255;
+  --content-muted: 127 150 171;
+  --content-subtle: 92 118 144;
+  --content-default: 26 58 92;
+  --content-emphasis: 11 45 77;
+
+  --content-info: 37 99 235;
+  --content-success: 15 118 110;
+  --content-attention: 234 88 12;
+  --content-warning: 161 98 7;
+  --content-error: 220 38 38;
+}
+
+.dark {
+  /* Navy panel scope (app sidebar): add class "dark" to a container. */
+  color-scheme: dark;
+  /* Komputy Navy theme (Platform Blueprint v1.0): navy ground, white text, teal accent. */
+  --bg-default: 11 45 77;      /* #0B2D4D Komputy Navy: cards and panels */
+  --bg-muted: 8 36 64;         /* #082440 deeper navy: page ground */
+  --bg-subtle: 15 53 87;       /* #0F3557 hover, wells */
+  --bg-emphasis: 26 70 112;    /* #1A4670 selected, pressed */
+  --bg-inverted: 244 250 249;  /* #F4FAF9 mint white: primary buttons, tooltips */
+
+  --bg-info: 23 52 96;
+  --bg-success: 12 74 74;
+  --bg-attention: 84 46 18;
+  --bg-warning: 82 64 14;
+  --bg-error: 92 24 34;
+
+  --border-emphasis: 83 118 152;
+  --border-default: 46 92 134;
+  --border-muted: 18 59 96;
+  --border-subtle: 31 74 114;
+
+  --content-inverted: 11 45 77;
+  --content-muted: 127 150 171;
+  --content-subtle: 169 188 204;
+  --content-default: 220 231 239;
+  --content-emphasis: 255 255 255;
+
+  --content-info: 147 197 253;
+  --content-success: 94 234 212;
+  --content-attention: 253 186 116;
+  --content-warning: 253 224 71;
+  --content-error: 252 165 165;
+}
