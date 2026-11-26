@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { LeasesHeader } from "@/components/organisms/leases/LeasesHeader";
-import { MonthEndClose } from "@/components/organisms/leases/Close";
+import { MonthEndClose } from "@/components/komputy/leases/close";
+import { LeasesHeader } from "@/components/komputy/leases/leases-header";
 
 export const metadata: Metadata = { title: "Month end close" };
 
-export default function Page() {
-  return (
-    <>
-      <LeasesHeader active="/leases/close" title="Month end close" description="Guided close with owners for each step." />
-      <MonthEndClose />
-    </>
-  );
+export default function ClosePage() {
+  return <LeasesHeader tabs title="Month end close" description="Guided close with owners for each step."><MonthEndClose /></LeasesHeader>;
 }
