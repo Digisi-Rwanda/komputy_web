@@ -1,5 +1,5 @@
 // Service page content (blueprint §6.2). Live services get the full page; coming-soon get the waitlist page (P3).
-import type { IconName } from "@/components/atoms/Icon";
+import type { IconName } from "@/types/ui";
 import type { ServiceId } from "@/types/domain";
 
 export interface InputFile { name: string; template: string; columns: { name: string; required: boolean; note?: string }[] }
