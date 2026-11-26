@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { AuthCard } from "@/components/organisms/auth/AuthCard";
-import { SignInForm } from "@/components/organisms/auth/SignInForm";
+import { AuthCard } from "@/components/komputy/auth/auth-card";
+import { SignInForm } from "@/components/komputy/auth/sign-in-form";
 import { one } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Sign in", alternates: { canonical: "/sign-in" } };
 
-async function Form({ searchParams }: { searchParams: PageProps<"/sign-in">["searchParams"] }) {
+export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const sp = await searchParams;
   const notice = one(sp["signed-out"]) ? "You've been signed out." : one(sp.expired) ? "Your session expired. Sign in again to continue where you left off." : undefined;
-  return <SignInForm next={one(sp.next)} notice={notice} />;
-}
-
-export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <AuthCard title="Sign in" sub="Welcome back to Komputy.">
-      <Suspense fallback={<div className="skeleton h-96 rounded-card" />}><Form searchParams={searchParams} /></Suspense>
+    <AuthCard title="Sign in to Komputy" sub="Welcome back. Pick up where you left off.">
+      <SignInForm next={one(sp.next)} notice={notice} />
     </AuthCard>
   );
 }
