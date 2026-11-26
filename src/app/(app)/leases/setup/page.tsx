@@ -1,23 +1,11 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { TrialReady } from "@/components/organisms/access/TrialReady";
-import { LeasesHeader } from "@/components/organisms/leases/LeasesHeader";
-import { SetupGate } from "@/components/organisms/leases/SetupGate";
-import { one } from "@/lib/search";
+import { LeasesHeader } from "@/components/komputy/leases/leases-header";
+import { SetupGate } from "@/components/komputy/leases/setup-gate";
 
 export const metadata: Metadata = { title: "Leases setup" };
 
-async function Body({ searchParams }: { searchParams: PageProps<"/leases/setup">["searchParams"] }) {
-  const q = await searchParams;
-  return <>{one(q.trial) === "started" && <TrialReady />}<SetupGate initialStep={one(q.step) ?? "policies"} /></>;
-}
-
-// LA-01 setup gate (maker-checker per step); AC3 trial-ready card after "Start trial".
-export default function LeasesSetupPage({ searchParams }: PageProps<"/leases/setup">) {
-  return (
-    <>
-      <LeasesHeader title="Setup" newDisabled description="Each step is prepared by one person and approved by another." />
-      <Suspense fallback={<div className="skeleton h-96 rounded-panel" />}><Body searchParams={searchParams} /></Suspense>
-    </>
-  );
+// LA-01 setup gate (maker-checker per step); trial-ready banner after "Start trial".
+export default async function LeasesSetupPage({ searchParams }: { searchParams: Promise<{ step?: string; trial?: string }> }) {
+  const { step, trial } = await searchParams;
+  return <LeasesHeader title="Setup" newDisabled description="Each step is prepared by one person and approved by another."><SetupGate initialStep={step ?? "policies"} trialStarted={trial === "started"} /></LeasesHeader>;
 }
