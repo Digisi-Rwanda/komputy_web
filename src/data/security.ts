@@ -1,5 +1,5 @@
 // Security page content (blueprint §6.5, P7).
-import type { IconName } from "@/components/atoms/Icon";
+import type { IconName } from "@/types/ui";
 
 export const PRINCIPLES: { icon: IconName; title: string; body: string }[] = [
   { icon: "layers", title: "Workspace isolation", body: "Every query, file and cache entry is scoped to your workspace." },
