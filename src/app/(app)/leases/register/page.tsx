@@ -1,25 +1,11 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { LeasesHeader } from "@/components/organisms/leases/LeasesHeader";
-import { Register } from "@/components/organisms/leases/Register";
-import { getLeaseBook } from "@/server/dal/leases";
-import { requireMember } from "@/server/session";
-import { one } from "@/lib/search";
+import { LeasesHeader } from "@/components/komputy/leases/leases-header";
+import { Register } from "@/components/komputy/leases/register";
 
 export const metadata: Metadata = { title: "Lease register" };
 
-async function Body({ searchParams }: { searchParams: PageProps<"/leases/register">["searchParams"] }) {
-  const p = await requireMember("leases.view");
-  const book = await getLeaseBook(p);
-  return <Register leases={book.ok ? book.data.register : []} view={one((await searchParams).view) ?? "all"} />;
-}
-
 // LA-03.
-export default function LeaseRegisterPage({ searchParams }: PageProps<"/leases/register">) {
-  return (
-    <>
-      <LeasesHeader active="/leases/register" title="Register" />
-      <Suspense fallback={<div className="skeleton h-96 rounded-panel" />}><Body searchParams={searchParams} /></Suspense>
-    </>
-  );
+export default async function LeaseRegisterPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const { view } = await searchParams;
+  return <LeasesHeader tabs title="Register"><Register initialView={view ?? "all"} /></LeasesHeader>;
 }
