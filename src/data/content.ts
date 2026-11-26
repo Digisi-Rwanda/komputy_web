@@ -1,5 +1,5 @@
 // All landing-page copy and figures in one place (source: image-prompts/phase-01-landing + REDESIGN_UX_BLUEPRINT §6.1).
-import type { IconName } from "@/components/atoms/Icon";
+import type { IconName } from "@/types/ui";
 import type { ServiceId } from "@/types/domain";
 
 export const hero = {
