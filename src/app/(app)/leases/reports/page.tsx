@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { LeasesHeader } from "@/components/organisms/leases/LeasesHeader";
-import { LeaseReports } from "@/components/organisms/leases/LeaseReports";
+import { LeasesHeader } from "@/components/komputy/leases/leases-header";
+import { LeaseReports } from "@/components/komputy/leases/reports";
 
 export const metadata: Metadata = { title: "Reports" };
 
-export default function Page() {
-  return (
-    <>
-      <LeasesHeader  title="Reports" description="Roll forward, maturity and IFRS 16 disclosures for Oct 2026." />
-      <LeaseReports />
-    </>
-  );
+export default function ReportsPage() {
+  return <LeasesHeader title="Reports" description="Roll forward, maturity and IFRS 16 disclosures for the open period."><LeaseReports /></LeasesHeader>;
 }
