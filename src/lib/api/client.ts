@@ -1,0 +1,81 @@
+// Typed fetch wrapper for the NestJS API. Every response is {success, message, errorType, data}; we return data or throw ApiError.
+type Detail = { loc: (string | number)[]; msg: string }[];
+type Envelope<T> = { success: boolean; message: string; errorType: string | null; data: T; detail?: Detail };
+
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly errorType: string, message: string, readonly fields: Record<string, string> = {}, readonly data: unknown = null) {
+    super(message);
+    this.name = "ApiError";
+  }
+  get isAuth() { return this.status === 401; }
+  get isForbidden() { return this.status === 403; }
+  get isNotFound() { return this.status === 404; }
+  get isValidation() { return this.status === 422; }
+  get isRateLimited() { return this.status === 429; }
+}
+
+export type ApiOptions = {
+  /** Server side only: forward the incoming request's cookie header. */
+  cookie?: string;
+  /** x-step-up-token from POST /api/auth/step-up (see withStepUp). */
+  stepUpToken?: string;
+  idempotencyKey?: string;
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
+  /** Internal: skip the 401 → refresh → retry dance. */
+  noRefresh?: boolean;
+};
+
+export const withStepUp = (token: string): ApiOptions => ({ stepUpToken: token });
+
+const isServer = typeof window === "undefined";
+const base = () => (isServer ? ((process.env.API_URL ? process.env.API_URL.replace(/^(?!https?:\/\/)/, "http://") : "http://localhost:4100")) : ""); // Render hostport has no scheme
+const uuid = () => globalThis.crypto.randomUUID();
+
+const fieldsOf = (d?: Detail) => Object.fromEntries((d ?? []).map((x) => [String(x.loc.at(-1) ?? ""), x.msg]));
+
+let refreshing: Promise<boolean> | null = null;
+/** One shared refresh for every concurrent 401 (browser only; the server can't rotate the user's cookies). */
+function refresh() {
+  refreshing ??= fetch("/api/auth/refresh", { method: "POST", credentials: "include", headers: { "x-request-id": uuid() } })
+    .then((r) => r.ok)
+    .catch(() => false)
+    .finally(() => { refreshing = null; });
+  return refreshing;
+}
+
+async function request<T>(method: string, path: string, body?: unknown, o: ApiOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { "x-request-id": uuid(), ...o.headers };
+  if (body !== undefined) headers["content-type"] = "application/json";
+  if (method !== "GET") headers["idempotency-key"] = o.idempotencyKey ?? uuid();
+  if (o.stepUpToken) headers["x-step-up-token"] = o.stepUpToken;
+  if (isServer && o.cookie) headers.cookie = o.cookie;
+
+  const res = await fetch(`${base()}${path.startsWith("/api") ? path : `/api${path}`}`, {
+    method, headers, credentials: "include", cache: "no-store", signal: o.signal,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  if (res.status === 401 && !isServer && !o.noRefresh && !path.includes("/auth/refresh")) {
+    // Same idempotency key on retry so a write the API already applied is not applied twice.
+    if (await refresh()) return request<T>(method, path, body, { ...o, idempotencyKey: headers["idempotency-key"], noRefresh: true });
+    window.dispatchEvent(new Event("auth:expired"));
+  }
+
+  const env = (await res.json().catch(() => null)) as Envelope<T> | null;
+  if (!res.ok || !env || env.success === false) {
+    throw new ApiError(res.status, env?.errorType ?? (res.status >= 500 ? "internal" : "bad_request"), env?.message ?? res.statusText, fieldsOf(env?.detail), env?.data ?? null);
+  }
+  return env.data;
+}
+
+export const api = {
+  get: <T>(path: string, o?: ApiOptions) => request<T>("GET", path, undefined, o),
+  post: <T>(path: string, body?: unknown, o?: ApiOptions) => request<T>("POST", path, body ?? {}, o),
+  patch: <T>(path: string, body?: unknown, o?: ApiOptions) => request<T>("PATCH", path, body ?? {}, o),
+  put: <T>(path: string, body?: unknown, o?: ApiOptions) => request<T>("PUT", path, body ?? {}, o),
+  del: <T>(path: string, o?: ApiOptions) => request<T>("DELETE", path, undefined, o),
+};
+
+// Every query/mutation error is an ApiError (request() only throws ApiError besides network/abort errors).
+declare module "@tanstack/react-query" { interface Register { defaultError: ApiError } }
