@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/organisms/PageHeader";
-import { SampleChooser, SampleRun } from "@/components/organisms/onboarding/SampleRun";
+import { SampleChooser, SampleRun } from "@/components/komputy/ecl/sample";
+import { PageShell } from "@/components/komputy/shared/page-shell";
 import { one } from "@/lib/search";
 
 export const metadata: Metadata = { title: "Try with sample data" };
 
-async function Body({ searchParams }: { searchParams: PageProps<"/ecl/sample">["searchParams"] }) {
-  if (one((await searchParams).run)) return <SampleRun />;
-  return (
-    <>
-      <PageHeader crumbs={[{ label: "Expected Credit Loss", href: "/ecl" }, { label: "Get started" }]} title="Run your first calculation" description="Try a full run on sample data, or start with your own files." />
-      <SampleChooser />
-    </>
+// Sample data entry: chooser, or `?run=1` to create the sample run.
+export default async function SamplePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const run = one((await searchParams).run);
+  return run ? (
+    <PageShell title="Preparing a sample run" breadcrumbs={[{ name: "Expected Credit Loss", href: "/ecl" }, { name: "Sample run" }]}><SampleRun /></PageShell>
+  ) : (
+    <PageShell title="Run your first calculation" description="Try a full run on sample data, or start with your own files." breadcrumbs={[{ name: "Expected Credit Loss", href: "/ecl" }, { name: "Get started" }]}>
+      <Suspense><SampleChooser /></Suspense>
+    </PageShell>
   );
-}
-
-// O4: sample-data entry (chooser) and run (?run=1).
-export default function SamplePage({ searchParams }: PageProps<"/ecl/sample">) {
-  return <Suspense fallback={<div className="skeleton h-96 rounded-panel" />}><Body searchParams={searchParams} /></Suspense>;
 }
