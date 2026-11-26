@@ -62,3 +62,55 @@ export function bytes(n: number) {
   do { v /= 1024; i++; } while (v >= 1024 && i < u.length - 1);
   return `${v.toFixed(1)} ${u[i]}`;
 }
+
+// Decimal strings from the API ("-1240.5", "0.0231"): money is never parsed into a float for arithmetic.
+const DEC = /^(-)?(\d+)(?:\.(\d+))?$/;
+
+/** Round a decimal string half-up to `d` places using digits only. "1240.555" -> {neg:false,int:"1240",frac:"56"} */
+function roundDec(str: string, d: number) {
+  const m = DEC.exec(str.trim());
+  if (!m) return null;
+  const [, sign, i, f = ""] = m;
+  let digits = (i + f.padEnd(d + 1, "0").slice(0, d + 1)).split("").map(Number);
+  const up = digits.pop()! >= 5;
+  for (let k = digits.length - 1; up && k >= 0; k--) { if (digits[k] === 9) digits[k] = 0; else { digits[k]++; break; } if (k === 0) digits = [1, ...digits]; }
+  const s = digits.join("");
+  const int = s.slice(0, s.length - d).replace(/^0+(?=\d)/, "") || "0", frac = s.slice(s.length - d);
+  return { neg: !!sign && /[1-9]/.test(int + frac), int, frac };
+}
+
+/** "-1240.5" -> "(1,240.50)"; invalid input -> "" */
+export function moneyFromDecimal(str: string | null | undefined, decimals = 2) {
+  const r = str == null ? null : roundDec(str, decimals);
+  if (!r) return "";
+  const s = `${r.int.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${decimals ? `.${r.frac}` : ""}`;
+  return r.neg ? `(${s})` : s;
+}
+
+/** Ratio string "0.0231" -> "2.31 %" (shifts the decimal point as text, no float maths). */
+export function percentFromDecimal(str: string | null | undefined, decimals = 2) {
+  const m = str == null ? null : DEC.exec(str.trim());
+  if (!m) return "";
+  const [, sign = "", i, f = ""] = m;
+  const fp = f.padEnd(2, "0");
+  return `${moneyFromDecimal(`${sign}${i}${fp.slice(0, 2)}.${fp.slice(2) || "0"}`, decimals).replace(/^\((.*)\)$/, "-$1")} %`;
+}
+
+/** Display-only float (charts, bars). Never feed the result back into money. */
+export const fromDecimal = (str: string | null | undefined) => (str == null || str === "" ? NaN : Number(str));
+
+// Exact decimal add/subtract on strings (6 dp, BigInt): totals and deltas without float drift.
+const units = (s: string | null | undefined) => {
+  const m = s == null ? null : DEC.exec(s.trim());
+  if (!m) return BigInt(0);
+  const v = BigInt(m[2] + (m[3] ?? "").padEnd(6, "0").slice(0, 6));
+  return m[1] ? -v : v;
+};
+const ofUnits = (v: bigint) => {
+  const neg = v < BigInt(0), a = (neg ? -v : v).toString().padStart(7, "0");
+  return `${neg ? "-" : ""}${a.slice(0, -6)}.${a.slice(-6)}`;
+};
+/** addDecimal("1.10", "2.205") -> "3.305000" */
+export const addDecimal = (...xs: (string | null | undefined)[]) => ofUnits(xs.reduce((a, x) => a + units(x), BigInt(0)));
+/** subDecimal("5", "7.5") -> "-2.500000" */
+export const subDecimal = (a: string | null | undefined, b: string | null | undefined) => ofUnits(units(a) - units(b));
