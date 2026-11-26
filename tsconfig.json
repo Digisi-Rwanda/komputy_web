@@ -37,6 +37,7 @@
     "**/*.mts"
   ],
   "exclude": [
+    "_reference",
     "**/*.test.ts",
     "node_modules"
   ]
