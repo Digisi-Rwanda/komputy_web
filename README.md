@@ -1,34 +1,50 @@
-# Komputy web
+# Komputy web (front end)
 
-**Naming:** the product is **Komputy** (komputy.com). "ECL" names only the IFRS 9 Expected Credit Loss module, never the product. No em or en dashes in text, code or docs (CI enforces both).
+**Naming:** the product is **Komputy**. "ECL" names only the IFRS 9 Expected Credit Loss module. No em or en dashes (CI enforces it).
 
-The Komputy web app (Next.js 16, App Router): marketing site, sign-in (Better Auth), workspaces, administration,
-notifications and email, and the screens for Expected Credit Loss (IFRS 9) and Lease Accounting (IFRS 16).
-Calculations run in the engine, [`komputy_server`](https://github.com/Digisi-Rwanda/komputy_server), reached over
-Render's private network with short-lived RS256 tokens signed by this app (`/api/auth/jwks`).
+Next.js 16 front end: the public site, sign in and sign up, onboarding, the Product Hub, Expected Credit Loss (IFRS 9),
+Lease Accounting (IFRS 16), workspace admin, account settings and the staff console (`/platform`). It has no database
+and no server logic of its own; all data comes from the NestJS API in `../komputy_server`.
 
-## Run locally
+## How it talks to the API
+
+- The browser only calls same-origin `/api/*`. `next.config.ts` rewrites `/api/:path*` to `${API_URL}/api/:path*`,
+  forwarding cookies and `Origin` (the API's CSRF guard checks it against `WEB_ORIGIN`) and passing `Set-Cookie` back.
+- Server code calls `API_URL` directly through `src/lib/api/client.ts`.
+- `src/proxy.ts` gates app routes by verifying the `komputy_access` cookie (EdDSA JWT) against the API's JWKS.
+- Realtime is SSE at `/api/realtime/stream`, proxied unbuffered by `src/app/api/realtime/stream/route.ts`.
+- File uploads PUT straight to Cloudflare R2 presigned URLs (allowed in the CSP `connect-src`).
+- `GET /healthz` returns `ok` (no auth) for health checks.
+
+## Env vars
+
+| Name       | Required                                               | Notes                                                                |
+| ---------- | ------------------------------------------------------ | -------------------------------------------------------------------- |
+| `API_URL`  | yes for production builds (the build fails without it) | API base URL, server side only. Dev default `http://localhost:4100`. |
+| `JWKS_URL` | no                                                     | Defaults to `${API_URL}/api/auth/jwks`.                              |
+
+Copy `.env.example` to `.env.local` for local overrides.
+
+## Develop
 
 ```bash
 npm install
-npm run db:migrate          # web tables (db/migrations/*.sql) into DATABASE_URL
-npm run db:seed             # demo workspaces and users (local only)
-npm run dev                 # http://localhost:3000 (the engine runs from komputy_server: make api / make worker)
+npm run dev     # http://localhost:3000, needs the API on :4100
+API_URL=http://localhost:4100 npm run check   # typecheck, lint, layer rules, unit tests, production build
 ```
 
-Settings are validated at start-up in `src/server/env.ts` (database, Better Auth secret and URL, cron secret,
-IP hash salt, engine URL, Resend key).
+Or run `make up` in `../komputy_server`, which starts the API, its dependencies and this front end together.
 
-## Checks
+Design system: the Template1 (dub) library in `src/components/{ui,composed,charts,effects,icons,blocks}`, theme tokens in
+`src/styles`, Tailwind 3 preset in `tailwind.preset.ts`. Komputy screens live in `src/components/komputy/<area>/`.
+Rules: `REDESIGN_GUIDE.md`, `MARKETING_GUIDE.md`, `src/lib/api/README.md`.
 
-```bash
-npm run check               # route types, typecheck, lint, unit tests, production build
-node scripts/e2e-engine.mjs # live browser journeys (also e2e-leases.mjs, e2e-platform.mjs)
-```
+## Deploy (Render)
 
-## Production
+Web service (Node 22 from `.nvmrc` and `engines`) on the same private network as the API.
 
-Deployed on Render from `main` after CI passes; infrastructure, runbook and plans live in `komputy_server`
-(`render.yaml`, `docs/DEPLOYMENT_PLAN.md`, `docs/RUNBOOK.md`). Database changes: add a numbered SQL file to
-`db/migrations/`; the pre-deploy step applies it before new code takes traffic. Icons come from the mark in
-`src/app/icon.svg` (`node scripts/build-icons.mjs`).
+- Build command: `npm ci && npm run build`
+- Start command: `npm start` (binds `$PORT`)
+- Health check path: `/healthz`
+- Env: `API_URL=http://komputy-backend:10000` (the API's private address, needed at build and run time), optional `JWKS_URL`
+- Auto-Deploy: after CI checks pass
