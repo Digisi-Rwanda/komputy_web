@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { NewLease } from "@/components/organisms/leases/NewLease";
+import { NewLease } from "@/components/komputy/leases/new-lease";
 import { LEASE_WIZARD_STEPS } from "@/lib/nav";
 
 export const metadata = { title: "New lease" };
@@ -9,7 +9,7 @@ export function generateStaticParams() {
 }
 
 // LB-01/02.
-export default async function NewLeasePage({ params }: PageProps<"/leases/new/[[...step]]">) {
+export default async function NewLeasePage({ params }: { params: Promise<{ step?: string[] }> }) {
   const s = (await params).step?.[0] ?? "contract";
   const step = LEASE_WIZARD_STEPS.find((x) => x === s);
   if (!step) notFound();
