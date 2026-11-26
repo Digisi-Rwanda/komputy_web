@@ -11,3 +11,4 @@ export interface NavItem {
   badge?: string;
   children?: NavItem[];
 }
+export type IconName = string;
