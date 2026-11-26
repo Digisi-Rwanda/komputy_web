@@ -1,0 +1,96 @@
+import { cn } from "@/lib/utils";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
+import { NavLink, focusRing, type RenderLink } from "./shared";
+
+export type Breadcrumb = { name: string; href?: string };
+
+export interface PageHeaderProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+  title: ReactNode;
+  description?: ReactNode;
+  /** Buttons aligned right; wrap below the title on narrow screens. */
+  actions?: ReactNode;
+  breadcrumbs?: Breadcrumb[];
+  /** Renders a back arrow before the title. */
+  backHref?: string;
+  /** Leading slot before the title, e.g. the mobile nav trigger. */
+  leading?: ReactNode;
+  renderLink?: RenderLink;
+}
+
+export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
+  (
+    {
+      title,
+      description,
+      actions,
+      breadcrumbs,
+      backHref,
+      leading,
+      renderLink,
+      className,
+      ...props
+    },
+    ref,
+  ) => (
+    <div
+      ref={ref}
+      className={cn("flex flex-col gap-1.5", className)}
+      {...props}
+    >
+      {breadcrumbs && breadcrumbs.length > 0 && (
+        <nav aria-label="Breadcrumb">
+          <ol className="text-content-subtle flex flex-wrap items-center gap-1 text-sm">
+            {breadcrumbs.map((b, i) => (
+              <li key={i} className="flex items-center gap-1">
+                {i > 0 && <ChevronRight aria-hidden className="size-3.5" />}
+                {b.href ? (
+                  <NavLink
+                    href={b.href}
+                    renderLink={renderLink}
+                    className={cn("hover:text-content-emphasis rounded transition-colors", focusRing)}
+                  >
+                    {b.name}
+                  </NavLink>
+                ) : (
+                  <span aria-current="page" className="text-content-default">
+                    {b.name}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 items-center gap-2">
+          {leading}
+          {backHref && (
+            <NavLink
+              href={backHref}
+              renderLink={renderLink}
+              aria-label="Back"
+              className={cn(
+                "text-content-subtle hover:bg-bg-muted hover:text-content-emphasis -ml-1 rounded-lg p-1 transition-colors",
+                focusRing,
+              )}
+            >
+              <ChevronLeft className="size-5" />
+            </NavLink>
+          )}
+          <h1 className="text-content-emphasis min-w-0 truncate text-xl font-semibold leading-7">
+            {title}
+          </h1>
+        </div>
+        {actions && (
+          <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        )}
+      </div>
+      {description && (
+        <p className="text-content-subtle max-w-2xl text-sm">{description}</p>
+      )}
+    </div>
+  ),
+);
+PageHeader.displayName = "PageHeader";
