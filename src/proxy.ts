@@ -1,34 +1,27 @@
-import { getSessionCookie } from "better-auth/cookies";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 import { NextResponse, type NextRequest } from "next/server";
-import { LEGAL } from "@/data/legal";
-import { SERVICES } from "@/lib/services";
 
-// Real 404 status for unknown slugs (dynamic pages stream before notFound(), which would otherwise send 200).
-const KNOWN: Record<string, Set<string>> = {
-  services: new Set(SERVICES.map((s) => s.id)),
-  legal: new Set(LEGAL.map((d) => d.slug)),
-};
-const PUBLIC_SECTIONS = new Set(["services", "legal"]);
+const API_URL = (process.env.API_URL ? process.env.API_URL.replace(/^(?!https?:\/\/)/, "http://") : "http://localhost:4100"); // Render hostport has no scheme
+// Cached by jose (refetches on unknown kid, cooldown 30 s).
+const JWKS = createRemoteJWKSet(new URL(process.env.JWKS_URL ?? `${API_URL}/api/auth/jwks`));
 
-export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  const [, section, slug, ...rest] = pathname.split("/");
-  if (PUBLIC_SECTIONS.has(section)) {
-    if (rest.length || !KNOWN[section]?.has(slug)) return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
-    return;
-  }
-  // Optimistic only: no session cookie → sign in. Real checks happen in the data layer (server/session.ts).
-  if (!getSessionCookie(request, { cookiePrefix: "komputy" })) {
-    const to = new URL("/sign-in", request.url);
-    to.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(to);
-  }
+const APP = ["/hub", "/home", "/ecl", "/leases", "/admin", "/account", "/notifications", "/activity", "/help", "/locked", "/platform", "/onboarding", "/select-workspace", "/new-workspace"];
+
+export async function proxy(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  const token = req.cookies.get("komputy_access")?.value;
+  const claims = token ? await jwtVerify(token, JWKS, { issuer: "komputy", audience: "komputy-api", algorithms: ["EdDSA"] }).then((r) => r.payload, () => null) : null;
+  const ok = claims?.typ === "access" && (!pathname.startsWith("/platform") || !!claims.staff);
+  if (ok) return NextResponse.next();
+  if (claims && pathname.startsWith("/platform")) return NextResponse.redirect(new URL("/hub", req.url));
+  // Expired/missing access but a refresh cookie: let it through, the client refreshes on the first 401.
+  if (!claims && req.cookies.has("komputy_refresh")) return NextResponse.next();
+  const url = new URL("/sign-in", req.url);
+  url.searchParams.set("next", pathname + search);
+  return NextResponse.redirect(url);
 }
 
 export const config = {
-  matcher: [
-    "/services/:path+", "/legal/:path+",
-    "/hub", "/home", "/ecl/:path*", "/leases/:path*", "/admin/:path*", "/account/:path*", "/notifications", "/activity", "/help", "/locked/:path*",
-    "/platform/:path*", "/onboarding/:path*", "/select-workspace", "/new-workspace",
-  ],
+  // Static list (Next requires literals); keep in sync with APP above.
+  matcher: ["/hub","/hub/:path*","/home","/home/:path*","/ecl","/ecl/:path*","/leases","/leases/:path*","/admin","/admin/:path*","/account","/account/:path*","/notifications","/notifications/:path*","/activity","/activity/:path*","/help","/help/:path*","/locked","/locked/:path*","/platform","/platform/:path*","/onboarding","/onboarding/:path*","/select-workspace","/select-workspace/:path*","/new-workspace","/new-workspace/:path*"],
 };
