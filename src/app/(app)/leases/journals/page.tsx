@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { LeasesHeader } from "@/components/organisms/leases/LeasesHeader";
-import { Journals } from "@/components/organisms/leases/Journals";
+import { Journals } from "@/components/komputy/leases/journals";
+import { LeasesHeader } from "@/components/komputy/leases/leases-header";
 
 export const metadata: Metadata = { title: "Journals" };
 
-export default function Page() {
-  return (
-    <>
-      <LeasesHeader  title="Journals" description="Monthly batches generated at close. Export to your ERP and record the posting." />
-      <Journals />
-    </>
-  );
+export default function JournalsPage() {
+  return <LeasesHeader title="Journals" description="Monthly batches generated at close. Export to your ERP and record the posting."><Journals /></LeasesHeader>;
 }
