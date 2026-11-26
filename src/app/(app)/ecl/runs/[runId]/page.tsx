@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-export default async function Page(props: PageProps<"/ecl/runs/[runId]">) {
-  const { runId } = await props.params;
+export default async function Page({ params }: { params: Promise<{ runId: string }> }) {
+  const { runId } = await params;
   redirect(`/ecl/runs/${runId}/summary`);
 }
