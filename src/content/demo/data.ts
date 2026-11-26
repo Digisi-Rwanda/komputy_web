@@ -102,7 +102,6 @@ export const pdMatrix = {
   ],
 };
 
-export { register as leases } from "@/data/mock/leases";
 
 export const notifications: Notification[] = [
   { id: "n1", kind: "runs", title: "RUN 0141 is ready for your sign off", meta: "Submitted by Jean Habimana · 12 min ago", at: "2026-11-12T09:02:00Z", read: false, action: "Review" },
@@ -120,8 +119,6 @@ export const audit: AuditEvent[] = [
   { at: "2026-11-09T15:30:00Z", actor: "System", initials: "SY", action: "Trial started", object: "Lease Accounting · 14 days", service: "Leases" },
 ];
 
-/** Lease Accounting headline figures for Home (USD). */
-export const leaseSummary = { liability: 8_360_000, rou: 7_910_000, close: { label: "October close", step: 3, of: 6, next: "Confirm actual payments" } };
 
 export interface AttentionItem { id: string; service: "ecl" | "leases" | "workspace"; title: string; meta: string; status: [import("@/types/ui").Tone, string]; age: string; href: string; action: string }
 
