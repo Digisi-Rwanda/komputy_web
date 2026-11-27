@@ -32,6 +32,13 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   // Rewrites forward all request headers (Cookie, Origin) and pass Set-Cookie back. SSE has its own route handler.
+  async redirects() {
+    return [
+      { source: "/customers", destination: "/#customers", permanent: true },
+      { source: "/customers/:path*", destination: "/#customers", permanent: true },
+      { source: "/services/:path*", destination: "/#products", permanent: true },
+    ];
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
   },
