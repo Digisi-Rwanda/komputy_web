@@ -91,7 +91,7 @@ export function MoreCard({ id, state, noRole }: { id: ServiceId; state: ServiceS
       <div className="mt-auto flex flex-wrap items-center gap-2">
         {noRole ? <span className="text-content-subtle inline-flex items-center gap-1.5 text-sm"><Lock className="size-3.5" aria-hidden />Ask your administrator</span>
           : <LinkButton href={`/locked/${id}`} text={soon ? "Request interest" : "Request access"} variant={soon ? "secondary" : "brand"} />}
-        {!soon && <LinkButton href={`/services/${id}`} text="Learn more" variant="outline" icon={<ArrowUpRight />} />}
+        {!soon && <LinkButton href="/#products" text="Learn more" variant="outline" icon={<ArrowUpRight />} />}
       </div>
     </article>
   );
