@@ -67,6 +67,14 @@ export function CtaDark({ content = ctaContent }: { content?: CtaContent }) {
             ))}
           </ul>
           )}
+          {content.price && (
+            <p className="mt-8 text-sm text-neutral-400">
+              {content.price.label}{" "}
+              <a href={content.price.href} className="ml-1 font-medium text-white underline-offset-4 hover:underline">
+                {content.price.cta}
+              </a>
+            </p>
+          )}
         </div>
       </div>
     </div>
