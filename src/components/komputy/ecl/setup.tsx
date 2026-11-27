@@ -723,7 +723,7 @@ export function TemplatesSetup({ admin = true }: { admin?: boolean }) {
                   Download
                 </button>
                 <Link
-                  href="/services/ecl#inputs"
+                  href="/help"
                   className="text-xs text-brand-600 hover:underline"
                 >
                   View column guide
