@@ -1,7 +1,7 @@
 "use client";
 
 import { KomputyLogo } from "@/components/komputy/shared/komputy-logo";
-import { ProductMenu, ResourcesMenu } from "@/components/marketing/molecules/nav-menu-content";
+import { ResourcesMenu } from "@/components/marketing/molecules/nav-menu-content";
 import { navAuth, navItems, type NavItem } from "@/content/landing/nav";
 import { cn } from "@/lib/utils";
 import * as NavigationMenu from "@radix-ui/react-navigation-menu";
@@ -9,7 +9,6 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 
 const menus: Record<NonNullable<NavItem["menu"]>, ComponentType> = {
-  product: ProductMenu,
   resources: ResourcesMenu,
 };
 
@@ -44,8 +43,8 @@ function Chevron() {
 }
 
 /**
- * Sticky desktop nav (lg+). Hovering items slides a pill behind them; Products /
- * Resources open mega-menus in a shared, resizing viewport. Gains a blurred background after 40px of scroll.
+ * Sticky desktop nav (lg+). Hovering items slides a pill behind them; Resources
+ * opens a menu in a shared, resizing viewport. Gains a blurred background after 40px of scroll.
  */
 export function SiteNav({
   items = navItems,
