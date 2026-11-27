@@ -53,7 +53,7 @@ export const PLATFORM_NAV: NavItem[] = [
 ];
 
 export const MARKETING_NAV: NavItem[] = [
-  { label: "Services", href: "/services/ecl" },
+  { label: "Services", href: "/#products" },
   { label: "Pricing", href: "/pricing" },
   { label: "Security", href: "/security" },
   { label: "Updates", href: "/updates" },
