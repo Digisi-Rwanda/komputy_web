@@ -87,7 +87,7 @@ export const ecl = {
   title: "Every provision, traceable to the row.",
   body: "Upload loan level snapshots. Komputy builds money weighted transition matrices, term structures, collateral aware LGD and month by month EAD, then reconciles the totals seven ways.",
   points: ["Transition matrices per segment", "Cure rate aware LGD", "Capped at outstanding, with exceptions logged", "Compare runs and explain the movement"],
-  link: { label: "See the ECL workflow", href: "/services/ecl" },
+  link: { label: "See the ECL workflow", href: "/#products" },
   buildUp: [
     { label: "EAD", value: "25,412.10" },
     { label: "× PD", value: "0.0213" },
@@ -102,7 +102,7 @@ export const leases = {
   title: "Month end close without the spreadsheet.",
   body: "Capture leases, calculate schedules, approve with maker and checker and post balanced journals, every change versioned.",
   points: ["Register with saved views", "Modifications with impact preview", "Close checklist with period lock", "Roll forwards and maturity analysis"],
-  link: { label: "See the Leases workflow", href: "/services/leases" },
+  link: { label: "See the Leases workflow", href: "/#products" },
   close: [
     { label: "Start", meta: "", done: true },
     { label: "Review issues", meta: "0 open", done: true },
