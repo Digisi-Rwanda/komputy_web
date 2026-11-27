@@ -8,7 +8,6 @@ export type ContactTopic = (typeof contactTopics)[number]["id"];
 export const isContactTopic = (t: unknown): t is ContactTopic => contactTopics.some((x) => x.id === t);
 
 export const contactCopy = {
-  badge: "Contact",
   title: "Talk to us",
   description: "Tell us what you need. We'll come back within one business day.",
   success: { title: "Thanks, we've got it.", description: "We'll reply within one business day." },
