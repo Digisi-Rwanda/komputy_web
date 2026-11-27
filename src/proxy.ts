@@ -5,7 +5,7 @@ const API_URL = (process.env.API_URL ? process.env.API_URL.replace(/^(?!https?:\
 // Cached by jose (refetches on unknown kid, cooldown 30 s).
 const JWKS = createRemoteJWKSet(new URL(process.env.JWKS_URL ?? `${API_URL}/api/auth/jwks`));
 
-const APP = ["/hub", "/home", "/ecl", "/leases", "/admin", "/account", "/notifications", "/activity", "/help", "/locked", "/platform", "/onboarding", "/select-workspace", "/new-workspace"];
+const APP = ["/hub", "/home", "/ecl", "/leases", "/admin", "/account", "/notifications", "/activity", "/locked", "/platform", "/onboarding", "/select-workspace", "/new-workspace"];
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
@@ -23,5 +23,5 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   // Static list (Next requires literals); keep in sync with APP above.
-  matcher: ["/hub","/hub/:path*","/home","/home/:path*","/ecl","/ecl/:path*","/leases","/leases/:path*","/admin","/admin/:path*","/account","/account/:path*","/notifications","/notifications/:path*","/activity","/activity/:path*","/help","/help/:path*","/locked","/locked/:path*","/platform","/platform/:path*","/onboarding","/onboarding/:path*","/select-workspace","/select-workspace/:path*","/new-workspace","/new-workspace/:path*"],
+  matcher: ["/hub","/hub/:path*","/home","/home/:path*","/ecl","/ecl/:path*","/leases","/leases/:path*","/admin","/admin/:path*","/account","/account/:path*","/notifications","/notifications/:path*","/activity","/activity/:path*","/locked","/locked/:path*","/platform","/platform/:path*","/onboarding","/onboarding/:path*","/select-workspace","/select-workspace/:path*","/new-workspace","/new-workspace/:path*"],
 };
