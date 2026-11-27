@@ -98,18 +98,18 @@ export function SiteFooter({ content = footerContent }: { content?: FooterConten
                 </div>
               </div>
               <div className="mt-10 md:mt-0">
-                <h3 className={heading}>Resources</h3>
+                <h3 className={heading}>Company</h3>
                 <ul role="list" className={list}>
-                  <LinkList items={content.resources} gap1 />
+                  <LinkList items={content.company} gap1 />
                 </ul>
               </div>
             </div>
             <div className="md:grid md:grid-cols-2">
               <div className="grid gap-8">
                 <div>
-                  <h3 className={heading}>Company</h3>
+                  <h3 className={heading}>Resources</h3>
                   <ul role="list" className={list}>
-                    <LinkList items={content.company} gap1 />
+                    <LinkList items={content.resources} gap1 />
                   </ul>
                 </div>
               </div>
