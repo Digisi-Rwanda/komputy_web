@@ -87,14 +87,14 @@ export function LockedActions({ service, name, admin, terms, admins, live, initi
   if (sent !== null) return <RequestedNotice requestedAt={at} code={sent || undefined} />;
   if (!live) return (
     <div className="flex flex-wrap items-center gap-3">
-      <LinkButton href={`/services/${service}`} text="Join the waitlist" variant="brand" className="h-11 px-4 text-base" />
+      <LinkButton href="/#products" text="Join the waitlist" variant="brand" className="h-11 px-4 text-base" />
       <LinkButton href={`/contact?topic=design-partner&services=${service}`} text="Become a design partner" variant="secondary" className="h-11 px-4 text-base" />
     </div>
   );
   if (!admin) return (
     <div className="flex flex-wrap items-center gap-4">
       <AskAdmin service={service} name={name} admins={admins} onSent={setSent} />
-      <Link href={`/services/${service}`} className="text-content-emphasis text-sm underline-offset-2 hover:underline">What is {name}?</Link>
+      <Link href="/#products" className="text-content-emphasis text-sm underline-offset-2 hover:underline">What is {name}?</Link>
     </div>
   );
   return (
