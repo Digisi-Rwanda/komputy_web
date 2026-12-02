@@ -38,17 +38,10 @@ export function ProductGlyph({ product, className }: { product: ProductId; class
 }
 
 const footerColors: Record<ProductId, string> = {
-  "credit-score": "bg-purple-400 text-purple-900",
-  ecl: "bg-green-400 text-green-900",
-  leases: "bg-orange-400 text-orange-900",
-  ifrs17: "bg-neutral-400 text-neutral-900",
-};
-
-const navColors: Record<ProductId, [string, string]> = {
-  "credit-score": ["bg-violet-400", "text-violet-900"],
-  ecl: ["bg-green-400", "text-green-900"],
-  leases: ["bg-orange-400", "text-orange-900"],
-  ifrs17: ["bg-neutral-400", "text-neutral-900"],
+  "credit-score": "bg-brand-700 text-pure-white",
+  ecl: "bg-brand-600 text-pure-white",
+  leases: "bg-navy-800 text-pure-white",
+  ifrs17: "bg-navy-600 text-pure-white",
 };
 
 /** 16px colored product badge used in footer link lists. */
@@ -57,15 +50,5 @@ export function ProductBadge({ product }: { product: ProductId }) {
     <span className={cn("flex size-4 items-center justify-center rounded border border-black/5", footerColors[product])}>
       <ProductGlyph product={product} className="size-2.5" />
     </span>
-  );
-}
-
-/** Product badge used in the nav menus (`sm` = desktop card, `md` = mobile list). */
-export function NavProductBadge({ product, size = "sm" }: { product: ProductId; size?: "sm" | "md" }) {
-  const [bg, fg] = navColors[product];
-  return (
-    <div className={cn("flex items-center justify-center rounded", size === "sm" ? "size-4" : "size-5", bg)}>
-      <ProductGlyph product={product} className={cn(size === "sm" ? "size-2.5" : "size-3", fg)} />
-    </div>
   );
 }

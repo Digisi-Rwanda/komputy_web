@@ -1,73 +1,122 @@
-import { GridPattern } from "@/components/marketing/atoms/grid-pattern";
-import { GridColumn, GridSection } from "@/components/marketing/atoms/grid-section";
+import { Eyebrow } from "@/components/marketing/atoms/eyebrow";
+import { SectionArc } from "@/components/marketing/atoms/section-arc";
 import { MarketingButton } from "@/components/marketing/atoms/marketing-button";
-import { NavProductBadge } from "@/components/marketing/atoms/product-icon";
-import { SectionHeading } from "@/components/marketing/atoms/section-heading";
+import { SiteContainer } from "@/components/marketing/atoms/site-container";
 import { SlideUp } from "@/components/marketing/atoms/slide-up";
-import { productsContent, type ProductsContent } from "@/content/landing/products";
+import { ProductCard } from "@/components/marketing/molecules/product-card";
+import {
+  CreditVignette,
+  EclVignette,
+  Ifrs17Vignette,
+  LeasesVignette,
+} from "@/components/marketing/molecules/product-vignettes";
+import {
+  productsContent,
+  type ProductsContent,
+} from "@/content/landing/products";
+import { cn } from "@/lib/utils";
+import { ArrowRight } from "lucide-react";
 import { InterestForm } from "./interest-form";
 
-const card =
-  "group relative flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white p-6 transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-md motion-reduce:hover:translate-y-0 sm:p-8";
+const vignettes = {
+  ecl: <EclVignette />,
+  leases: <LeasesVignette />,
+  "credit-score": <CreditVignette />,
+  ifrs17: <Ifrs17Vignette />,
+};
 
-/** Home `#products`: the two live modules in full, the two upcoming ones with an inline notify form. */
-export function ProductsSection({ content = productsContent }: { content?: ProductsContent }) {
+/**
+ * Home `#products`: opens with a convex arc over the logos band and a soft teal halo, a split header,
+ * then a 7/5 – 5/7 bento of product cards with live vignettes. Same fluid width as the nav and hero.
+ */
+export function ProductsSection({
+  content = productsContent,
+}: {
+  content?: ProductsContent;
+}) {
   return (
-    <GridSection id="products" className="scroll-mt-14 border-y">
-      <GridColumn className="border-x px-4 py-16 sm:px-10 sm:py-24">
-        <span className="text-xs font-medium text-neutral-600">{content.label}</span>
-        <SectionHeading title={content.title} description={content.description} className="mt-3 max-w-2xl" />
-        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {content.cards.map((p, i) => (
-            <SlideUp key={p.product} delay={i * 80} className={card}>
-              <GridPattern
-                cellSize={60}
-                patternOffset={[-51, -23]}
-                className="text-neutral-100 opacity-0 transition-opacity duration-300 [mask-image:linear-gradient(transparent,black,transparent)] group-hover:opacity-100"
-              />
-              <div className="relative flex items-center gap-3">
-                <NavProductBadge product={p.product} size="md" />
-                <h3 className="text-base font-semibold text-neutral-900">{p.title}</h3>
-                {p.status === "soon" && (
-                  <span className="rounded-md bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-600">Soon</span>
-                )}
-              </div>
-              <p className="relative mt-3 text-neutral-500">{p.description}</p>
-              {p.status === "live" ? (
-                <>
-                  <ul className="relative mt-6 flex flex-col gap-2.5 text-sm text-neutral-700">
-                    {p.bullets?.map((b) => (
-                      <li key={b} className="flex items-start gap-2">
-                        <svg className="mt-0.5 size-4 shrink-0 text-green-600" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M20 6 9 17l-5-5" />
-                        </svg>
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="relative mt-auto flex flex-wrap items-center justify-between gap-4 pt-8">
-                    <p className="text-sm font-medium text-neutral-900">{p.outcome}</p>
-                    {p.cta && (
-                      <MarketingButton size="sm" className="mx-0" href={p.cta.href}>
-                        {p.cta.label}
-                      </MarketingButton>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <div className="relative mt-auto pt-6 [&_form]:mx-0 [&_form]:max-w-none [&_[role=status]]:max-w-none [&_[role=status]]:p-4">
-                  <InterestForm
-                    serviceId={p.product}
-                    serviceName={p.title}
-                    successText={content.notify.successText}
-                    submitLabel={content.notify.label}
-                  />
-                </div>
+    <section
+      id="products"
+      className="relative isolate z-10 scroll-mt-24 bg-white"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-[10%] -top-[18rem] size-[min(900px,90vw)] rounded-full bg-[radial-gradient(closest-side,theme(colors.brand.300/0.22),transparent)] [mask-image:linear-gradient(to_bottom,transparent_32%,black_60%)]"
+        />
+      </div>
+      <SectionArc className="absolute inset-x-0 bottom-full h-[clamp(36px,5vw,80px)] text-white" />
+
+      <SiteContainer className="pb-[clamp(4rem,8vw,8rem)] pt-[clamp(3rem,6vw,6rem)]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+          <SlideUp>
+            <Eyebrow>{content.label}</Eyebrow>
+            <h2 className="font-display mt-4 max-w-[16ch] text-balance text-[clamp(2rem,1.2rem+2.2vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.02em] text-navy-900">
+              {content.title}
+            </h2>
+          </SlideUp>
+          <SlideUp delay={120} className="lg:justify-self-end lg:pb-1.5">
+            <p className="max-w-[30rem] text-pretty text-[clamp(1rem,0.95rem+0.25vw,1.2rem)] leading-relaxed text-navy-600">
+              {content.description}
+            </p>
+            <a
+              href={content.pricingLink.href}
+              className="group/link mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-700 hover:text-brand-800"
+            >
+              {content.pricingLink.label}
+              <ArrowRight className="size-4 transition-transform duration-200 group-hover/link:translate-x-0.5" />
+            </a>
+          </SlideUp>
+        </div>
+
+        <div className="mt-[clamp(2.5rem,4vw,4rem)] grid grid-cols-1 gap-[clamp(1rem,1.5vw,1.5rem)] md:grid-cols-2 lg:grid-cols-12">
+          {content.cards.map((card, i) => (
+            <SlideUp
+              key={card.product}
+              delay={i * 80}
+              className={cn(
+                card.span === 7 ? "lg:col-span-7" : "lg:col-span-5",
               )}
+            >
+              <ProductCard
+                card={card}
+                vignette={vignettes[card.product]}
+                sampleNote={content.sampleNote}
+                footer={
+                  card.status === "live" ? (
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <p className="text-sm font-medium text-navy-900">
+                        {card.outcome}
+                      </p>
+                      {card.cta && (
+                        <MarketingButton
+                          size="sm"
+                          className="mx-0 h-10 px-5"
+                          href={card.cta.href}
+                        >
+                          {card.cta.label}
+                        </MarketingButton>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="[&_[role=status]]:max-w-none [&_form]:mx-0 [&_form]:max-w-none">
+                      <InterestForm
+                        serviceId={card.product}
+                        serviceName={card.title}
+                        successText={content.notify.successText}
+                        submitLabel={content.notify.label}
+                      />
+                    </div>
+                  )
+                }
+              />
             </SlideUp>
           ))}
         </div>
-      </GridColumn>
-    </GridSection>
+      </SiteContainer>
+    </section>
   );
 }

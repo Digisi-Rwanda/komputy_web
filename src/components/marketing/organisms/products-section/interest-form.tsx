@@ -42,10 +42,10 @@ export function InterestForm({
 
   if (done)
     return (
-      <div role="status" className="animate-slide-up-fade mx-auto flex max-w-md flex-col items-center gap-3 rounded-xl border border-neutral-200 bg-white p-8 text-center">
-        <CheckCircle2 aria-hidden className="size-10 text-green-600" />
-        <p className="text-lg font-medium text-neutral-900">{successText}</p>
-        <p className="text-sm text-neutral-500">We&apos;ll write to <span className="text-neutral-900">{email}</span> when {serviceName} opens.</p>
+      <div role="status" className="animate-slide-up-fade mx-auto flex max-w-md flex-col items-center gap-3 rounded-2xl bg-mint-50 p-6 ring-1 ring-brand-600/15 text-center">
+        <CheckCircle2 aria-hidden className="size-10 text-brand-600" />
+        <p className="text-lg font-medium text-navy-900">{successText}</p>
+        <p className="text-sm text-navy-600">We&apos;ll write to <span className="font-medium text-navy-900">{email}</span> when {serviceName} opens.</p>
       </div>
     );
 
@@ -62,9 +62,9 @@ export function InterestForm({
           aria-invalid={error}
           aria-describedby={error ? `${id}-error` : undefined}
           onChange={(e) => { setEmail(e.target.value); setError(false); }}
-          className="h-10 flex-1 rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none focus:ring-0"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-navy-200 bg-pure-white px-3.5 text-sm text-navy-900 placeholder-navy-300 transition-colors focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100"
         />
-        <button type="submit" disabled={busy} className="h-10 whitespace-nowrap rounded-lg border border-black bg-black px-5 text-sm font-medium text-white transition-all hover:bg-neutral-800 hover:ring-4 hover:ring-neutral-200">
+        <button type="submit" disabled={busy} className="h-11 whitespace-nowrap rounded-xl bg-navy-900 px-5 text-sm font-medium text-pure-white transition-all hover:bg-navy-800 hover:ring-4 hover:ring-brand-200 disabled:cursor-wait disabled:opacity-60">
           {submitLabel}
         </button>
       </div>
