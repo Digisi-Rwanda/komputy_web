@@ -1,48 +1,72 @@
-import { GridColumn, GridSection } from "@/components/marketing/atoms/grid-section";
-import { SectionHeading } from "@/components/marketing/atoms/section-heading";
-import { SlideUp } from "@/components/marketing/atoms/slide-up";
-import { Monogram, Wordmark } from "@/components/marketing/molecules/institution-mark";
-import { customerProofContent, type CustomerProofContent } from "@/content/landing/customer-proof";
+import { LogoMark } from "@/components/marketing/atoms/logo-mark";
+import { SiteContainer } from "@/components/marketing/atoms/site-container";
 import { cn } from "@/lib/utils";
+import {
+  customerLogosContent,
+  type CustomerLogosContent,
+  type LogoMark as Mark,
+} from "@/content/landing/customer-proof";
 
-/** Home `#customers`: one logo row, then each featured result as a card holding the whole story. */
-export function CustomerProof({ content = customerProofContent }: { content?: CustomerProofContent }) {
+function Logo({ name, mark }: { name: string; mark: Mark }) {
   return (
-    <GridSection id="customers" className="scroll-mt-14 border-y">
-      <GridColumn className="border-x">
-        <div className="px-4 pt-16 sm:px-10 sm:pt-24">
-          <span className="text-xs font-medium text-neutral-600">{content.label}</span>
-          <SectionHeading title={content.title} className="mt-3" />
-        </div>
-        <ul className="border-grid-border mt-12 grid grid-cols-2 border-y sm:grid-cols-3 lg:grid-cols-6">
-          {content.logos.map((name) => (
-            <li key={name} className="border-grid-border flex h-20 items-center justify-center px-3 lg:[&:not(:last-child)]:border-r">
-              <Wordmark name={name} className="whitespace-normal text-sm text-neutral-500" markClassName="bg-neutral-500" />
-            </li>
-          ))}
-        </ul>
-        <div className="grid grid-cols-1 gap-4 px-4 py-16 sm:px-10 sm:pb-24 md:grid-cols-3">
-          {content.stories.map((s, i) => (
-            <SlideUp
-              key={s.company}
-              delay={i * 80}
-              className="flex flex-col rounded-xl border border-neutral-200 bg-white p-6 transition-shadow duration-200 hover:shadow-md"
-            >
-              <div className="flex items-center gap-3">
-                <Monogram name={s.company} className={cn("size-9 rounded-lg text-xs", s.gradientClassName)} />
-                <span className="text-sm font-medium text-neutral-900">{s.company}</span>
-              </div>
-              <p className="font-display mt-8 text-4xl font-medium text-neutral-900">{s.figure}</p>
-              <p className="mt-1 text-sm text-neutral-500">{s.figureLabel}</p>
-              <blockquote className="mt-8 grow text-pretty text-neutral-700">&ldquo;{s.quote}&rdquo;</blockquote>
-              <p className="mt-6 text-sm">
-                <span className="font-medium text-neutral-900">{s.name}</span>
-                <span className="text-neutral-500"> &middot; {s.role}</span>
-              </p>
-            </SlideUp>
-          ))}
-        </div>
-      </GridColumn>
-    </GridSection>
+    <li className="flex shrink-0 items-center gap-2.5 text-navy-400 transition-colors duration-300 hover:text-navy-800">
+      <LogoMark mark={mark} className="size-7" />
+      <span className="whitespace-nowrap text-[clamp(1rem,0.9rem+0.35vw,1.3rem)] font-semibold tracking-tight">
+        {name}
+      </span>
+    </li>
+  );
+}
+
+/**
+ * Customer logos: a white rounded strip that overlaps the bottom of the hero, logos moving right to left in an
+ * endless loop with faded edges. Pauses on hover; static and centred for reduced motion.
+ */
+export function CustomerProof({
+  content = customerLogosContent,
+  overlap = true,
+}: {
+  content?: CustomerLogosContent;
+  /** Pull up over the hero's bottom edge (home). Off: sits on its own mint-250 band (pricing, under the plans). */
+  overlap?: boolean;
+}) {
+  // Two identical halves so translating by -50% loops without a jump; each half repeats the set to cover wide screens.
+  const half = [...content.logos, ...content.logos];
+  return (
+    // mint-250 only below the overlap (where the hero ends), continuing the hero fade; room below for the products arc
+    <div
+      className={cn(
+        "relative z-10 pb-[clamp(3rem,6vw,6rem)]",
+        overlap
+          ? "-mt-[clamp(3rem,5vw,4.5rem)] bg-[linear-gradient(to_bottom,transparent_clamp(3rem,5vw,4.5rem),theme(colors.mint.250)_0)]"
+          : "bg-mint-250 pt-[clamp(2.5rem,4vw,4rem)]",
+      )}
+    >
+      <SiteContainer>
+        <section
+          aria-label={content.label}
+          className="rounded-[clamp(20px,2vw,28px)] bg-pure-white py-[clamp(1.5rem,2.5vw,2.25rem)] shadow-[0_1px_2px_rgba(11,45,77,0.04),0_20px_48px_-28px_rgba(11,45,77,0.35)] ring-1 ring-navy-900/[0.06]"
+        >
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-navy-500">
+            {content.label}
+          </p>
+          <div className="group mt-[clamp(1rem,2vw,1.5rem)] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+            <div className="flex w-max motion-safe:animate-logo-marquee motion-safe:group-hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:justify-center">
+              {[0, 1].map((copy) => (
+                <ul
+                  key={copy}
+                  aria-hidden={copy === 1}
+                  className="flex shrink-0 items-center gap-[clamp(2.5rem,5vw,4.5rem)] pr-[clamp(2.5rem,5vw,4.5rem)] motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:[&>li:nth-child(n+7)]:hidden motion-reduce:[&:nth-child(2)]:hidden"
+                >
+                  {half.map((l, i) => (
+                    <Logo key={`${l.name}-${i}`} {...l} />
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
+        </section>
+      </SiteContainer>
+    </div>
   );
 }
