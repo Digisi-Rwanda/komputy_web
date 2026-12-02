@@ -67,7 +67,7 @@ export const SERVICE_PAGES: Record<ServiceId, LiveServicePage | SoonServicePage>
       { icon: "audit", title: "Full audit trail", body: "Every upload, acceptance and decision, exportable." },
     ],
     trial: ["14 day trial", "3 trial runs", "Up to 5,000 loans per run", "Sample data included"],
-    priceFrom: "From USD 1,200 / month",
+    priceFrom: "From RWF 1,750,000 / month",
     faq: [
       { q: "Which file formats do you accept?", a: "Excel (.xlsx) workbooks up to 50 MB, with several months in one or more sheets. Macros are rejected. Templates are on this page." },
       { q: "How are stages determined?", a: "In engine v1.3.0 stages come from your input file. Configurable SICR rules are on the methodology roadmap." },
@@ -112,7 +112,7 @@ export const SERVICE_PAGES: Record<ServiceId, LiveServicePage | SoonServicePage>
       { icon: "lock", title: "Reopen requires a reason", body: "Locked periods reopen only with a logged reason." },
     ],
     trial: ["14 day trial", "10 trial leases", "1 entity", "1 close period"],
-    priceFrom: "From USD 1,200 / month",
+    priceFrom: "From RWF 1,750,000 / month",
     faq: [
       { q: "Can I import leases in bulk?", a: "Yes. Upload a spreadsheet (up to 10,000 rows), map columns, fix issues and commit as drafts for approval." },
       { q: "Which standards are supported?", a: "IFRS 16 for lessees, including short term and low value exemptions, modifications and remeasurements." },
