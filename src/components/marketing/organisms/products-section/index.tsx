@@ -27,7 +27,7 @@ const vignettes = {
 
 /**
  * Home `#products`: opens with a convex arc over the logos band and a soft teal halo, a split header,
- * then a 7/5 – 5/7 bento of product cards with live vignettes. Same fluid width as the nav and hero.
+ * then a 7/5 and 5/7 bento of product cards with live vignettes. Same fluid width as the nav and hero.
  */
 export function ProductsSection({
   content = productsContent,
