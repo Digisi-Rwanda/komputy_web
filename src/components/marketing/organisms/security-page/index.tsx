@@ -1,4 +1,3 @@
-import { GridPattern } from "@/components/marketing/atoms/grid-pattern";
 import { GridColumn, GridSection } from "@/components/marketing/atoms/grid-section";
 import { MarketingButton } from "@/components/marketing/atoms/marketing-button";
 import { SlideUp } from "@/components/marketing/atoms/slide-up";
@@ -11,14 +10,11 @@ const TONE = { positive: "bg-green-100 text-green-800", warning: "bg-amber-100 t
 export function SecurityPage() {
   return (
     <>
-      <GridSection className="border-b">
-        <GridColumn className="border-x">
-          <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(black,transparent)]">
-            <GridPattern cellSize={60} className="text-neutral-200" />
-          </div>
+      <GridSection>
+        <GridColumn>
           <div className="relative px-4 pb-16 pt-20 sm:px-10 sm:pt-28">
             <SlideUp className="max-w-2xl">
-              <span className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700">{c.badge}</span>
+              <span className="rounded-full border border-neutral-200 bg-pure-white px-3 py-1 text-xs font-medium text-neutral-700">{c.badge}</span>
               <h1 className="mt-5 text-balance font-display text-4xl font-medium text-neutral-900 sm:text-5xl sm:leading-[1.15]">{c.title}</h1>
               <p className="mt-5 text-pretty text-base text-neutral-500 sm:text-xl">{c.description}</p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -30,12 +26,12 @@ export function SecurityPage() {
           </div>
         </GridColumn>
       </GridSection>
-      <PageSection title={c.supportTitle} description={c.supportDescription}>
+      <PageSection tone="ice" title={c.supportTitle} description={c.supportDescription}>
         <Steps steps={SUPPORT_FLOW} />
         <div className="mt-8 flex flex-wrap items-center gap-2">
           <span className="mr-2 text-sm font-medium text-neutral-900">{c.complianceTitle}</span>
           {COMPLIANCE.map((x) => (
-            <span key={x.item} className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white py-1 pl-3 pr-1 text-xs text-neutral-800">
+            <span key={x.item} className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-pure-white py-1 pl-3 pr-1 text-xs text-neutral-800">
               {x.item}
               <span className={cn("rounded-full px-2 py-0.5 font-medium", TONE[x.tone])}>{x.status}</span>
             </span>

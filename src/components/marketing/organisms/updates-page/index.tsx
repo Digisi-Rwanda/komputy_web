@@ -14,10 +14,10 @@ export function UpdatesPage() {
           <Rss aria-hidden className="size-4" />{c.rss.label}
         </a>
       </PageHero>
-      {UPDATES.map((u) => (
-        <GridSection key={u.id} id={u.id} className="scroll-mt-20 border-b">
-          <GridColumn className="grid border-x md:grid-cols-[240px_minmax(0,1fr)]">
-            <div className="border-neutral-200 px-6 pt-10 md:border-r md:py-14">
+      {UPDATES.map((u, i) => (
+        <GridSection key={u.id} id={u.id} tone={i % 2 ? "white" : "ice"} className="scroll-mt-20">
+          <GridColumn className="grid md:grid-cols-[240px_minmax(0,1fr)]">
+            <div className="px-6 pt-10 md:py-14">
               <div className="md:sticky md:top-24">
                 <time dateTime={u.date} className="text-sm text-neutral-500">{fmt(u.date)}</time>
                 <p className="mt-1 font-mono text-xs text-neutral-400">{u.version}</p>

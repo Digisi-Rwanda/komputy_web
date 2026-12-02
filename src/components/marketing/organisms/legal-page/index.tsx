@@ -17,7 +17,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
               aria-current={d.slug === doc.slug ? "page" : undefined}
               className={cn(
                 "rounded-lg border px-3 py-1.5 text-sm font-medium transition-all",
-                d.slug === doc.slug ? "border-black bg-black text-white" : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400",
+                d.slug === doc.slug ? "border-black bg-black text-white" : "border-neutral-200 bg-pure-white text-neutral-700 hover:border-neutral-400",
               )}
             >
               {d.short}
@@ -25,8 +25,8 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
           ))}
         </nav>
       </PageHero>
-      <GridSection className="border-b">
-        <GridColumn className="grid gap-10 border-x px-4 py-14 sm:px-10 lg:grid-cols-[200px_minmax(0,1fr)]">
+      <GridSection>
+        <GridColumn className="grid gap-10 px-4 py-14 sm:px-10 lg:grid-cols-[200px_minmax(0,1fr)]">
           <nav aria-label={c.toc} className="lg:sticky lg:top-24 lg:self-start">
             <p className="text-xs font-medium uppercase tracking-wide text-neutral-400">{c.toc}</p>
             <ol className="mt-3 space-y-2 text-sm">
