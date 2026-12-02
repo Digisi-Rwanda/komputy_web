@@ -1,5 +1,12 @@
 // Marketing-site motion, extracted from the reference CSS (see _reference/landing.css).
 export const marketingKeyframes = {
+  // Hero ribbons: slow drift, transform only.
+  "ribbon-drift": { "0%": { transform: "translate3d(0,0,0) rotate(0deg)" }, "100%": { transform: "translate3d(-2.5%,1.5%,0) rotate(-1.5deg)" } },
+  // Hero flowing lines: a dash travels along each curve.
+  "line-flow": { "0%": { strokeDashoffset: "0" }, "100%": { strokeDashoffset: "-1200" } },
+  "ring-pulse": { "0%": { transform: "scale(0.92)", opacity: "0" }, "30%": { opacity: "1" }, "100%": { transform: "scale(1.12)", opacity: "0" } },
+  "bar-grow": { "0%": { transform: "scaleY(0)" }, "100%": { transform: "scaleY(1)" } },
+  "logo-marquee": { "0%": { transform: "translateX(0)" }, "100%": { transform: "translateX(-50%)" } },
   "dot-progress": {
     "0%": {
       "transform": "scaleX(0)"
@@ -173,6 +180,11 @@ export const marketingKeyframes = {
 } as const;
 
 export const marketingAnimation = {
+  "ribbon-drift": "var(--drift-duration,26s) ease-in-out infinite alternate ribbon-drift",
+  "line-flow": "var(--flow-duration,8s) linear infinite line-flow",
+  "ring-pulse": "8s ease-out infinite ring-pulse",
+  "bar-grow": "700ms cubic-bezier(0.22,1,0.36,1) both bar-grow",
+  "logo-marquee": "45s linear infinite logo-marquee",
   "dot-progress": "2s linear forwards dot-progress",
   "offset-move": "10s linear infinite offset-move",
   "pulse-in": ".5s ease-in-out pulse-in",

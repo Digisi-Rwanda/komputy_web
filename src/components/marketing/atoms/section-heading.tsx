@@ -14,8 +14,8 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn(align === "center" && "text-center", className)}>
-      <h2 className="font-display text-3xl font-medium text-neutral-900 sm:text-4xl">{title}</h2>
-      {description && <p className="mt-2 text-pretty text-lg text-neutral-500">{description}</p>}
+      <h2 className="font-display text-balance text-3xl font-medium tracking-[-0.01em] text-navy-900 sm:text-4xl">{title}</h2>
+      {description && <p className="mt-3 text-pretty text-lg text-navy-600">{description}</p>}
     </div>
   );
 }

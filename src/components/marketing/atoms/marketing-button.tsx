@@ -9,7 +9,7 @@ export const marketingButtonVariants = cva(
     variants: {
       variant: {
         primary: "border-black bg-black text-white hover:bg-neutral-800",
-        secondary: "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400",
+        secondary: "border-neutral-200 bg-pure-white text-neutral-800 hover:border-neutral-400",
       },
       size: {
         md: "",

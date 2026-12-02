@@ -12,8 +12,6 @@ const config: Pick<Config, "presets"> = {
           ...sharedConfig?.theme?.extend,
           colors: {
             ...sharedConfig?.theme?.extend?.colors,
-            // Marketing grid lines (fixed, not theme-dependent on the reference site)
-            "grid-border": "#D5E5EE",
           },
           spacing: { "grid-width": "1080px" },
           maxWidth: { "grid-width": "1080px" },
