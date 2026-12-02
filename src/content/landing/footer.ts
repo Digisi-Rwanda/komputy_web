@@ -11,6 +11,13 @@ export type FooterLink = {
 
 export const footerContent = {
   homeHref: "/",
+  tagline: "IFRS 9 and IFRS 16 in one secure workspace, with evidence your auditors can follow.",
+  updates: {
+    title: "Stay ahead of every",
+    accent: "reporting close.",
+    description: "Product releases, methodology notes and regulation changes, written for finance and risk teams.",
+    primary: { label: "See what's new", href: "/updates" },
+  },
   // shortcut: placeholder social profiles, replace with real Komputy profile URLs before launch
   social: [
     { name: "LinkedIn", href: "https://www.linkedin.com", icon: "linkedin" },
@@ -21,7 +28,6 @@ export const footerContent = {
     { name: "Lease Accounting", href: "/#products", product: "leases" },
     { name: "Credit Scoring", href: "/#products", product: "credit-score" },
     { name: "IFRS 17", href: "/#products", product: "ifrs17" },
-    { name: "Customers", href: "/#customers" },
     { name: "Pricing", href: "/pricing" },
   ] as FooterLink[],
   resources: [
@@ -31,8 +37,6 @@ export const footerContent = {
   company: [
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
-    { name: "Enterprise", href: "/enterprise" },
-    { name: "Help", href: "/help" },
   ] as FooterLink[],
   legal: LEGAL.map(({ title, slug }) => ({ name: title, href: `/legal/${slug}` })) as FooterLink[],
   status: { label: "All systems operational", href: "/security" },
