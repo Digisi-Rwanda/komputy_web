@@ -1,50 +1,16 @@
 "use client";
 
 import { KomputyLogo } from "@/components/komputy/shared/komputy-logo";
-import { ResourcesMenu } from "@/components/marketing/molecules/nav-menu-content";
+import { SiteContainer } from "@/components/marketing/atoms/site-container";
 import { navAuth, navItems, type NavItem } from "@/content/landing/nav";
 import { cn } from "@/lib/utils";
-import * as NavigationMenu from "@radix-ui/react-navigation-menu";
-import { motion } from "motion/react";
-import { useEffect, useRef, useState, type ComponentType } from "react";
-
-const menus: Record<NonNullable<NavItem["menu"]>, ComponentType> = {
-  resources: ResourcesMenu,
-};
-
-const itemClass = cn(
-  "relative group/item flex items-center rounded-md px-3 h-8 text-sm rounded-lg font-medium text-neutral-700 hover:text-neutral-900 transition-[color]",
-  "dark:text-white/90 dark:hover:text-white",
-  "data-[active=true]:bg-neutral-900/5 dark:data-[active=true]:bg-white/10",
-  "group-data-[pill=true]/nav:data-[active=true]:bg-transparent",
-);
-
-const pillTransition = { type: "spring" as const, stiffness: 400, damping: 30, opacity: { duration: 0 } };
-
-function pillFor(list: HTMLElement, el: Element) {
-  const a = list.getBoundingClientRect();
-  const b = el.getBoundingClientRect();
-  return { left: b.left - a.left, width: b.width, opacity: 1 };
-}
-
-function Chevron() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" fill="none" viewBox="0 0 9 9" className="ml-1.5 size-2.5 text-neutral-700">
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.5"
-        d="M7.278 3.389 4.5 6.167 1.722 3.389"
-        className="transition-transform duration-150 [transform-box:view-box] [transform-origin:center] [vector-effect:non-scaling-stroke] group-data-[state=open]/item:-scale-y-100"
-      />
-    </svg>
-  );
-}
+import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 /**
- * Sticky desktop nav (lg+). Hovering items slides a pill behind them; Resources
- * opens a menu in a shared, resizing viewport. Gains a blurred background after 40px of scroll.
+ * Floating island nav: a white frosted pill that sticks 12px below the top, inside the fluid page width (logo near
+ * the left edge, actions near the right). It takes no layout height, so the home hero card runs underneath it; other
+ * pages offset their content (see MarketingLayout). Below `md` a menu button opens a rounded sheet under the pill.
  */
 export function SiteNav({
   items = navItems,
@@ -53,123 +19,130 @@ export function SiteNav({
 }: {
   items?: NavItem[];
   auth?: typeof navAuth;
-  /** Marks the matching top-level link active. */
+  /** Marks the matching link as the current page. */
   activePath?: string;
 }) {
-  const listRef = useRef<HTMLUListElement>(null);
-  const [pill, setPill] = useState({ left: 0, width: 0, opacity: 0 });
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const movePill = (el: Element) => listRef.current && setPill(pillFor(listRef.current, el));
-  const hidePill = () => setPill((p) => ({ ...p, opacity: 0 }));
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <div className="sticky inset-x-0 top-0 z-30 w-full transition-all">
-      <div
-        className={cn(
-          "absolute inset-0 block border-b border-transparent transition-all",
-          scrolled && "border-neutral-100 bg-white/75 backdrop-blur-lg dark:border-white/10 dark:bg-black/75",
-        )}
-      />
-      <div className="relative mx-auto w-full max-w-screen-lg px-3 transition-[max-width,padding] duration-300 ease-in-out lg:px-4 xl:px-0">
-        <div className="flex h-14 items-center justify-between">
-          <div className="grow basis-0">
-            <a className="block w-fit py-2 pr-2" href={auth.homeHref}>
-              <div className="max-w-fit">
-                <KomputyLogo />
-              </div>
-            </a>
-          </div>
-          <NavigationMenu.Root
-            delayDuration={0}
-            className="hidden lg:block"
-            onValueChange={(value) => {
-              if (!value && !listRef.current?.matches(":hover")) hidePill();
-            }}
+    <header className="sticky top-0 z-40 h-0">
+      <SiteContainer className="pt-5 sm:pt-7">
+        <div
+          className={cn(
+            "flex h-14 items-center justify-between gap-4 rounded-2xl bg-pure-white/80 pl-4 pr-2 ring-1 ring-navy-900/[0.06] backdrop-blur-xl transition-shadow duration-300 sm:h-16 sm:pl-6 sm:pr-2.5",
+            scrolled || open
+              ? "shadow-[0_12px_32px_-12px_rgba(11,45,77,0.25)]"
+              : "shadow-[0_4px_16px_-8px_rgba(11,45,77,0.12)]",
+          )}
+        >
+          <a
+            href={auth.homeHref}
+            aria-label="Komputy home"
+            className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            <NavigationMenu.List
-              ref={listRef}
-              data-pill={pill.opacity > 0 ? "true" : undefined}
-              className="group/nav relative flex"
-              onMouseLeave={() => {
-                const open = listRef.current?.querySelector("[data-state=open]");
-                if (open) movePill(open);
-                else hidePill();
-              }}
+            <KomputyLogo className="[&>span:last-child]:text-xl [&_svg]:size-9" />
+          </a>
+
+          <div className="flex items-center gap-1.5">
+            <nav
+              aria-label="Main"
+              className="mr-2 hidden border-r border-navy-100 pr-3 md:block"
             >
-              <motion.div
-                className="pointer-events-none absolute top-0 h-8 rounded-lg bg-neutral-900/5 dark:bg-white/10"
-                initial={false}
-                animate={pill}
-                transition={pillTransition}
-              />
-              {items
-                .filter(({ mobileOnly }) => !mobileOnly)
-                .map(({ name, href, menu }) => {
-                  const Menu = menu && menus[menu];
-                  const active = !!href && activePath === href;
+              <ul className="flex items-center gap-1">
+                {items.map(({ name, href }) => {
+                  const active = activePath === href;
                   return (
-                    <NavigationMenu.Item key={name} value={name}>
-                      {Menu ? (
-                        <>
-                          <NavigationMenu.Trigger asChild>
-                            <button className={itemClass} data-active={active} onMouseEnter={(e) => movePill(e.currentTarget)}>
-                              {name}
-                              <Chevron />
-                            </button>
-                          </NavigationMenu.Trigger>
-                          <NavigationMenu.Content className="data-[motion=from-start]:animate-enter-from-left data-[motion=from-end]:animate-enter-from-right data-[motion=to-start]:animate-exit-to-left data-[motion=to-end]:animate-exit-to-right absolute left-0 top-0">
-                            <Menu />
-                          </NavigationMenu.Content>
-                        </>
-                      ) : (
-                        <a
-                          id={`nav-${href}`}
-                          href={href}
-                          className={itemClass}
-                          data-active={active}
-                          onMouseEnter={(e) => movePill(e.currentTarget)}
-                        >
-                          {name}
-                        </a>
-                      )}
-                    </NavigationMenu.Item>
+                    <li key={href}>
+                      <a
+                        href={href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex h-10 items-center rounded-xl px-4 text-[15px] font-medium transition-colors",
+                          active
+                            ? "bg-mint-100 text-navy-900"
+                            : "text-navy-600 hover:bg-navy-50 hover:text-navy-900",
+                        )}
+                      >
+                        {name}
+                      </a>
+                    </li>
                   );
                 })}
-            </NavigationMenu.List>
-            <div className="absolute left-1/2 top-full mt-3 -translate-x-1/2">
-              <NavigationMenu.Viewport
-                className={cn(
-                  "relative flex origin-top justify-start overflow-hidden rounded-[20px] border border-neutral-200 bg-white shadow-md dark:border-white/[0.15] dark:bg-black",
-                  "data-[state=closed]:animate-scale-out-content data-[state=open]:animate-scale-in-content",
-                  "h-[calc(var(--radix-navigation-menu-viewport-height)_+_2px)] w-[calc(var(--radix-navigation-menu-viewport-width)_+_2px)] transition-[width,height]",
-                )}
-              />
-            </div>
-          </NavigationMenu.Root>
-          <div className="hidden grow basis-0 justify-end gap-2 lg:flex">
+              </ul>
+            </nav>
             <a
               href={auth.login.href}
-              className="border-border-subtle bg-bg-default text-content-emphasis hover:bg-bg-muted focus-visible:border-border-emphasis data-[state=open]:border-border-emphasis data-[state=open]:ring-border-subtle animate-fade-in flex h-8 items-center rounded-lg border px-4 text-sm outline-none transition-all data-[state=open]:ring-4 dark:border-white/10 dark:bg-black dark:text-white dark:hover:bg-neutral-900"
+              className="hidden h-10 items-center rounded-xl px-4 text-[15px] font-medium text-navy-700 transition-colors hover:bg-navy-50 hover:text-navy-900 min-[440px]:flex"
             >
               {auth.login.label}
             </a>
             <a
               href={auth.signup.href}
-              className="text-content-inverted hover:bg-inverted hover:ring-border-subtle animate-fade-in flex h-8 items-center rounded-lg border border-black bg-black px-4 text-sm transition-all hover:ring-4 dark:border-white dark:bg-white dark:text-black dark:hover:bg-neutral-50 dark:hover:ring-white/10"
+              className="flex h-10 items-center whitespace-nowrap rounded-xl bg-navy-900 px-4 text-[15px] font-medium text-pure-white transition-all hover:bg-navy-800 hover:ring-4 hover:ring-brand-200 sm:h-11 sm:px-5"
             >
-              {auth.signup.label}
+              <span className="sm:hidden">{auth.signup.mobileLabel}</span>
+              <span className="hidden sm:inline">{auth.signup.label}</span>
             </a>
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-controls="site-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="flex size-10 items-center justify-center rounded-xl text-navy-800 transition-colors hover:bg-navy-50 md:hidden"
+            >
+              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
           </div>
         </div>
-      </div>
-    </div>
+
+        {open && (
+          <nav
+            id="site-menu"
+            aria-label="Main"
+            className="animate-slide-up-fade mt-2 rounded-2xl bg-pure-white p-3 shadow-[0_16px_40px_-16px_rgba(11,45,77,0.3)] ring-1 ring-navy-900/[0.06] [--offset:-6px] md:hidden"
+          >
+            <ul>
+              {items.map(({ name, href }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    onClick={() => setOpen(false)}
+                    aria-current={activePath === href ? "page" : undefined}
+                    className="flex rounded-xl px-3 py-3 text-lg font-medium text-navy-800 hover:bg-navy-50 aria-[current=page]:bg-mint-100"
+                  >
+                    {name}
+                  </a>
+                </li>
+              ))}
+              <li className="min-[440px]:hidden">
+                <a
+                  href={auth.login.href}
+                  className="flex rounded-xl px-3 py-3 text-lg font-medium text-navy-800 hover:bg-navy-50"
+                >
+                  {auth.login.label}
+                </a>
+              </li>
+            </ul>
+          </nav>
+        )}
+      </SiteContainer>
+    </header>
   );
 }

@@ -1,5 +1,5 @@
 export const heroContent = {
-  badge: "IFRS 9 and IFRS 16 live",
+  eyebrow: "Financial operations, simplified",
   title: "More time for impact. Less time on complexity.",
   description: "Run IFRS 9 ECL and IFRS 16 leases for every entity in one secure workspace, with evidence your auditors can follow.",
   primaryCta: { label: "Start free trial", href: "/sign-up" },
@@ -14,6 +14,14 @@ export const heroContent = {
       { initials: "LM", label: "Lakeshore Microfinance", detail: "Awaiting checker", badge: "In review" },
       { initials: "KI", label: "Kivu Insurance", detail: "IFRS 17 early access", badge: "Preview" },
     ],
+    nav: ["Dashboard", "ECL", "Leases", "Reports", "Settings"],
+    kpis: [
+      { label: "ECL provision", value: "USD 4.2M", delta: "-3.1% vs Q2", spark: [6, 5, 6, 4, 5, 3, 4, 3] },
+      { label: "Leases on book", value: "1,284", delta: "+46 this quarter", spark: [2, 3, 3, 4, 4, 5, 6, 7] },
+      { label: "Runs signed off", value: "12 / 14", delta: "2 awaiting checker", spark: [3, 4, 4, 6, 7, 8, 9, 10] },
+    ],
+    chartLabel: "Provision by month, USD M",
+    chart: [3.6, 3.9, 3.7, 4.1, 4.0, 4.4, 4.3, 4.2],
   },
 };
 
