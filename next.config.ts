@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
       { source: "/customers", destination: "/#customers", permanent: true },
       { source: "/customers/:path*", destination: "/#customers", permanent: true },
       { source: "/services/:path*", destination: "/#products", permanent: true },
+      { source: "/enterprise", destination: "/contact?topic=sales", permanent: true },
+      { source: "/help", destination: "/contact?topic=support", permanent: true },
     ];
   },
   async rewrites() {

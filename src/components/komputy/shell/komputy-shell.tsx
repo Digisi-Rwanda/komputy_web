@@ -52,7 +52,7 @@ export function KomputyShell({ groups, header, sidebarFooter, banners, notificat
 
   const tools = (
     <>
-      <Link href="/help" aria-label="Help" className={iconBtn}><CircleHelp className="size-4" /></Link>
+      <Link href="/contact?topic=support" aria-label="Help" className={iconBtn}><CircleHelp className="size-4" /></Link>
       {notifications && <NotificationBell className={iconBtn} />}
     </>
   );

@@ -38,7 +38,7 @@ export const APP_NAV_FOOTER: NavItem[] = [
   { label: "Subscriptions", href: "/admin/services", icon: "services" },
   { label: "Settings", href: "/admin/profile", icon: "settings" },
   { label: "Audit Logs", href: "/admin/audit-log", icon: "audit" },
-  { label: "Help", href: "/help", icon: "help" },
+  { label: "Help", href: "/contact?topic=support", icon: "help" },
 ];
 
 export const PLATFORM_NAV: NavItem[] = [
