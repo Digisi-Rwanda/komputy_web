@@ -39,7 +39,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 /* Auth pages (AuthFrame): taller filled inputs and pill buttons, without touching the shared ui controls elsewhere. */
-.komputy-auth input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+.komputy-auth input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([data-bare]) {
   height: 3rem;
   border-radius: 0.875rem;
   border-color: transparent;
@@ -50,10 +50,10 @@ input[type="number"]::-webkit-outer-spin-button {
   color: theme("colors.navy.900");
   transition: background-color 0.2s, box-shadow 0.2s;
 }
-.komputy-auth input:not([type="checkbox"]):not([type="radio"]):hover {
+.komputy-auth input:not([type="checkbox"]):not([type="radio"]):not([data-bare]):hover {
   background-color: theme("colors.mint.100");
 }
-.komputy-auth input:not([type="checkbox"]):not([type="radio"]):focus {
+.komputy-auth input:not([type="checkbox"]):not([type="radio"]):not([data-bare]):focus {
   background-color: theme("colors.pure-white");
   box-shadow: inset 0 0 0 2px theme("colors.brand.500");
   outline: none;

@@ -12,33 +12,16 @@ export const DEFAULT_PAGINATION_LIMIT = 100;
 export type FilterOperator = "IS" | "IS_NOT" | "IS_ONE_OF" | "IS_NOT_ONE_OF";
 const SAFE_LINK_SCHEMES = new Set(["http:", "https:", "mailto:"]);
 
+// Theme tones only (teal, navy, mint, sand), so avatars sit in the Komputy palette.
 const AVATAR_THEMES = [
-  // Blues
-  { bg: "#DBEAFE", fg: "#2B7FFF" },
-  { bg: "#DFF2FE", fg: "#00A6F4" },
-  // Greens
-  { bg: "#DCFCE7", fg: "#00C951" },
-  { bg: "#ECFCCA", fg: "#7CCF00" },
-  { bg: "#D0FAE5", fg: "#00BC7D" },
-  { bg: "#CBFBF1", fg: "#00BBA7" },
-  { bg: "#CEFAFE", fg: "#00B8DB" },
-  // Purples
-  { bg: "#E0E7FF", fg: "#615FFF" },
-  { bg: "#EDE9FE", fg: "#8E51FF" },
-  { bg: "#F3E8FF", fg: "#AD46FF" },
-  // Pinks
-  { bg: "#FAE8FF", fg: "#E12AFB" },
-  { bg: "#FCE7F3", fg: "#F6339A" },
-  // Reds
-  { bg: "#FFE2E2", fg: "#FB2C36" },
-  { bg: "#FFE4E6", fg: "#FF2056" },
-  // Oranges & Yellows
-  { bg: "#FFEDD4", fg: "#FF6900" },
-  { bg: "#FEF3C6", fg: "#FD9A00" },
-  { bg: "#FEF9C2", fg: "#EFB100" },
-  // Grays
-  { bg: "#F5F5F5", fg: "#404040" },
-  { bg: "#FAFAFA", fg: "#FAFAFA" },
+  { bg: "#E6F7F5", fg: "#0F766E" },
+  { bg: "#D5E6E4", fg: "#115E59" },
+  { bg: "#CCFBF1", fg: "#0D9488" },
+  { bg: "#E4ECF2", fg: "#1A4670" },
+  { bg: "#C9D6E2", fg: "#0B2D4D" },
+  { bg: "#D3EAE6", fg: "#14B8A6" },
+  { bg: "#FDF5DC", fg: "#B7791F" },
+  { bg: "#E8F1FB", fg: "#24527D" },
 ] as const;
 
 function hashCode(str: string) {
@@ -54,9 +37,8 @@ function hashCode(str: string) {
 export function getAvatarTheme(
   seed?: string | null,
 ): (typeof AVATAR_THEMES)[number] {
-  if (!seed) {
-    return AVATAR_THEMES[Math.floor(Math.random() * AVATAR_THEMES.length)];
-  }
+  // deterministic even without a seed: a random pick differs between server and client render (hydration mismatch)
+  if (!seed) return AVATAR_THEMES[0];
   const index = hashCode(seed) % AVATAR_THEMES.length;
   return AVATAR_THEMES[index];
 }
