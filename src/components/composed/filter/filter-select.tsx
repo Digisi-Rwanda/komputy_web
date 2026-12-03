@@ -400,10 +400,10 @@ export function FilterSelect({
       <button
         type="button"
         className={cn(
-          "group flex h-10 cursor-pointer appearance-none items-center gap-x-2 truncate rounded-lg border px-3 text-sm outline-none",
-          "transition-[color,border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
-          "border-border-subtle bg-bg-default text-content-emphasis placeholder-neutral-400",
-          "focus-visible:border-border-emphasis focus-visible:ring-4 focus-visible:ring-border-subtle data-[state=open]:border-border-emphasis data-[state=open]:ring-4 data-[state=open]:ring-border-subtle",
+          "group flex h-10 cursor-pointer appearance-none items-center gap-x-2 truncate rounded-full px-4 text-sm outline-none ring-1 ring-navy-900/10",
+          "transition-[color,background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
+          "bg-bg-default text-content-emphasis placeholder-content-muted hover:bg-bg-muted",
+          "focus-visible:ring-2 focus-visible:ring-brand-500 data-[state=open]:ring-navy-900/20",
           "active:scale-[0.98] motion-reduce:active:scale-100",
           className,
         )}
@@ -489,7 +489,7 @@ function FilterButton({
   return (
     <Command.Item
       className={cn(
-        "flex cursor-pointer items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm",
+        "flex cursor-pointer items-center gap-3 whitespace-nowrap rounded-[10px] px-3 py-2 text-left text-sm",
         "transition-colors duration-100 ease-out motion-reduce:transition-none",
         "active:scale-[0.99] motion-reduce:active:scale-100",
         "data-[selected=true]:bg-bg-subtle",
@@ -567,7 +567,7 @@ const CommandEmpty = ({
   // Ask AI option should only be shown if no filter is selected and the user has typed something in the search input
   if (!selectedFilter && askAI && search) {
     return (
-      <Command.Empty className="flex min-w-[180px] items-center space-x-2 rounded-md bg-bg-subtle px-3 py-2">
+      <Command.Empty className="flex min-w-[180px] items-center space-x-2 rounded-[10px] bg-bg-subtle px-3 py-2">
         <Magic className="h-4 w-4" />
         <p className="text-center text-sm text-content-default">
           Ask AI <span className="text-content-emphasis">"{search}"</span>

@@ -86,7 +86,7 @@ export function Areas({
                         initial={{ d: path(zeroedData) || "", opacity: 0 }}
                         animate={{ d: path(data) || "", opacity: 1 }}
                         className={cn(
-                          s.colorClassName ?? "text-blue-500",
+                          s.colorClassName ?? "text-brand-500",
                           seriesStyle?.gradientClassName,
                         )}
                         mask={`url(#${s.id}-mask)`}
@@ -107,7 +107,7 @@ export function Areas({
                       initial={{ d: path(zeroedData) || "" }}
                       animate={{ d: path(data) || "" }}
                       className={cn(
-                        s.colorClassName ?? "text-blue-700",
+                        s.colorClassName ?? "text-brand-600",
                         seriesStyle?.lineClassName,
                       )}
                       stroke={seriesStyle?.lineStroke ?? "currentColor"}
@@ -125,7 +125,7 @@ export function Areas({
                     cy={yScale(s.valueAccessor(data.at(-1)!))}
                     r={4}
                     className={cn(
-                      s.colorClassName ?? "text-blue-700",
+                      s.colorClassName ?? "text-brand-600",
                       seriesStyle?.lineClassName,
                     )}
                     fill="currentColor"

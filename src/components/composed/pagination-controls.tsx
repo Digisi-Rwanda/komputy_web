@@ -5,9 +5,9 @@ import { PaginationState } from "@tanstack/react-table";
 import { PropsWithChildren } from "react";
 
 const buttonClassName = cn(
-  "flex h-7 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border-subtle bg-bg-default px-2.5 text-sm text-content-default",
-  "outline-none transition-colors hover:bg-bg-muted focus-visible:border-border-emphasis focus-visible:ring-2 focus-visible:ring-border-subtle",
-  "disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-content-muted disabled:bg-bg-subtle",
+  "flex h-7 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-bg-default px-3 ring-1 ring-navy-900/10 text-sm text-content-default",
+  "outline-none transition-colors motion-reduce:transition-none hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-brand-500",
+  "disabled:cursor-not-allowed disabled:text-content-muted disabled:bg-bg-muted disabled:ring-navy-900/5",
 );
 
 export function PaginationControls({

@@ -60,7 +60,7 @@ export function ImageAltNodeView({
       <div
         className={cn(
           "group relative w-fit max-w-full rounded-lg",
-          selected && "ring-2 ring-blue-500 ring-offset-2 ring-offset-bg-default",
+          selected && "ring-2 ring-brand-500 ring-offset-2 ring-offset-bg-default",
         )}
       >
         <img

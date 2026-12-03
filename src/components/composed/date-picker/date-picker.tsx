@@ -84,7 +84,7 @@ export function DatePicker({
         align={align}
         openPopover={open}
         setOpenPopover={setOpen}
-        popoverContentClassName="rounded-xl"
+        popoverContentClassName="rounded-2xl shadow-pop ring-1 ring-navy-900/5"
         content={
           renderContent ? (
             renderContent({ calendar })

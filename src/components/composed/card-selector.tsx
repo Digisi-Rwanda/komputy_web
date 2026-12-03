@@ -52,10 +52,10 @@ export function CardSelector({
           <label
             key={key}
             className={cn(
-              "relative flex w-full cursor-pointer items-start rounded-lg border border-border-subtle bg-bg-default text-content-default hover:bg-bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-emphasis",
-              "transition-all duration-150",
+              "relative flex w-full cursor-pointer items-start rounded-[20px] bg-bg-default text-content-default shadow-card ring-1 ring-navy-900/5 hover:bg-bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-emphasis",
+              "transition-all duration-150 motion-reduce:transition-none",
               isSelected &&
-                "border-content-emphasis bg-bg-muted text-content-emphasis ring-1 ring-content-emphasis",
+                "bg-bg-default text-content-emphasis ring-2 ring-navy-900",
               disabled && "cursor-not-allowed opacity-50",
               className,
             )}

@@ -48,8 +48,9 @@ const tableCellClassName = (
     columnId === "menu" && "bg-bg-default border-l-transparent py-0 px-1",
     !["select", "menu"].includes(columnId) &&
       (hasSelectBefore ? "pl-1 pr-4" : "px-4"),
-    clickable && "group-hover/row:bg-bg-muted transition-colors duration-75",
-    "group-data-[selected=true]/row:bg-bg-info/50",
+    clickable &&
+      "group-hover/row:bg-bg-muted transition-colors duration-75 motion-reduce:transition-none",
+    "group-data-[selected=true]/row:bg-bg-subtle",
   ]);
 
 const resizingClassName = cn([
@@ -489,7 +490,7 @@ export function Table<T>({
   return (
     <div
       className={cn(
-        "border-border-subtle bg-bg-default relative z-0 rounded-xl border",
+        "bg-bg-default shadow-card relative z-0 rounded-[20px] ring-1 ring-navy-900/5",
         containerClassName,
       )}
     >
@@ -562,11 +563,12 @@ export function Table<T>({
                               false,
                               isColumnAfterSelect,
                             ),
-                            "text-content-emphasis select-none font-medium",
+                            "text-content-subtle select-none text-[13px] font-semibold",
                             getCommonPinningClassNames(
                               header.column,
                               !table.getRowModel().rows.length,
                             ),
+                            "bg-bg-muted",
                             typeof thClassName === "function"
                               ? thClassName(header.column.id)
                               : thClassName,
@@ -913,7 +915,7 @@ export function Table<T>({
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="bg-bg-default/50 absolute inset-0 h-full rounded-xl"
+            className="bg-bg-default/50 absolute inset-0 h-full rounded-[20px]"
           >
             {/* here we're using min(75%,75vh) to ensure proper placement on full height vs partial height tables */}
             <div className="flex h-[min(75%,75vh)] w-full items-center justify-center">

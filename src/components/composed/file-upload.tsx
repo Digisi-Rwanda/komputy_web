@@ -56,11 +56,11 @@ const acceptFileTypes: Record<
 };
 
 const imageUploadVariants = cva(
-  "group relative isolate flex aspect-[1200/630] w-full flex-col items-center justify-center overflow-hidden bg-bg-default transition-all hover:bg-bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-emphasis",
+  "group relative isolate flex aspect-[1200/630] w-full flex-col items-center justify-center overflow-hidden bg-bg-muted transition-all motion-reduce:transition-none hover:bg-bg-subtle has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-emphasis",
   {
     variants: {
       variant: {
-        default: "rounded-xl border border-dashed border-border-default",
+        default: "rounded-[20px] border border-dashed border-mint-300",
         plain: "",
       },
     },
@@ -292,17 +292,17 @@ export function FileUpload({
       />
       <div
         className={cn(
-          "absolute inset-0 z-[3] flex flex-col items-center justify-center rounded-[inherit] border-2 border-transparent bg-bg-default transition-all",
+          "absolute inset-0 z-[3] flex flex-col items-center justify-center rounded-[inherit] border-2 border-transparent bg-bg-muted transition-all motion-reduce:transition-none",
           disabled && "bg-bg-muted",
           dragActive &&
             !disabled &&
-            "cursor-copy border-content-emphasis bg-bg-muted opacity-100",
+            "cursor-copy border-brand-500 bg-brand-50 opacity-100",
           imageSrc && !imageError
             ? cn(
                 "opacity-0",
                 showHoverOverlay && !disabled && "group-hover:opacity-100",
               )
-            : cn(!disabled && "group-hover:bg-bg-muted"),
+            : cn(!disabled && "group-hover:bg-bg-subtle"),
         )}
       >
         <Icon

@@ -18,9 +18,9 @@ const cardListCardVariants = cva(
     variants: {
       variant: {
         compact:
-          "first-of-type:rounded-t-xl last-of-type:rounded-b-xl first-of-type:border-t border-b border-x data-[hover-state-enabled=true]:hover:bg-bg-muted transition-colors",
+          "first-of-type:rounded-t-[20px] last-of-type:rounded-b-[20px] first-of-type:border-t border-b border-x data-[hover-state-enabled=true]:hover:bg-bg-muted transition-colors",
         loose:
-          "border rounded-xl transition-[filter] data-[hover-state-enabled=true]:hover:drop-shadow-card-hover",
+          "border-0 rounded-[20px] ring-1 ring-navy-900/5 shadow-card transition-shadow motion-reduce:transition-none data-[hover-state-enabled=true]:hover:shadow-card-hover",
       },
     },
   },

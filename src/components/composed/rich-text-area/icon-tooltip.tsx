@@ -27,7 +27,7 @@ export function IconTooltip({
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
-          className="animate-slide-up-fade border-border-default bg-bg-default text-content-default z-[110] rounded-lg border px-2 py-1 text-xs font-medium shadow-sm"
+          className="animate-slide-up-fade bg-bg-default text-content-default z-[110] rounded-xl px-2 py-1 text-xs font-medium shadow-pop ring-1 ring-navy-900/5"
         >
           {label}
         </TooltipPrimitive.Content>

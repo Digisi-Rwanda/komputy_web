@@ -113,7 +113,7 @@ export const suggestions = (
 });
 
 const menuItemClassName = cn(
-  "flex cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md px-2 py-1 text-sm text-content-emphasis",
+  "flex cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-[10px] px-2 py-1 text-sm text-content-emphasis",
   "data-[selected=true]:bg-bg-subtle",
 );
 
@@ -207,7 +207,7 @@ const Menu = forwardRef(
 
     if (pendingVar) {
       return (
-        <div className="border-border-subtle flex w-64 flex-col gap-2 rounded-lg border bg-bg-default p-2 shadow-sm">
+        <div className="flex w-64 flex-col gap-2 rounded-2xl bg-bg-default p-2 shadow-pop ring-1 ring-navy-900/5">
           <span className="w-fit rounded bg-bg-info px-1 py-0.5 font-mono text-xs font-semibold text-content-info">
             {pendingVar}
           </span>
@@ -262,7 +262,7 @@ const Menu = forwardRef(
     return (
       <div
         className={cn(
-          "border-border-subtle flex flex-col rounded-lg border bg-bg-default p-1 shadow-sm",
+          "flex flex-col rounded-2xl bg-bg-default p-1 shadow-pop ring-1 ring-navy-900/5",
           hasInfo && "w-96",
         )}
       >

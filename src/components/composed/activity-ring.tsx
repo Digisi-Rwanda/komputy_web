@@ -22,10 +22,10 @@ interface ActivityRingProps {
 }
 
 const COLORS = {
-  positive: "#00C951", // green ring
+  positive: "#14B8A6", // brand-500 teal ring
   negative: "#FB2C36", // red ring
   // theme tokens so the track and icons follow light/dark
-  neutral: "rgb(var(--border-subtle))",
+  neutral: "#E6F7F5", // mint-100 track
   positiveIcon: "rgb(var(--content-success))",
   negativeIcon: "rgb(var(--content-error))",
   neutralIcon: "rgb(var(--content-default))",

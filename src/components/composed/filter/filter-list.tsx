@@ -88,7 +88,7 @@ export function FilterList({
                     key={`loader-${values?.[0] ?? 0}`}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="h-9 w-48 animate-pulse rounded-md border border-border-subtle bg-bg-default"
+                    className="h-9 w-48 animate-pulse rounded-full bg-bg-subtle"
                   />
                 );
               }
@@ -250,7 +250,7 @@ export function FilterList({
           <button
             type="button"
             className={cn(
-              "group mt-px flex h-[38px] items-center gap-2 whitespace-nowrap rounded-lg border border-transparent px-3 py-2 text-sm text-content-subtle ring-inset ring-border-emphasis",
+              "group mt-px flex h-[38px] items-center gap-2 whitespace-nowrap rounded-full border border-transparent px-3 py-2 text-sm text-content-subtle ring-inset ring-border-emphasis",
               "transition-[color,border-color,background-color,transform] duration-150 ease-out motion-reduce:transition-none",
               "hover:border-border-subtle hover:bg-bg-default hover:text-content-emphasis [@media(hover:none)]:hover:border-transparent [@media(hover:none)]:hover:bg-transparent",
               "active:scale-[0.98] motion-reduce:active:scale-100",
@@ -345,7 +345,7 @@ function OperatorFilterPill({
       <motion.div
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex min-h-9 items-stretch divide-x divide-neutral-200 overflow-hidden rounded-md border border-border-subtle bg-bg-default text-sm text-content-emphasis"
+        className="flex min-h-9 items-stretch divide-x divide-border-subtle overflow-hidden rounded-full bg-bg-default ring-1 ring-navy-900/10 text-sm text-content-emphasis"
       >
         <div className="flex items-center gap-2.5 px-3 py-2">
           <span className="shrink-0 text-content-subtle">
@@ -447,7 +447,7 @@ function OperatorFilterPill({
     <motion.div
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex items-center divide-x rounded-lg border border-border-subtle bg-bg-default text-sm text-content-emphasis"
+      className="flex items-center divide-x divide-border-subtle overflow-hidden rounded-full bg-bg-default ring-1 ring-navy-900/10 text-sm text-content-emphasis"
     >
       <div className="flex items-center gap-2.5 px-3 py-2">
         <span className="shrink-0 text-content-default">
@@ -471,7 +471,7 @@ function OperatorFilterPill({
               <button
                 type="button"
                 className={cn(
-                  "flex w-full items-center rounded-md px-3 py-2 text-left text-sm",
+                  "flex w-full items-center rounded-[10px] px-3 py-2 text-left text-sm",
                   "transition-[background-color,transform] duration-100 ease-out motion-reduce:transition-none",
                   "hover:bg-bg-subtle [@media(hover:none)]:hover:bg-transparent",
                   "active:scale-[0.99] motion-reduce:active:scale-100",
@@ -489,7 +489,7 @@ function OperatorFilterPill({
               <button
                 type="button"
                 className={cn(
-                  "flex w-full items-center rounded-md px-3 py-2 text-left text-sm",
+                  "flex w-full items-center rounded-[10px] px-3 py-2 text-left text-sm",
                   "transition-[background-color,transform] duration-100 ease-out motion-reduce:transition-none",
                   "hover:bg-bg-subtle [@media(hover:none)]:hover:bg-transparent",
                   "active:scale-[0.99] motion-reduce:active:scale-100",
@@ -592,7 +592,7 @@ function OperatorFilterPill({
                           <Command.Item
                             key={option.value}
                             className={cn(
-                              "flex cursor-pointer items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm",
+                              "flex cursor-pointer items-center gap-3 whitespace-nowrap rounded-[10px] px-3 py-2 text-left text-sm",
                               "transition-[background-color] duration-100 ease-out motion-reduce:transition-none",
                               "active:scale-[0.99] motion-reduce:active:scale-100",
                               "data-[selected=true]:bg-bg-subtle",

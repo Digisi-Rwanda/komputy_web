@@ -67,7 +67,7 @@ export function RichTextLinkHoverTooltip() {
         top: hovered.rect.top - 8,
       }}
     >
-      <div className="animate-slide-up-fade border-border-default bg-bg-default text-content-default max-w-[200px] break-all rounded-xl border px-2.5 py-1.5 text-xs shadow-sm">
+      <div className="animate-slide-up-fade bg-bg-default text-content-default max-w-[200px] break-all rounded-xl shadow-pop ring-1 ring-navy-900/5 px-2.5 py-1.5 text-xs shadow-sm">
         {hovered.href}
       </div>
     </div>,

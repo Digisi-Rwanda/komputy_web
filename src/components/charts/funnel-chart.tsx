@@ -195,7 +195,7 @@ function FunnelChartInner({
         >
           <div
             className={cn(
-              "border-border-subtle bg-bg-default rounded-lg border text-base shadow-sm",
+              "bg-bg-default overflow-hidden rounded-2xl text-base shadow-pop ring-1 ring-navy-900/5",
             )}
           >
             <p className="border-border-subtle text-content-emphasis border-b px-3 py-2 text-sm sm:px-4 sm:py-3">

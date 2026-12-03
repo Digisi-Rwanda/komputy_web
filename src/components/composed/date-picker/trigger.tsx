@@ -7,17 +7,17 @@ import { ComponentProps, forwardRef } from "react";
 
 const triggerStyles = cva(
   [
-    "group peer flex appearance-none items-center gap-x-2 truncate rounded-lg border px-3 h-10 outline-none transition-all text-sm",
-    "bg-bg-default border-border-subtle text-content-emphasis placeholder-content-muted transition-all",
+    "group peer flex appearance-none items-center gap-x-2 truncate rounded-full px-4 h-10 outline-none ring-1 ring-navy-900/10 transition-all motion-reduce:transition-none text-sm",
+    "bg-bg-default text-content-emphasis placeholder-content-muted hover:bg-bg-muted",
     "cursor-pointer disabled:cursor-not-allowed",
     "disabled:bg-bg-subtle disabled:text-content-muted",
-    "focus-visible:border-border-emphasis data-[state=open]:border-border-emphasis data-[state=open]:ring-4 data-[state=open]:ring-border-subtle",
+    "focus-visible:ring-2 focus-visible:ring-brand-500 data-[state=open]:ring-navy-900/20",
     //" aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-bg-error aria-[invalid=true]:border-content-error invalid:ring-2 invalid:ring-bg-error invalid:border-content-error",
   ],
   {
     variants: {
       hasError: {
-        true: "ring-2 ring-bg-error border-content-error",
+        true: "ring-2 ring-content-error",
       },
     },
   },

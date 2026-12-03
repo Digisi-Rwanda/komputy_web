@@ -268,7 +268,7 @@ export function TableHoverControls() {
         {menu && menuPos && (
           <div
             data-table-controls=""
-            className="pointer-events-auto absolute min-w-36 rounded-lg border border-border-subtle bg-bg-default p-1 shadow-md"
+            className="pointer-events-auto absolute min-w-36 rounded-2xl bg-bg-default p-1 shadow-pop ring-1 ring-navy-900/5"
             style={{
               top: menuPos.top,
               left: menuPos.left,

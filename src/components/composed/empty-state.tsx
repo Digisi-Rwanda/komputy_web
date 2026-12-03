@@ -26,10 +26,10 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="flex size-16 items-center justify-center rounded-2xl border border-border-subtle bg-bg-muted">
-        <Icon className="size-6 text-content-emphasis" />
+      <div className="flex size-16 items-center justify-center rounded-full bg-mint-100 text-brand-800">
+        <Icon className="size-6" />
       </div>
-      <p className="text-center text-base font-medium text-content-emphasis">
+      <p className="text-center font-display text-lg font-medium tracking-tight text-content-emphasis">
         {title}
       </p>
       {description && (

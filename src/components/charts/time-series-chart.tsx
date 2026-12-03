@@ -219,7 +219,7 @@ function TimeSeriesChartInner<T extends Datum>({
                         cx={xScale(tooltipData.date)}
                         cy={yScale(s.valueAccessor(tooltipData))}
                         r={4}
-                        className={s.colorClassName ?? "text-blue-800"}
+                        className={s.colorClassName ?? "text-brand-700"}
                         fill="currentColor"
                       />
                     ))}
@@ -270,7 +270,7 @@ function TimeSeriesChartInner<T extends Datum>({
               const body = (
                 <div
                   className={cn(
-                    "border-border-subtle bg-bg-default text-content-default pointer-events-none rounded-lg border px-3 py-2 text-sm shadow-sm",
+                    "bg-bg-default text-content-default pointer-events-none rounded-xl px-3 py-2 text-sm shadow-pop ring-1 ring-navy-900/5",
                     tooltipClassName,
                   )}
                 >

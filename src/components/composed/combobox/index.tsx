@@ -222,7 +222,7 @@ export function Combobox({
   const createOptionItem = (
     <Command.Item
       className={cn(
-        "text-content-default flex cursor-pointer items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm",
+        "text-content-default flex cursor-pointer items-center gap-3 whitespace-nowrap rounded-[10px] px-3 py-2 text-left text-sm",
         "data-[selected=true]:bg-bg-subtle",
         optionClassName,
       )}
@@ -362,7 +362,7 @@ export function Combobox({
             </ScrollContainer>
             {/* for single selection, the create option item is shown as a sticky item outside of the scroll container */}
             {onCreate && !multiple && (
-              <div className="border-border-subtle bg-bg-default rounded-b-lg border-t p-1">
+              <div className="border-border-subtle bg-bg-default rounded-b-2xl border-t p-1">
                 {createOptionItem}
               </div>
             )}
@@ -441,7 +441,7 @@ function Option({
       <DisabledTooltip disabledTooltip={option.disabledTooltip}>
         <Command.Item
           className={cn(
-            "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm",
+            "flex cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 text-left text-sm",
             hasDescription ? "whitespace-normal py-2.5" : "whitespace-nowrap",
             "data-[selected=true]:bg-bg-subtle",
             Boolean(disabled || option.disabledTooltip) &&
