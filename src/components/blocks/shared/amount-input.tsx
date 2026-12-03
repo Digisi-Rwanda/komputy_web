@@ -44,7 +44,7 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
     return (
       <div
         className={cn(
-          "flex h-9 w-full items-center rounded-lg border bg-bg-default text-sm transition-[border-color,box-shadow] duration-150",
+          "flex h-9 w-full items-center rounded-xl border bg-bg-default text-sm transition-[border-color,box-shadow] duration-150",
           error
             ? "border-content-error focus-within:ring-4 focus-within:ring-bg-error"
             : "border-border-subtle focus-within:border-border-emphasis focus-within:ring-4 focus-within:ring-border-subtle/60",

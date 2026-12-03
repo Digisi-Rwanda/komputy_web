@@ -31,7 +31,7 @@ export function CustomToast({ variant = "info", title, description, action, onDi
   return (
     <div
       className={cn(
-        "flex w-full items-start gap-2.5 rounded-xl border border-border-subtle bg-bg-default p-3.5 text-sm shadow-[0_4px_12px_rgb(0_0_0/0.1)] sm:w-[356px]",
+        "flex w-full items-start gap-3 rounded-2xl bg-bg-default p-3.5 text-sm shadow-pop ring-1 ring-navy-900/[0.06] sm:w-[356px]",
         className,
       )}
     >
@@ -54,7 +54,7 @@ export function CustomToast({ variant = "info", title, description, action, onDi
           type="button"
           aria-label="Dismiss"
           onClick={onDismiss}
-          className="-m-1 rounded-md p-1 text-content-muted outline-none transition-colors hover:text-content-emphasis focus-visible:ring-2 focus-visible:ring-border-emphasis"
+          className="-m-1 rounded-full p-1 text-content-muted outline-none transition-colors hover:text-content-emphasis focus-visible:ring-2 focus-visible:ring-border-emphasis"
         >
           <Xmark className="size-3.5" />
         </button>

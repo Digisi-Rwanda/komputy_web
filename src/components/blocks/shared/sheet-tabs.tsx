@@ -58,7 +58,7 @@ export function SheetTabs({ tabs, value: valueProp, defaultValue, onValueChange,
                 tabIndex={selected ? 0 : -1}
                 onClick={() => select(tabId)}
                 className={cn(
-                  "relative flex h-8 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium outline-none transition-colors duration-150",
+                  "relative flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-medium outline-none transition-colors duration-150",
                   "focus-visible:ring-2 focus-visible:ring-border-emphasis",
                   selected ? "text-content-emphasis" : "text-content-subtle hover:text-content-emphasis",
                 )}
@@ -66,14 +66,14 @@ export function SheetTabs({ tabs, value: valueProp, defaultValue, onValueChange,
                 {selected && (
                   <motion.span
                     layoutId={`${id}-indicator`}
-                    className="absolute inset-0 -z-10 rounded-lg border border-border-subtle bg-bg-default shadow-sm"
+                    className="absolute inset-0 -z-10 rounded-full bg-bg-default shadow-card ring-1 ring-navy-900/5"
                     transition={{ duration: reduce ? 0 : 0.2, ease: "easeOut" }}
                   />
                 )}
                 {Icon && <Icon className="size-4" aria-hidden />}
                 {label}
                 {badge != null && (
-                  <span className="rounded-md bg-bg-inverted px-1.5 text-xs font-semibold leading-5 text-content-inverted">
+                  <span className="rounded-full bg-bg-inverted px-1.5 text-xs font-semibold leading-5 text-content-inverted">
                     {badge}
                   </span>
                 )}

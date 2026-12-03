@@ -9,7 +9,7 @@ export function AccessDenied({
 }: { title?: ReactNode; description?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 py-16 text-center">
-      <span className="bg-brand-50 text-brand-600 flex size-12 items-center justify-center rounded-xl">
+      <span className="bg-mint-100 text-brand-800 flex size-12 items-center justify-center rounded-full">
         <Lock className="size-5" aria-hidden />
       </span>
       <div className="flex max-w-sm flex-col gap-1">

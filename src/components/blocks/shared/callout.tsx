@@ -6,7 +6,7 @@ import { TriangleWarning } from "@/components/icons/nucleo/triangle-warning";
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 
 export const calloutVariants = cva(
-  "flex items-start gap-2.5 rounded-xl border text-sm",
+  "flex items-start gap-2.5 rounded-2xl border text-sm",
   {
     variants: {
       variant: {

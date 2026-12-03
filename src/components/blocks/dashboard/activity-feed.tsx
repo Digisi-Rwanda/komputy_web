@@ -37,7 +37,7 @@ export const ActivityFeed = forwardRef<HTMLOListElement, ActivityFeedProps>(
               />
             )}
             {item.icon ? (
-              <span className="border-border-subtle bg-bg-muted text-content-default flex size-7 shrink-0 items-center justify-center rounded-full border [&_svg]:size-3.5">
+              <span className="bg-mint-100 text-brand-800 flex size-7 shrink-0 items-center justify-center rounded-full [&_svg]:size-3.5">
                 {item.icon}
               </span>
             ) : (

@@ -70,7 +70,7 @@ export function ColorSelector({
         })}
       </div>
       {custom && (
-        <div className="flex h-9 items-center gap-2 rounded-lg border border-border-subtle bg-bg-default px-2 transition-colors focus-within:border-border-emphasis">
+        <div className="flex h-9 items-center gap-2 rounded-xl border border-border-subtle bg-bg-default px-2 transition-colors focus-within:border-border-emphasis">
           <label className={cn("relative size-5 shrink-0 cursor-pointer overflow-hidden rounded-full", RING)} style={{ backgroundColor: value ?? "transparent" }}>
             <span className="sr-only">Pick a custom color</span>
             <input

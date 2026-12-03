@@ -22,7 +22,7 @@ export const PageNavTabs = forwardRef<HTMLElement, PageNavTabsProps>(
     <nav
       ref={ref}
       className={cn(
-        "border-border-subtle scrollbar-hide flex gap-1 overflow-x-auto border-b",
+        "scrollbar-hide bg-bg-subtle flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1 ring-1 ring-inset ring-navy-900/[0.06]",
         className,
       )}
       {...props}
@@ -37,17 +37,16 @@ export const PageNavTabs = forwardRef<HTMLElement, PageNavTabsProps>(
             onClick={tab.onSelect}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-1 pb-3 pt-1 text-sm transition-colors",
-              "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full",
+              "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm transition-[background-color,color,box-shadow] duration-150 motion-reduce:transition-none",
               active
-                ? "text-content-emphasis font-medium after:bg-bg-inverted"
-                : "text-content-subtle hover:text-content-emphasis",
+                ? "bg-bg-default text-content-emphasis font-medium shadow-card ring-1 ring-navy-900/5"
+                : "text-content-subtle hover:bg-bg-default/60 hover:text-content-emphasis",
               focusRing,
             )}
           >
-            <span className="hover:bg-bg-muted -mx-1 rounded-md px-2 py-1">{tab.name}</span>
+            <span>{tab.name}</span>
             {tab.badge != null && (
-              <span className="bg-bg-subtle text-content-default rounded-full px-1.5 text-xs tabular-nums">
+              <span className="bg-mint-100 text-brand-800 rounded-full px-1.5 text-[11px] font-semibold tabular-nums">
                 {tab.badge}
               </span>
             )}

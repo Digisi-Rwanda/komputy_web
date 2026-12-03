@@ -26,7 +26,7 @@ export function ModalHero({ icon, gradient = DEFAULT_GRADIENT, className, ...pro
       <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-bg-default to-transparent" />
       {icon && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="flex size-16 items-center justify-center rounded-2xl border border-border-subtle bg-bg-default text-content-emphasis shadow-[0_8px_24px_-6px_rgb(0_0_0/0.2)]">
+          <div className="flex size-16 items-center justify-center rounded-full bg-mint-100 text-brand-800 shadow-card ring-4 ring-pure-white">
             {icon}
           </div>
         </div>

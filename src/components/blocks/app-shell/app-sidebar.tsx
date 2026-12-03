@@ -97,12 +97,14 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
           ref={ref}
           data-collapsed={collapsed}
           className={cn(
-            "bg-bg-muted relative hidden shrink-0 flex-col transition-[width] duration-200 ease-out lg:flex",
+            "bg-bg-muted relative isolate hidden shrink-0 flex-col overflow-hidden transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex",
             collapsed ? "w-16" : "w-60",
             className,
           )}
           {...props}
         >
+          {/* soft teal light in the top corner, the same depth as the sign in panel */}
+          <span aria-hidden className="pointer-events-none absolute -left-24 -top-24 size-64 rounded-full bg-brand-500/20 blur-[70px]" />
           {body(collapsed)}
           <button
             type="button"
@@ -110,7 +112,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!collapsed}
             className={cn(
-              "text-content-subtle hover:bg-bg-subtle hover:text-content-emphasis absolute bottom-3 flex size-8 items-center justify-center rounded-lg transition-colors",
+              "text-content-subtle hover:bg-bg-subtle hover:text-content-emphasis absolute bottom-3 flex size-8 items-center justify-center rounded-full transition-colors",
               collapsed ? "left-1/2 -translate-x-1/2" : "right-3",
               focusRing,
             )}
@@ -121,12 +123,13 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
 
         <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
           <Dialog.Portal>
-            <Dialog.Overlay className="data-[state=open]:animate-fade-in fixed inset-0 z-50 bg-scrim/60 backdrop-blur-[2px] lg:hidden" />
+            <Dialog.Overlay className="data-[state=open]:animate-fade-in fixed inset-0 z-50 bg-scrim/40 backdrop-blur-[2px] lg:hidden" />
             <Dialog.Content
               aria-describedby={undefined}
-              className={cn("bg-bg-muted data-[state=open]:animate-slide-right-fade fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col shadow-xl outline-none lg:hidden", className)}
+              className={cn("bg-bg-muted data-[state=open]:animate-slide-right-fade isolate fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col overflow-hidden rounded-r-[24px] shadow-overlay outline-none lg:hidden", className)}
             >
               <Dialog.Title className="sr-only">Navigation</Dialog.Title>
+              <span aria-hidden className="pointer-events-none absolute -left-24 -top-24 size-64 rounded-full bg-brand-500/20 blur-[70px]" />
               <Dialog.Close
                 aria-label="Close navigation"
                 className={cn(
@@ -200,7 +203,7 @@ function SidebarBody({
               (collapsed ? (
                 <div className="bg-border-subtle mx-auto mb-2 h-px w-6" />
               ) : (
-                <p className="text-content-subtle mb-1.5 px-2.5 text-xs font-medium">
+                <p className="text-content-muted mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.12em]">
                   {group.name}
                 </p>
               ))}
@@ -263,9 +266,9 @@ function SidebarItem({
             onNavigate?.();
           }}
           className={cn(
-            "text-content-default flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-75",
+            "text-content-default relative flex h-9 w-full min-w-0 items-center gap-2.5 rounded-xl px-2.5 text-sm transition-colors duration-100",
             "hover:bg-bg-subtle active:bg-bg-emphasis",
-            current && "bg-bg-default text-content-emphasis font-medium shadow-sm hover:bg-bg-default",
+            current && "bg-bg-default text-content-emphasis font-medium shadow-sm hover:bg-bg-default before:absolute before:-left-3 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-brand-400",
             !current && withinActive && depth === 0 && "text-content-emphasis",
             collapsed && "justify-center px-0",
             hasChildren && "pr-8",

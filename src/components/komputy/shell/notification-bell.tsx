@@ -42,7 +42,7 @@ export function NotificationBell({ className }: { className?: string }) {
             {!q.isError && list.length === 0 && <li className="text-content-subtle px-3 py-8 text-center text-sm">Nothing here yet</li>}
             {list.map((n) => (
               <li key={n.id}>
-                <Link href={n.href ?? "/notifications"} onClick={() => { read(n.id); setOpen(false); }} className="hover:bg-bg-muted flex gap-3 rounded-lg px-2.5 py-2.5">
+                <Link href={n.href ?? "/notifications"} onClick={() => { read(n.id); setOpen(false); }} className="hover:bg-bg-subtle flex gap-3 rounded-xl px-2.5 py-2.5 transition-colors">
                   <span aria-hidden className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-brand")} />
                   <span className="min-w-0 flex-1">
                     <span className={cn("block text-sm", n.read ? "text-content-default" : "text-content-emphasis font-medium")}>{n.title}</span>
@@ -62,7 +62,7 @@ export function NotificationBell({ className }: { className?: string }) {
       <button type="button" aria-label={`Notifications, ${unread} unread`} className={cn("relative", className)}>
         <Bell className="size-4" />
         {unread > 0 && (
-          <span aria-hidden className="bg-brand absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-4 text-white">{unread}</span>
+          <span aria-hidden className="bg-brand-500 absolute right-0.5 top-0.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-4 text-navy-950 ring-2 ring-bg-default">{unread}</span>
         )}
       </button>
     </Popover>

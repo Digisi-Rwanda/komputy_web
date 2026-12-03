@@ -44,7 +44,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
       <div
         ref={ref}
         className={cn(
-          "border-border-subtle bg-bg-default relative flex flex-col overflow-hidden rounded-xl border",
+          "bg-bg-default relative flex flex-col overflow-hidden rounded-[20px] shadow-card ring-1 ring-navy-900/5",
           className,
         )}
         {...props}
@@ -55,7 +55,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
             {label}
           </div>
           {loading ? (
-            <div className="bg-bg-emphasis/60 my-1 h-7 w-24 animate-pulse rounded-md" />
+            <div className="bg-bg-subtle my-1 h-7 w-24 animate-pulse rounded-full" />
           ) : (
             <div className="text-content-emphasis text-2xl font-semibold tabular-nums tracking-tight">
               {value}
@@ -65,7 +65,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
             <div className="flex items-center gap-1.5 text-xs">
               <span
                 className={cn(
-                  "inline-flex items-center gap-0.5 rounded-md px-1 py-0.5 font-medium tabular-nums",
+                  "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold tabular-nums",
                   good
                     ? "bg-bg-success text-content-success"
                     : "bg-bg-error text-content-error",

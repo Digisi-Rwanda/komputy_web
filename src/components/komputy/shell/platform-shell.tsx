@@ -22,7 +22,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
       header={
         <Link href="/platform" className="flex h-11 items-center gap-2 px-1.5">
           <KomputyLogo />
-          <span className="bg-brand-50 text-brand-700 rounded-md px-1.5 py-0.5 text-[11px] font-semibold">Platform</span>
+          <span className="bg-brand-500/15 text-brand-300 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ring-brand-400/30">Platform</span>
         </Link>
       }
       banners={

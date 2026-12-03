@@ -51,7 +51,7 @@ export function DeleteConfirmationContent({
       <ModalHeader title={title} description={description} />
       <div className="flex flex-col gap-4 bg-bg-muted px-4 py-6 sm:px-6">
         {preview && (
-          <div className="rounded-lg border border-border-subtle bg-bg-default px-4 py-3">{preview}</div>
+          <div className="rounded-2xl bg-bg-muted px-4 py-3 ring-1 ring-inset ring-navy-900/[0.06]">{preview}</div>
         )}
         <div className="flex flex-col gap-2">
           <label htmlFor={id} className="text-sm text-content-default">

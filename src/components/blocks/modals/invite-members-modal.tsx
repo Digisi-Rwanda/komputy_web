@@ -25,7 +25,7 @@ const DEFAULT_ROLES = [
 ];
 
 const fieldClass =
-  "h-9 rounded-lg border border-border-subtle bg-bg-default text-sm text-content-emphasis outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-content-muted focus:border-border-emphasis focus:ring-4 focus:ring-border-subtle/60";
+  "h-9 rounded-xl border border-transparent bg-bg-muted ring-1 ring-inset ring-navy-900/[0.07] text-sm text-content-emphasis outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-content-muted focus:border-border-emphasis focus:ring-4 focus:ring-border-subtle/60";
 
 export function InviteMembersContent({
   title = "Invite teammates",
@@ -92,7 +92,7 @@ export function InviteMembersContent({
                 type="button"
                 aria-label={`Remove email ${i + 1}`}
                 onClick={() => setInvites((xs) => xs.filter((_, j) => j !== i))}
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-content-subtle outline-none transition-colors hover:bg-bg-subtle hover:text-content-error focus-visible:ring-2 focus-visible:ring-border-emphasis"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full text-content-subtle outline-none transition-colors hover:bg-bg-subtle hover:text-content-error focus-visible:ring-2 focus-visible:ring-border-emphasis"
               >
                 <Trash className="size-4" />
               </button>

@@ -58,7 +58,7 @@ export const TopList = forwardRef<HTMLDivElement, TopListProps>(
               <div
                 aria-hidden
                 className={cn(
-                  "absolute inset-y-0 left-0 rounded-md transition-[width] duration-300 ease-out",
+                  "absolute inset-y-0 left-0 rounded-lg transition-[width] duration-500 ease-out motion-reduce:transition-none",
                   barClassName,
                 )}
                 style={{ width: `${(row.value / max) * 100}%` }}
@@ -77,7 +77,7 @@ export const TopList = forwardRef<HTMLDivElement, TopListProps>(
             </>
           );
           const cls =
-            "relative flex h-8 items-center justify-between gap-4 rounded-md px-2.5 text-sm";
+            "relative flex h-9 items-center justify-between gap-4 rounded-lg px-2.5 text-sm";
           const interactive = row.href || row.onSelect;
           return row.href ? (
             <a

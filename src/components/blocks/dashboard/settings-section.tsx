@@ -31,7 +31,7 @@ export const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
       <section
         ref={ref}
         className={cn(
-          "bg-bg-default overflow-hidden rounded-xl border",
+          "bg-bg-default overflow-hidden rounded-[20px] shadow-card ring-1 ring-navy-900/5",
           danger ? "border-red-500/40" : "border-border-subtle",
           className,
         )}

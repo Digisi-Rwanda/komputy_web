@@ -42,7 +42,7 @@ export function AnalyticsChartCard({
   return (
     <div
       className={cn(
-        "border-border-subtle bg-bg-default overflow-hidden rounded-xl border",
+        "bg-bg-default overflow-hidden rounded-[20px] shadow-card ring-1 ring-navy-900/5",
         className,
       )}
     >
@@ -151,14 +151,14 @@ export function TopListCard({
   return (
     <div
       className={cn(
-        "border-border-subtle bg-bg-default flex flex-col rounded-xl border",
+        "bg-bg-default flex flex-col rounded-[20px] shadow-card ring-1 ring-navy-900/5",
         className,
       )}
     >
       <div className="border-border-subtle flex items-center justify-between gap-3 border-b px-4 py-2.5">
         <h3 className="text-content-emphasis text-sm font-semibold">{title}</h3>
         {tabs.length > 1 && (
-          <div role="tablist" className="bg-bg-muted flex rounded-lg p-0.5">
+          <div role="tablist" className="bg-bg-muted flex rounded-full p-0.5 ring-1 ring-inset ring-navy-900/[0.06]">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -167,7 +167,7 @@ export function TopListCard({
                 aria-selected={t.id === tab?.id}
                 onClick={() => setTabId(t.id)}
                 className={cn(
-                  "rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                  "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
                   "outline-none focus-visible:ring-2 focus-visible:ring-border-emphasis",
                   t.id === tab?.id
                     ? "bg-bg-default text-content-emphasis shadow-sm"

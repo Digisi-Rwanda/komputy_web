@@ -27,7 +27,8 @@ export function PageShell({ title, description, breadcrumbs, actions, tabs, acti
         <PageHeader title={title} description={description} breadcrumbs={breadcrumbs} actions={actions} renderLink={nextLink} />
         {tabs && tabs.length > 0 && <PageNavTabs tabs={tabs} activeHref={active} renderLink={nextLink} />}
       </div>
-      {children}
+      {/* gentle entrance on navigation (6px rise + fade, 400ms); off for reduced motion */}
+      <div className="motion-safe:animate-slide-up-fade flex flex-col gap-6 [--offset:6px] [animation-duration:400ms] [animation-fill-mode:both]">{children}</div>
     </div>
   );
 }

@@ -36,7 +36,7 @@ export const UserMenu = forwardRef<HTMLButtonElement, UserMenuProps>(
     const [open, setOpen] = useState(false);
     const itemClass = (destructive?: boolean) =>
       cn(
-        "flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-sm hover:bg-bg-muted",
+        "flex h-9 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm transition-colors hover:bg-bg-subtle",
         destructive ? "text-content-error" : "text-content-default",
         focusRing,
       );
@@ -49,7 +49,7 @@ export const UserMenu = forwardRef<HTMLButtonElement, UserMenuProps>(
           className={cn(
             "flex min-w-0 items-center gap-2.5 rounded-full transition-opacity",
             showDetails
-              ? "hover:bg-bg-subtle data-[state=open]:bg-bg-subtle w-full rounded-lg p-1.5"
+              ? "hover:bg-bg-subtle data-[state=open]:bg-bg-subtle w-full rounded-xl p-1.5"
               : "hover:opacity-80",
             focusRing,
             className,
@@ -76,7 +76,7 @@ export const UserMenu = forwardRef<HTMLButtonElement, UserMenuProps>(
             align={align}
             side={side}
             sideOffset={6}
-            className="border-border-subtle bg-bg-default data-[state=open]:animate-slide-down-fade z-50 w-60 rounded-xl border p-1.5 shadow-lg outline-none"
+            className="bg-bg-default data-[state=open]:animate-slide-down-fade z-50 w-60 rounded-2xl p-1.5 shadow-pop ring-1 ring-navy-900/[0.06] outline-none motion-reduce:animate-none"
           >
             <div className="px-2 pb-2 pt-1">
               <p className="text-content-emphasis truncate text-sm font-medium">
@@ -89,7 +89,7 @@ export const UserMenu = forwardRef<HTMLButtonElement, UserMenuProps>(
               const Icon = item.icon;
               const inner = (
                 <>
-                  {Icon && <Icon className="size-4 shrink-0 opacity-70" />}
+                  {Icon && <Icon className="text-content-subtle size-4 shrink-0" />}
                   {item.name}
                 </>
               );

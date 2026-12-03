@@ -37,7 +37,7 @@ export function ModalShell({ className, children, ...openProps }: ModalOpenProps
 /** Panel styling for rendering modal content inline (docs, previews, settings pages). */
 export function ModalPanel({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("w-full max-w-md overflow-hidden rounded-xl border border-border-subtle bg-bg-default shadow-xl", className)}>
+    <div className={cn("w-full max-w-md overflow-hidden rounded-[24px] bg-bg-default shadow-overlay ring-1 ring-navy-900/[0.06]", className)}>
       {children}
     </div>
   );

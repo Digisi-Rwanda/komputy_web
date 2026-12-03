@@ -79,7 +79,7 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
               <ChevronLeft className="size-5" />
             </NavLink>
           )}
-          <h1 className="text-content-emphasis min-w-0 truncate text-xl font-semibold leading-7">
+          <h1 className="font-display text-content-emphasis min-w-0 truncate text-[clamp(1.4rem,1.15rem+0.7vw,1.8rem)] font-medium leading-tight tracking-[-0.015em]">
             {title}
           </h1>
         </div>
@@ -88,7 +88,7 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
         )}
       </div>
       {description && (
-        <p className="text-content-subtle max-w-2xl text-sm">{description}</p>
+        <p className="text-content-subtle max-w-2xl text-[15px] leading-relaxed">{description}</p>
       )}
     </div>
   ),

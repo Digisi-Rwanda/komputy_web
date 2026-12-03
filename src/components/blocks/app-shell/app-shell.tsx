@@ -33,21 +33,21 @@ export function AppShell({
 }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   return (
-    <div className={cn("bg-bg-muted flex h-full min-h-0 w-full", className)}>
+    <div className={cn("bg-bg-muted lg:bg-mint-200 flex h-full min-h-0 w-full", className)}>
       <AppSidebar
         {...sidebar}
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
       />
       <div className="flex min-w-0 flex-1 flex-col lg:py-2 lg:pr-2">
-        <div className="border-border-subtle bg-bg-muted flex h-12 shrink-0 items-center gap-2 border-b px-3 lg:hidden">
+        <div className="border-border-subtle bg-bg-default/85 flex h-14 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-md lg:hidden">
           <SidebarMobileTrigger onClick={() => setMobileOpen(true)} />
           <div className="min-w-0 flex-1">{mobileBarStart}</div>
           {mobileBarEnd}
         </div>
         <main
           className={cn(
-            "bg-bg-default min-h-0 flex-1 overflow-y-auto lg:rounded-xl lg:border lg:border-border-subtle",
+            "bg-bg-muted min-h-0 flex-1 overflow-y-auto lg:rounded-[24px] lg:shadow-card lg:ring-1 lg:ring-navy-900/5",
             contentClassName,
           )}
         >

@@ -32,7 +32,7 @@ export function AnimatedEmptyState({
     <div
       key={i}
       aria-hidden
-      className="mt-3 flex items-center gap-3 rounded-xl border border-border-subtle bg-bg-default p-3.5 shadow-[0_4px_12px_0_rgb(0_0_0/0.05)]"
+      className="mt-3 flex items-center gap-3 rounded-2xl bg-bg-default p-3.5 shadow-card ring-1 ring-navy-900/5"
     >
       {typeof cardContent === "function" ? cardContent(i % cardCount) : cardContent}
     </div>
@@ -41,7 +41,7 @@ export function AnimatedEmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-6 rounded-xl border border-border-subtle bg-bg-default px-4 py-10 md:min-h-[440px]",
+        "flex flex-col items-center justify-center gap-6 rounded-[20px] bg-bg-default px-4 py-10 shadow-card ring-1 ring-navy-900/5 md:min-h-[440px]",
         className,
       )}
     >
@@ -54,7 +54,7 @@ export function AnimatedEmptyState({
         </motion.div>
       </div>
       {pill && (
-        <span className="rounded-full border border-border-subtle bg-bg-muted px-2.5 py-0.5 text-xs font-medium text-content-default">
+        <span className="rounded-full bg-mint-100 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
           {pill}
         </span>
       )}

@@ -15,7 +15,7 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const Pill = ({ children, tone = "neutral" }: { children: string; tone?: "neutral" | "warning" }) => (
-  <span className={tone === "warning" ? "rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800" : "bg-bg-subtle text-content-subtle rounded-md px-1.5 py-0.5 text-[11px] font-medium"}>
+  <span className={tone === "warning" ? "rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300 ring-1 ring-inset ring-amber-400/30" : "bg-bg-subtle text-content-subtle rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ring-inset ring-white/10"}>
     {children}
   </span>
 );

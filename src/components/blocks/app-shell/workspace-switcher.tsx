@@ -37,13 +37,13 @@ export function WorkspaceLogo({
     <img
       src={workspace.logoUrl}
       alt=""
-      className={cn("size-7 shrink-0 rounded-lg object-cover", className)}
+      className={cn("size-8 shrink-0 rounded-full object-cover", className)}
     />
   ) : (
     <span
       aria-hidden
       className={cn(
-        "bg-bg-inverted text-content-inverted flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-semibold uppercase",
+        "bg-brand-500 text-navy-950 flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold uppercase",
         className,
       )}
     >
@@ -75,7 +75,7 @@ export const WorkspaceSwitcher = forwardRef<
           ref={ref}
           aria-label={compact ? `Workspace: ${current.name}` : undefined}
           className={cn(
-            "hover:bg-bg-subtle data-[state=open]:bg-bg-subtle flex h-11 w-full min-w-0 items-center gap-2.5 rounded-lg px-1.5 text-left transition-colors",
+            "hover:bg-bg-subtle data-[state=open]:bg-bg-subtle flex h-12 w-full min-w-0 items-center gap-2.5 rounded-xl bg-bg-default/60 px-2 ring-1 ring-inset ring-white/[0.06] text-left transition-colors",
             compact && "w-auto justify-center",
             focusRing,
             className,
@@ -102,9 +102,9 @@ export const WorkspaceSwitcher = forwardRef<
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="border-border-subtle bg-bg-default data-[state=open]:animate-slide-down-fade z-50 w-64 rounded-xl border p-1.5 shadow-lg outline-none"
+            className="bg-bg-default data-[state=open]:animate-slide-down-fade z-50 w-64 rounded-2xl p-1.5 shadow-pop ring-1 ring-navy-900/[0.06] outline-none motion-reduce:animate-none"
           >
-            <p className="text-content-subtle px-2 pb-1.5 pt-1 text-xs font-medium">
+            <p className="text-content-muted px-2 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]">
               Workspaces
             </p>
             <div role="listbox" aria-label="Workspaces" className="flex flex-col gap-0.5">
@@ -121,12 +121,12 @@ export const WorkspaceSwitcher = forwardRef<
                       setOpen(false);
                     }}
                     className={cn(
-                      "hover:bg-bg-muted flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left",
-                      active && "bg-bg-muted",
+                      "hover:bg-bg-subtle flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left transition-colors",
+                      active && "bg-bg-subtle",
                       focusRing,
                     )}
                   >
-                    <WorkspaceLogo workspace={w} className="size-6 rounded-md" />
+                    <WorkspaceLogo workspace={w} className="size-6 rounded-full" />
                     <span className="text-content-emphasis min-w-0 flex-1 truncate text-sm">
                       {w.name}
                     </span>
@@ -149,7 +149,7 @@ export const WorkspaceSwitcher = forwardRef<
                     focusRing,
                   )}
                 >
-                  <span className="border-border-default flex size-6 items-center justify-center rounded-md border border-dashed">
+                  <span className="border-border-default flex size-6 items-center justify-center rounded-full border border-dashed">
                     <Plus className="size-3.5" />
                   </span>
                   Create workspace

@@ -15,8 +15,8 @@ import { activeHrefFor } from "@/components/komputy/shell/nav";
 import { useSession } from "@/lib/auth/session";
 import { useRealtime } from "@/lib/realtime";
 
-const iconBtn = "text-content-subtle hover:bg-bg-muted hover:text-content-emphasis inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
-// Active nav item in brand violet (the block's own active style stays for shape/shadow).
+const iconBtn = "text-content-subtle hover:bg-bg-subtle hover:text-content-emphasis inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
+// Active nav item: teal tinted navy pill with teal text and a teal edge bar (bar drawn by the block).
 // Navy sidebar: the `dark` class scopes the navy tokens (themes.css .dark) to the sidebar only.
 const brandActive = "dark bg-bg-muted text-content-default [&_[aria-current=page]]:!bg-bg-emphasis [&_[aria-current=page]]:text-brand-400 [&_[aria-current=page]_svg]:!text-brand-400";
 
@@ -82,11 +82,11 @@ export function KomputyShell({ groups, header, sidebarFooter, banners, notificat
           </div>
         }
       >
-        <div className="border-border-subtle bg-bg-default/90 sticky top-0 z-20 hidden h-12 items-center gap-2 border-b px-4 backdrop-blur lg:flex">
-          <button type="button" onClick={() => setPalette(true)} className="border-border-subtle text-content-subtle hover:border-border-default flex h-8 w-full max-w-xs items-center gap-2 rounded-lg border px-2.5 text-sm transition-colors">
+        <div className="bg-bg-default/80 sticky top-0 z-20 hidden h-14 items-center gap-2 border-b border-navy-900/[0.06] px-5 backdrop-blur-md lg:flex">
+          <button type="button" onClick={() => setPalette(true)} className="group text-content-subtle flex h-9 w-full max-w-sm items-center gap-2.5 rounded-full bg-bg-muted px-3.5 text-sm ring-1 ring-inset ring-navy-900/[0.07] transition-[background-color,box-shadow] hover:bg-bg-subtle hover:ring-navy-900/[0.12] outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
             <Search className="size-4" aria-hidden />
             <span className="flex-1 text-left">Search or jump to</span>
-            <kbd className="bg-bg-muted rounded px-1.5 text-[11px] font-medium">Ctrl K</kbd>
+            <kbd className="bg-pure-white text-content-subtle rounded-full px-2 py-0.5 font-sans text-[11px] font-semibold ring-1 ring-inset ring-navy-900/10">Ctrl K</kbd>
           </button>
           <div className="flex flex-1 items-center justify-end gap-1">{tools}</div>
         </div>

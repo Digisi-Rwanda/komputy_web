@@ -36,7 +36,7 @@ export function SelectionBar({
           exit={{ opacity: 0, y: reduce ? 0 : 12 }}
           transition={{ duration: 0.18, ease: "easeOut" }}
           className={cn(
-            "bg-bg-inverted text-content-inverted mx-auto flex w-fit max-w-full items-center gap-1 rounded-xl p-1.5 pl-2 shadow-xl",
+            "bg-bg-inverted text-content-inverted mx-auto flex w-fit max-w-full items-center gap-1 rounded-full p-1.5 pl-2.5 shadow-overlay ring-1 ring-white/10",
             className,
           )}
         >
@@ -45,7 +45,7 @@ export function SelectionBar({
             onClick={onClear}
             aria-label="Clear selection"
             className={cn(
-              "flex size-7 items-center justify-center rounded-lg opacity-70 hover:bg-white/10 hover:opacity-100 dark:hover:bg-black/10",
+              "flex size-7 items-center justify-center rounded-full opacity-70 hover:bg-white/10 hover:opacity-100 dark:hover:bg-black/10",
               focusRing,
             )}
           >

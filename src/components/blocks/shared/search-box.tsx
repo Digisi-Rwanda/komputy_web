@@ -117,7 +117,7 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
             if (e.key === "Escape") value ? clear() : e.currentTarget.blur();
           }}
           className={cn(
-            "peer h-9 w-full rounded-lg border border-border-subtle bg-bg-default pl-9 pr-9 text-sm text-content-emphasis outline-none",
+            "peer h-9 w-full rounded-full border border-transparent bg-bg-muted pl-9 pr-9 text-sm text-content-emphasis outline-none ring-1 ring-inset ring-navy-900/[0.07] transition-[background-color,box-shadow] focus:bg-bg-default focus:ring-2 focus:ring-brand-500",
             "placeholder:text-content-muted transition-[border-color,box-shadow] duration-150",
             "focus:border-border-emphasis focus:ring-4 focus:ring-border-subtle/60",
             "disabled:cursor-not-allowed disabled:bg-bg-subtle disabled:text-content-subtle",
@@ -138,7 +138,7 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
             </button>
           ) : (
             shortcut && (
-              <kbd className="pointer-events-none hidden rounded border border-border-subtle bg-bg-muted px-1.5 font-mono text-[11px] leading-5 text-content-subtle sm:inline-block">
+              <kbd className="pointer-events-none hidden rounded-full bg-pure-white px-1.5 font-sans text-[11px] font-semibold leading-5 text-content-subtle ring-1 ring-inset ring-navy-900/10 sm:inline-block">
                 {shortcut}
               </kbd>
             )
