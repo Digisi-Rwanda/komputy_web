@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "About",
   description:
     "Komputy gives finance and risk teams more time for impact and less time on complexity. Built in Kigali, backed by FSC (Rwanda) Limited.",
+  alternates: { canonical: "/about" },
 };
 
 // Ladder: teal hero (fade) → values band (arc in, concave arc out) → white team → CTA (notch) → footer.

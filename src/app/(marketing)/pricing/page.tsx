@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Pricing",
   description:
     "Komputy plans for IFRS 9 ECL and IFRS 16 lease accounting, priced in Rwandan francs. Start with a free 14 day trial.",
+  alternates: { canonical: "/pricing" },
 };
 
 // Colour ladder and edges as on home: teal hero (fade) → logos (arc) → compare (sheet) → testimonials (arc) → FAQ (notch) → CTA → footer.

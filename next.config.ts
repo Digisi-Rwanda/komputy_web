@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
   // Rewrites forward all request headers (Cookie, Origin) and pass Set-Cookie back. SSE has its own route handler.
   async redirects() {
     return [
+      // the Render address serves the same site: send it to the real domain so search engines see one copy (health checks stay local)
+      { source: "/:path((?!healthz|api/).*)", has: [{ type: "host", value: "komputy-frontend.onrender.com" }], destination: "https://komputy.com/:path", permanent: true },
       { source: "/customers", destination: "/#customers", permanent: true },
       { source: "/customers/:path*", destination: "/#customers", permanent: true },
       { source: "/services/:path*", destination: "/#products", permanent: true },

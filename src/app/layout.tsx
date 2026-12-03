@@ -9,6 +9,8 @@ import "@/styles/globals.css";
 export const viewport: Viewport = { themeColor: "#F2F8FB" };
 
 export const metadata: Metadata = {
+  // absolute base for canonical URLs, Open Graph and the sitemap
+  metadataBase: new URL("https://komputy.com"),
   applicationName: "Komputy",
   title: { default: "Komputy", template: "%s · Komputy" },
   description: "IFRS 9 expected credit loss and IFRS 16 lease accounting for banks and finance teams.",
