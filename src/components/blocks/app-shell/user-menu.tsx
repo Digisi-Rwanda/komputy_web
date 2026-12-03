@@ -24,7 +24,7 @@ export interface UserMenuProps {
   /** Show name/email next to the avatar in the trigger. */
   showDetails?: boolean;
   align?: "start" | "end";
-  side?: "top" | "bottom";
+  side?: "top" | "bottom" | "right";
   className?: string;
 }
 

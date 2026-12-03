@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { AccessDenied } from "@/components/komputy/shared/access-denied";
 import { KomputyLogo } from "@/components/komputy/shared/komputy-logo";
 import { KomputyShell } from "@/components/komputy/shell/komputy-shell";
-import { toItems } from "@/components/komputy/shell/nav";
+import { platformSections } from "@/components/komputy/shell/nav";
 import { PLATFORM_NAV } from "@/lib/nav";
 import { useSession } from "@/lib/auth/session";
 
@@ -18,10 +18,11 @@ export function PlatformShell({ children }: { children: ReactNode }) {
   return (
     <KomputyShell
       notifications={false}
-      groups={[{ items: toItems(PLATFORM_NAV) }]}
+      sections={platformSections(PLATFORM_NAV)}
+      brand={<Link href="/platform" aria-label="Platform console" className="rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-brand-400"><KomputyLogo showWordmark={false} tone="light" /></Link>}
       header={
-        <Link href="/platform" className="flex h-11 items-center gap-2 px-1.5">
-          <KomputyLogo />
+        <Link href="/platform" className="flex h-11 items-center gap-2 px-2 outline-none focus-visible:ring-2 focus-visible:ring-brand-400 rounded-xl">
+          <KomputyLogo tone="light" />
           <span className="bg-brand-500/15 text-brand-300 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ring-brand-400/30">Platform</span>
         </Link>
       }

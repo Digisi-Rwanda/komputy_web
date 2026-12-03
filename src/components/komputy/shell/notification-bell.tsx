@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const FILTERS = [{ value: "all", label: "All" }, { value: "runs", label: "Runs" }, { value: "leases", label: "Leases" }, { value: "access", label: "Access" }];
 
-export function NotificationBell({ className }: { className?: string }) {
+export function NotificationBell({ className, side, align = "end" }: { className?: string; side?: "bottom" | "right"; align?: "start" | "end" }) {
   const q = useNotifications();
   const mark = useMarkRead();
   const items = q.data?.items ?? [];
@@ -24,7 +24,8 @@ export function NotificationBell({ className }: { className?: string }) {
     <Popover
       openPopover={open}
       setOpenPopover={setOpen}
-      align="end"
+      align={align}
+      side={side}
       popoverContentClassName="w-[min(400px,calc(100vw-16px))] p-0"
       content={
         <div className="flex flex-col">

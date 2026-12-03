@@ -71,3 +71,22 @@ input[type="number"]::-webkit-outer-spin-button {
   font-size: 15px;
   font-weight: 600;
 }
+
+/* Sidebar active tab: concave corners above and below its right end so the tab flows into the content card. */
+.nav-tab::before,
+.nav-tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.nav-tab::before {
+  top: -16px;
+  background: radial-gradient(circle at 0 0, transparent 15.5px, #f4faf9 16px);
+}
+.nav-tab::after {
+  bottom: -16px;
+  background: radial-gradient(circle at 0 100%, transparent 15.5px, #f4faf9 16px);
+}

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { WorkspaceSwitcher } from "@/components/blocks/app-shell/workspace-switcher";
 import { BannerStack } from "@/components/komputy/shell/banner-stack";
 import { KomputyShell } from "@/components/komputy/shell/komputy-shell";
-import { toItems } from "@/components/komputy/shell/nav";
+import { workspaceSections } from "@/components/komputy/shell/nav";
 import { UsageMeter } from "@/components/komputy/shell/usage-meter";
 import { APP_NAV, APP_NAV_FOOTER } from "@/lib/nav";
 import { useSession } from "@/lib/auth/session";
@@ -22,7 +22,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const trial = s.workspace.entitlements.filter((e) => e.state === "trial").map((e) => `/${e.service}`);
   return (
     <KomputyShell
-      groups={[{ items: toItems(APP_NAV, trial) }, { name: "Workspace", items: toItems(APP_NAV_FOOTER) }]}
+      sections={workspaceSections(APP_NAV, APP_NAV_FOOTER, trial)}
+      sectionForPath={(p) => (p.startsWith("/admin") ? "workspace" : p.startsWith("/locked/") ? p.split("/")[2] : undefined)}
       header={
         <WorkspaceSwitcher
           workspaces={s.workspaces.map((w) => ({ id: w.id, name: w.name, logoUrl: w.logo, description: w.id === s.workspace.id ? ROLE[s.role] : w.country }))}

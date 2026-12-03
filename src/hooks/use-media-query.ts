@@ -17,13 +17,14 @@ function getDimensions() {
 }
 
 export function useMediaQuery() {
+  // null on the first render (server and client alike), measured in the effect: avoids a hydration mismatch
   const [device, setDevice] = useState<"mobile" | "tablet" | "desktop" | null>(
-    getDevice(),
+    null,
   );
   const [dimensions, setDimensions] = useState<{
     width: number;
     height: number;
-  } | null>(getDimensions());
+  } | null>(null);
 
   useEffect(() => {
     const checkDevice = () => {

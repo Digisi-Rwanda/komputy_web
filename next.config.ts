@@ -27,6 +27,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // the dev badge sat on the sidebar rail (account avatar); keep it out of the way
+  devIndicators: { position: "bottom-right" },
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

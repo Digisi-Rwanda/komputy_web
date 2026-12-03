@@ -9,6 +9,8 @@ export interface NavItem {
   href: string;
   icon?: string;
   badge?: string;
+  /** Panel group label (sidebar eyebrow) for child items. */
+  group?: string;
   children?: NavItem[];
 }
 export type IconName = string;

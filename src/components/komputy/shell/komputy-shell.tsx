@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { CircleHelp, KeyRound, LogOut, Bell, Building2, Search, User } from "lucide-react";
 import { AppShell } from "@/components/blocks/app-shell/app-shell";
-import type { SidebarNavGroup } from "@/components/blocks/app-shell/app-sidebar";
+import { RailButton, type SidebarSection } from "@/components/blocks/app-shell/app-sidebar";
 import { UserMenu, type UserMenuItem } from "@/components/blocks/app-shell/user-menu";
 import { KomputyLogo } from "@/components/komputy/shared/komputy-logo";
 import { nextLink } from "@/components/komputy/shared/next-link";
@@ -16,13 +16,14 @@ import { useSession } from "@/lib/auth/session";
 import { useRealtime } from "@/lib/realtime";
 
 const iconBtn = "text-content-subtle hover:bg-bg-subtle hover:text-content-emphasis inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
-// Active nav item: teal tinted navy pill with teal text and a teal edge bar (bar drawn by the block).
-// Navy sidebar: the `dark` class scopes the navy tokens (themes.css .dark) to the sidebar only.
-const brandActive = "dark bg-bg-muted text-content-default [&_[aria-current=page]]:!bg-bg-emphasis [&_[aria-current=page]]:text-brand-400 [&_[aria-current=page]_svg]:!text-brand-400";
+// rail-sized tiles for the bell (it renders its own button) on the navy rail
+const railBell = "relative flex size-11 items-center justify-center rounded-2xl text-white/55 transition-colors hover:bg-white/[0.07] hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-brand-400";
+const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
 /** Signed-in frame shared by the workspace app and the platform console. Redirects to /sign-in when signed out. */
-export function KomputyShell({ groups, header, sidebarFooter, banners, notifications = true, children }: {
-  groups: SidebarNavGroup[]; header: ReactNode; sidebarFooter?: ReactNode; banners?: ReactNode; notifications?: boolean; children: ReactNode;
+export function KomputyShell({ sections, sectionForPath, brand, header, sidebarFooter, banners, notifications = true, children }: {
+  sections: SidebarSection[]; sectionForPath?: (path: string) => string | undefined; brand?: ReactNode;
+  header: ReactNode; sidebarFooter?: ReactNode; banners?: ReactNode; notifications?: boolean; children: ReactNode;
 }) {
   const s = useSession();
   const router = useRouter();
@@ -34,6 +35,7 @@ export function KomputyShell({ groups, header, sidebarFooter, banners, notificat
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setPalette((v) => !v); }
+      else if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !typing(e.target)) { e.preventDefault(); setPalette(true); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -50,28 +52,26 @@ export function KomputyShell({ groups, header, sidebarFooter, banners, notificat
   ];
   const user = { name: s.user.name, email: s.user.email };
 
-  const tools = (
-    <>
-      <Link href="/contact?topic=support" aria-label="Help" className={iconBtn}><CircleHelp className="size-4" /></Link>
-      {notifications && <NotificationBell className={iconBtn} />}
-    </>
-  );
-
   return (
     <div className="h-dvh">
       <AppShell
         sidebar={{
-          groups,
-          activeHref: activeHrefFor(path, groups),
+          sections,
+          activeHref: activeHrefFor(path, sections),
+          fallbackSection: sectionForPath?.(path),
+          brand: brand ?? <Link href="/hub" aria-label="Product Hub" className="rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-brand-400"><KomputyLogo showWordmark={false} tone="light" /></Link>,
           header,
-          footer: (
-            <div className="flex flex-col">
-              {sidebarFooter}
-              <UserMenu user={user} items={items} renderLink={nextLink} showDetails side="top" align="start" />
-            </div>
+          footer: sidebarFooter,
+          railFooter: (
+            <>
+              <RailButton label="Help" onClick={() => router.push("/contact?topic=support")}><CircleHelp className="size-[18px]" /></RailButton>
+              {notifications && <NotificationBell className={railBell} side="right" align="end" />}
+              <UserMenu user={user} items={items} renderLink={nextLink} side="right" align="end" className="my-1 rounded-full ring-2 ring-white/10 hover:ring-brand-400/50 hover:opacity-100" />
+            </>
           ),
+          onSearch: () => setPalette(true),
           renderLink: nextLink,
-          className: brandActive,
+          className: "dark",
         }}
         mobileBarStart={<Link href="/hub" aria-label="Product Hub"><KomputyLogo /></Link>}
         mobileBarEnd={
@@ -82,14 +82,6 @@ export function KomputyShell({ groups, header, sidebarFooter, banners, notificat
           </div>
         }
       >
-        <div className="bg-bg-default/80 sticky top-0 z-20 hidden h-14 items-center gap-2 border-b border-navy-900/[0.06] px-5 backdrop-blur-md lg:flex">
-          <button type="button" onClick={() => setPalette(true)} className="group text-content-subtle flex h-9 w-full max-w-sm items-center gap-2.5 rounded-full bg-bg-muted px-3.5 text-sm ring-1 ring-inset ring-navy-900/[0.07] transition-[background-color,box-shadow] hover:bg-bg-subtle hover:ring-navy-900/[0.12] outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-            <Search className="size-4" aria-hidden />
-            <span className="flex-1 text-left">Search or jump to</span>
-            <kbd className="bg-pure-white text-content-subtle rounded-full px-2 py-0.5 font-sans text-[11px] font-semibold ring-1 ring-inset ring-navy-900/10">Ctrl K</kbd>
-          </button>
-          <div className="flex flex-1 items-center justify-end gap-1">{tools}</div>
-        </div>
         {banners}
         <div id="main">{children}</div>
       </AppShell>
