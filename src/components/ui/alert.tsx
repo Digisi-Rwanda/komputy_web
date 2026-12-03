@@ -3,18 +3,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 const alertVariants = cva(
-  "relative w-full rounded-lg border px-4 py-4 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-content-emphasis [&>svg~*]:pl-7",
+  "relative w-full rounded-2xl border-0 px-4 py-4 ring-1 ring-inset [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-content-emphasis [&>svg~*]:pl-7",
   {
     variants: {
       variant: {
-        default: "border-border-subtle bg-bg-default text-content-default [&_h5]:text-content-emphasis",
+        default: "ring-navy-900/[0.07] bg-bg-default text-content-default [&_h5]:text-content-emphasis",
         destructive:
-          "border-red-500/50 bg-bg-error/40 text-content-error [&>svg]:text-content-error",
+          "ring-red-200 bg-bg-error text-content-error [&>svg]:text-content-error",
         success:
-          "border-green-500/40 bg-bg-success/40 text-content-success [&>svg]:text-content-success",
+          "ring-brand-200 bg-bg-success text-content-success [&>svg]:text-content-success",
         warning:
-          "border-amber-500/40 bg-bg-warning/40 text-content-warning [&>svg]:text-content-warning",
-        info: "border-blue-500/40 bg-bg-info/40 text-content-info [&>svg]:text-content-info",
+          "ring-amber-200 bg-bg-warning text-content-warning [&>svg]:text-content-warning",
+        info: "ring-blue-200 bg-bg-info text-content-info [&>svg]:text-content-info",
       },
     },
     defaultVariants: {

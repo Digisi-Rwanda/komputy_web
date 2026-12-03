@@ -65,7 +65,7 @@ export function Modal({
         {...drawerRootProps}
       >
         <Drawer.Portal>
-          <Drawer.Overlay className="bg-bg-subtle/10 fixed inset-0 z-50 backdrop-blur" />
+          <Drawer.Overlay className="bg-scrim/40 fixed inset-0 z-50 backdrop-blur-[2px]" />
           <Drawer.Content
             onPointerDownOutside={(e) => {
               // Prevent dismissal when clicking inside a toast
@@ -78,12 +78,12 @@ export function Modal({
             }}
             className={cn(
               "fixed bottom-0 left-0 right-0 z-50 flex flex-col",
-              "border-border-subtle bg-bg-default rounded-t-[10px] border-t",
+              "border-border-subtle bg-bg-default rounded-t-3xl border-t shadow-overlay",
               className,
               "max-w-none",
             )}
           >
-            <div className="scrollbar-hide flex-1 overflow-y-auto rounded-t-[10px] bg-inherit">
+            <div className="scrollbar-hide flex-1 overflow-y-auto rounded-t-3xl bg-inherit">
               <VisuallyHidden.Root>
                 <Drawer.Title>{title}</Drawer.Title>
                 {description && (
@@ -118,7 +118,7 @@ export function Modal({
         <Dialog.Overlay
           // for detecting when there's an active opened modal
           id="modal-backdrop"
-          className="animate-fade-in bg-bg-subtle/50 fixed inset-0 z-40 backdrop-blur-md"
+          className="animate-fade-in motion-reduce:animate-none bg-scrim/40 fixed inset-0 z-40 backdrop-blur-[2px]"
         />
         <Dialog.Content
           onOpenAutoFocus={(e) => e.preventDefault()}
@@ -134,7 +134,7 @@ export function Modal({
           }}
           className={cn(
             "fixed inset-0 z-40 m-auto h-fit w-full max-w-md",
-            "border-border-subtle bg-bg-default border p-0 shadow-xl sm:rounded-2xl",
+            "bg-bg-default p-0 ring-1 ring-navy-900/5 shadow-overlay sm:rounded-3xl",
             "scrollbar-hide animate-scale-in overflow-y-auto",
             className,
           )}
@@ -159,7 +159,7 @@ export function Modal({
 
 function DrawerIsland() {
   return (
-    <div className="sticky top-0 z-20 flex items-center justify-center rounded-t-[10px] bg-inherit">
+    <div className="sticky top-0 z-20 flex items-center justify-center rounded-t-3xl bg-inherit">
       <div className="my-3 h-1 w-12 rounded-full bg-border-default" />
     </div>
   );

@@ -20,7 +20,7 @@ function SheetRoot({
     <RootComponent direction="right" handleOnly {...rest}>
       <Drawer.Portal>
         <Drawer.Overlay
-          className={cn("fixed inset-0 bg-scrim/60", zIndexClassName)}
+          className={cn("fixed inset-0 bg-scrim/40 backdrop-blur-[2px]", zIndexClassName)}
           data-sheet-overlay
         />
         <Drawer.Content
@@ -50,7 +50,7 @@ function SheetRoot({
             } as React.CSSProperties
           }
         >
-          <div className="scrollbar-hide flex size-full grow flex-col overflow-y-auto rounded-xl border border-border-subtle bg-bg-default">
+          <div className="scrollbar-hide flex size-full grow flex-col overflow-y-auto rounded-3xl bg-bg-default ring-1 ring-navy-900/5 shadow-overlay">
             {children}
           </div>
         </Drawer.Content>

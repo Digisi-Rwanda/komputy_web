@@ -18,7 +18,7 @@ import { DynamicTooltipWrapper } from "@/components/ui/tooltip";
 
 export const menuItemVariants = cva(
   [
-    "flex h-9 w-full rounded-md px-2 items-center justify-center gap-2 transition-colors cursor-pointer outline-none focus-visible:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-emphasis",
+    "flex h-9 w-full rounded-[10px] px-2 items-center justify-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer outline-none focus-visible:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-brand-500",
     "whitespace-nowrap text-sm font-medium text-content-default transition-colors",
     "disabled:opacity-50 disabled:cursor-not-allowed",
   ],
@@ -92,7 +92,7 @@ export function MenuItem<T extends ElementType>({
           {shortcut && (
             <kbd
               className={cn(
-                "bg-bg-inverted/5 text-content-subtle group-hover:bg-bg-inverted/10 hidden rounded px-2 py-0.5 text-xs font-light transition-all duration-75 md:block",
+                "bg-bg-inverted/5 text-content-subtle group-hover:bg-bg-inverted/10 hidden rounded-full px-2 py-0.5 text-xs font-light transition-all duration-75 md:block",
               )}
             >
               {shortcut}

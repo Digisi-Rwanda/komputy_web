@@ -117,7 +117,7 @@ export function Tooltip({
           ref={contentRef}
           sideOffset={8}
           side={side}
-          className="animate-slide-up-fade border-border-default bg-bg-default pointer-events-auto z-[99] items-center overflow-hidden rounded-xl border shadow-sm"
+          className="dark animate-slide-up-fade motion-reduce:animate-none bg-navy-900 text-content-default pointer-events-auto z-[99] items-center overflow-hidden rounded-[10px] ring-1 ring-white/10 shadow-pop"
           collisionPadding={0}
           {...rest}
         >
@@ -159,7 +159,7 @@ export function TooltipContent({
             {...(target ? { target, rel: "noopener noreferrer" } : {})}
             className={cn(
               buttonVariants({ variant: "primary" }),
-              "flex h-8 w-full items-center justify-center whitespace-nowrap rounded-lg border px-4 text-sm",
+              "flex h-8 w-full items-center justify-center whitespace-nowrap rounded-full border px-4 text-sm",
             )}
           >
             {cta}
@@ -182,7 +182,7 @@ export function InfoTooltip(props: Omit<TooltipProps, "children">) {
       <button
         type="button"
         aria-label="More info"
-        className="text-content-subtle hover:text-content-default rounded-full outline-none focus-visible:ring-2 focus-visible:ring-border-emphasis"
+        className="text-content-subtle hover:text-content-default rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
         <HelpCircle className="h-4 w-4" />
       </button>
@@ -219,7 +219,7 @@ export function ButtonTooltip({
         type="button"
         {...props}
         className={cn(
-          "text-content-subtle hover:bg-bg-subtle active:bg-bg-emphasis flex h-6 w-6 items-center justify-center rounded-md outline-none transition-colors duration-75 focus-visible:ring-2 focus-visible:ring-border-emphasis disabled:cursor-not-allowed disabled:hover:bg-transparent",
+          "text-content-subtle hover:bg-bg-subtle active:bg-bg-emphasis flex h-6 w-6 items-center justify-center rounded-md outline-none transition-colors duration-75 focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:hover:bg-transparent",
           props.className,
         )}
       >

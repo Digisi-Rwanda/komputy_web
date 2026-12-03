@@ -7,21 +7,21 @@ import { LoadingSpinner } from "@/components/icons/loading-spinner";
 import { Tooltip } from "@/components/ui/tooltip";
 
 export const buttonVariants = cva(
-  "transition-all outline-none focus-visible:ring-2 focus-visible:ring-border-emphasis focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default",
+  "transition-all motion-reduce:transition-none outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default",
   {
   variants: {
     variant: {
       primary:
-        "border-bg-inverted bg-bg-inverted text-content-inverted hover:bg-bg-inverted/90 hover:ring-4 hover:ring-border-subtle",
+        "border-bg-inverted bg-bg-inverted text-content-inverted hover:bg-navy-800 hover:ring-4 hover:ring-brand-200",
       brand:
         "border-brand-600 bg-brand-600 text-white hover:bg-brand-700 hover:ring-4 hover:ring-brand-500/20",
       secondary: cn(
-        "border-border-subtle bg-bg-default text-content-emphasis hover:bg-bg-muted focus-visible:border-border-emphasis",
-        "data-[state=open]:border-border-emphasis data-[state=open]:ring-4 data-[state=open]:ring-border-subtle",
+        "border-transparent bg-bg-default text-content-emphasis ring-1 ring-inset ring-navy-900/[0.08] shadow-card hover:bg-bg-muted",
+        "data-[state=open]:bg-bg-subtle data-[state=open]:ring-navy-900/15",
       ),
       outline: "border-transparent text-content-default hover:bg-bg-subtle",
       success:
-        "border-blue-500 bg-blue-500 text-pure-white hover:bg-blue-600 hover:ring-4 hover:ring-blue-500/20",
+        "border-brand-600 bg-brand-600 text-pure-white hover:bg-brand-700 hover:ring-4 hover:ring-brand-500/20",
       danger:
         "border-red-500 bg-red-500 text-pure-white hover:bg-red-600 hover:ring-4 hover:ring-red-500/20",
       "danger-outline":
@@ -77,7 +77,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         <Tooltip content={disabledTooltip}>
           <div
             className={cn(
-              "border-border-subtle bg-bg-subtle text-content-muted flex h-10 w-full cursor-not-allowed items-center justify-center gap-x-2 rounded-lg border px-4 text-sm transition-all focus:outline-none",
+              "border-border-subtle bg-bg-subtle text-content-muted flex h-10 w-full cursor-not-allowed items-center justify-center gap-x-2 rounded-full border px-4 text-sm transition-all focus:outline-none",
               size && sizeClasses[size],
               {
                 "border-transparent bg-transparent":
@@ -101,7 +101,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             {shortcut && (
               <kbd
                 className={cn(
-                  "border-border-subtle bg-bg-muted text-content-muted hidden rounded border px-2 py-0.5 text-xs font-light md:inline-block",
+                  "border-border-subtle bg-bg-muted text-content-muted hidden rounded-full border px-2 py-0.5 text-xs font-light md:inline-block",
                   shortcutClassName,
                 )}
               >
@@ -118,7 +118,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         // if onClick is passed, it's a "button" type, otherwise it's being used in a form, hence "submit"
         type={props.onClick ? "button" : "submit"}
         className={cn(
-          "group flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3 text-sm",
+          "group flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium",
           size && sizeClasses[size],
           props.disabled || loading
             ? "border-border-subtle bg-bg-subtle text-content-subtle cursor-not-allowed outline-none"
@@ -143,7 +143,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {shortcut && (
           <kbd
             className={cn(
-              "hidden rounded px-2 py-0.5 text-xs font-light transition-all duration-75 md:inline-block",
+              "hidden rounded-full px-2 py-0.5 text-xs font-light transition-all duration-75 motion-reduce:transition-none md:inline-block",
               {
                 "bg-content-inverted/15 text-content-inverted/70": variant === "primary",
                 "bg-white/20 text-white/80": variant === "brand",

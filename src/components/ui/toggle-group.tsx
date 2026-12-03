@@ -37,7 +37,7 @@ export function ToggleGroup({
       <motion.div
         layout={layout}
         className={cn(
-          "border-border-subtle bg-bg-default relative z-0 inline-flex items-center gap-1 rounded-xl border p-1",
+          "bg-bg-subtle relative z-0 inline-flex items-center gap-1 rounded-full p-1",
           className,
         )}
         style={style}
@@ -52,9 +52,9 @@ export function ToggleGroup({
               data-selected={isSelected}
               aria-pressed={option.href ? undefined : isSelected}
               className={cn(
-                "text-content-emphasis relative z-10 flex items-center gap-2 rounded-lg px-3 py-1 text-sm font-medium capitalize outline-none focus-visible:ring-2 focus-visible:ring-border-emphasis",
+                "text-content-emphasis relative z-10 flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium capitalize outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
                 !isSelected &&
-                  "hover:text-content-subtle z-[11] transition-colors",
+                  "text-content-subtle hover:text-content-emphasis z-[11] transition-colors motion-reduce:transition-none",
                 optionClassName,
               )}
               onClick={() => selectAction?.(option.value)}
@@ -69,7 +69,7 @@ export function ToggleGroup({
                 <motion.div
                   layoutId={layoutGroupId}
                   className={cn(
-                    "border-border-subtle bg-bg-muted absolute left-0 top-0 -z-[1] h-full w-full rounded-lg border",
+                    "bg-bg-default absolute left-0 top-0 -z-[1] h-full w-full rounded-full shadow-card",
                     indicatorClassName,
                   )}
                   transition={{ duration: 0.25 }}

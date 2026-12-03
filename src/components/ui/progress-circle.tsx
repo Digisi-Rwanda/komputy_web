@@ -25,7 +25,7 @@ export function ProgressCircle({
       aria-valuemin={0}
       aria-valuemax={100}
       className={cn(
-        "size-3 shrink-0 text-green-600 [--track-color:rgb(var(--bg-emphasis))]",
+        "size-3 shrink-0 text-brand-500 [--track-color:theme(colors.mint.200)]",
         className,
       )}
     >

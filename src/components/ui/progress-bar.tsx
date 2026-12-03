@@ -19,7 +19,7 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={max}
       className={cn(
-        "h-3 w-full overflow-hidden rounded-full bg-bg-emphasis",
+        "h-3 w-full overflow-hidden rounded-full bg-mint-200",
         className,
       )}
     >
@@ -30,7 +30,7 @@ export function ProgressBar({
         }}
         transition={{ duration: 0.5, type: "spring", delay: 0.2 }}
         className={`${
-          value && max && value > max ? "bg-red-500" : "bg-blue-500"
+          value && max && value > max ? "bg-red-500" : "bg-brand-500"
         } h-full`}
       />
     </div>

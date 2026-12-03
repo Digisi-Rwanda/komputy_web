@@ -7,14 +7,14 @@ import { Dispatch, ReactNode, SetStateAction, useId } from "react";
 import { ArrowUpRight } from "@/components/icons/nucleo/arrow-up-right";
 
 const tabSelectButtonVariants = cva(
-  "rounded-md p-4 outline-none transition-colors duration-75 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-emphasis",
+  "relative z-10 rounded-full px-3.5 py-1.5 font-medium outline-none transition-colors duration-75 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500",
   {
   variants: {
     variant: {
       default:
         "text-content-subtle data-[selected=true]:text-content-emphasis data-[selected=false]:hover:text-content-default",
       accent:
-        "text-content-subtle transition-[color,font-weight] data-[selected=true]:text-content-info data-[selected=false]:hover:text-content-default data-[selected=true]:font-medium",
+        "text-content-subtle transition-[color,font-weight] data-[selected=true]:text-brand-700 data-[selected=false]:hover:text-content-default data-[selected=true]:font-medium",
     },
   },
   defaultVariants: {
@@ -23,11 +23,11 @@ const tabSelectButtonVariants = cva(
   },
 );
 
-const tabSelectIndicatorVariants = cva("absolute bottom-0 w-full px-1.5", {
+const tabSelectIndicatorVariants = cva("absolute inset-0", {
   variants: {
     variant: {
       default: "text-bg-inverted",
-      accent: "text-content-info",
+      accent: "text-brand-700",
     },
   },
   defaultVariants: {
@@ -50,7 +50,7 @@ export function TabSelect<T extends string>({
   const layoutGroupId = useId();
 
   return (
-    <div role="tablist" className={cn("flex text-sm", className)}>
+    <div role="tablist" className={cn("bg-bg-subtle inline-flex gap-1 rounded-full p-1 text-sm", className)}>
       <LayoutGroup id={layoutGroupId}>
         {options.map(({ id, label, href, target }) => {
           const isSelected = id === selected;
@@ -83,7 +83,7 @@ export function TabSelect<T extends string>({
                   }}
                   className={tabSelectIndicatorVariants({ variant })}
                 >
-                  <div className="h-0.5 rounded-t-full bg-current" />
+                  <div className="bg-bg-default size-full rounded-full shadow-card" />
                 </motion.div>
               )}
             </As>

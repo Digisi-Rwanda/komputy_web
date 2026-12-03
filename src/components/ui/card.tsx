@@ -6,7 +6,7 @@ export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
     <div
       ref={ref}
       className={cn(
-        "border-border-subtle bg-bg-default rounded-xl border",
+        "bg-bg-default rounded-[20px] ring-1 ring-navy-900/5 shadow-card",
         className,
       )}
       {...props}
@@ -59,7 +59,7 @@ export function CardFooter({
   return (
     <div
       className={cn(
-        "border-border-subtle bg-bg-muted flex items-center justify-end gap-2 rounded-b-xl border-t px-5 py-3",
+        "border-border-subtle bg-bg-muted flex items-center justify-end gap-2 rounded-b-[20px] border-t px-5 py-3",
         className,
       )}
       {...props}

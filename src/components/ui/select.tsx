@@ -15,10 +15,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           aria-invalid={error ? true : undefined}
           className={cn(
-            "border-border-default bg-bg-default text-content-emphasis h-10 w-full appearance-none rounded-md border bg-none py-0 pl-3 pr-9 text-sm transition-colors",
-            "focus:border-border-emphasis focus:ring-border-subtle focus:outline-none focus:ring-2",
+            "bg-bg-muted text-content-emphasis ring-1 ring-inset ring-navy-900/[0.07] h-10 w-full appearance-none rounded-xl border-0 bg-none py-0 pl-3 pr-9 text-sm transition-colors motion-reduce:transition-none",
+            "focus:bg-bg-default focus:ring-brand-500 focus:outline-none focus:ring-2",
             "disabled:bg-bg-subtle disabled:text-content-muted disabled:cursor-not-allowed",
-            error && "border-red-500 focus:border-red-500 focus:ring-red-500/20",
+            error && "ring-red-500 focus:ring-red-500",
             className,
           )}
           {...props}

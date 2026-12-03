@@ -28,7 +28,7 @@ export function Avatar({
       <img
         src={imageUrl}
         alt={identifier}
-        className={cn("shrink-0 rounded-full", className)}
+        className={cn("shrink-0 rounded-full ring-2 ring-pure-white shadow-card", className)}
       />
     );
   }
@@ -38,7 +38,7 @@ export function Avatar({
   return (
     <div
       className={cn(
-        "relative shrink-0 overflow-hidden rounded-full",
+        "relative shrink-0 overflow-hidden rounded-full ring-2 ring-pure-white shadow-card",
         className,
       )}
       style={{ background: theme.bg }}

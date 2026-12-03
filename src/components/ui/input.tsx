@@ -26,12 +26,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             type={isPasswordVisible ? "text" : type}
             className={cn(
-              "border-border-default bg-bg-default text-content-emphasis placeholder:text-content-muted h-10 w-full rounded-md border px-3 text-sm transition-colors",
-              "focus:border-border-emphasis focus:outline-none focus:ring-2 focus:ring-border-subtle",
+              "bg-bg-muted text-content-emphasis placeholder:text-content-muted ring-1 ring-inset ring-navy-900/[0.07] h-10 w-full rounded-xl border-0 px-3 text-sm transition-colors motion-reduce:transition-none",
+              "focus:bg-bg-default focus:outline-none focus:ring-2 focus:ring-brand-500",
               "read-only:bg-bg-subtle read-only:text-content-subtle disabled:cursor-not-allowed disabled:bg-bg-subtle disabled:text-content-muted",
               (type === "password" || error) && "pr-10",
               error &&
-                "border-red-500 focus:border-red-500 focus:ring-red-500/20",
+                "ring-red-500 focus:ring-red-500",
               className,
             )}
             ref={ref}
@@ -55,7 +55,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             {type === "password" && (
               <button
                 className={cn(
-                  "absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 outline-none focus-visible:ring-2 focus-visible:ring-border-emphasis",
+                  "absolute inset-y-0 right-0 flex items-center rounded-r-xl px-3 outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
                   error &&
                     "opacity-0 transition-opacity group-hover:opacity-100",
                 )}

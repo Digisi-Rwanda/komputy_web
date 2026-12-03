@@ -54,7 +54,7 @@ export function Slider({
           disabled={disabled}
           aria-label={ariaLabel}
         >
-          <RadixSlider.Track className="relative h-[var(--track-height)] w-full overflow-visible rounded-full bg-bg-emphasis">
+          <RadixSlider.Track className="relative h-[var(--track-height)] w-full overflow-visible rounded-full bg-mint-200">
             {/* Start of filled track (since actual filled track is inset by the thumb radius) */}
             <div className="absolute left-0 top-0 h-full w-[var(--thumb-radius)] rounded-l-full bg-bg-inverted" />
 
@@ -75,8 +75,8 @@ export function Slider({
             </div>
           </RadixSlider.Track>
 
-          <RadixSlider.Thumb className="z-20 flex size-[calc(var(--thumb-radius)*2)] items-center justify-center rounded-full border-0 bg-white outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default shadow-[0_2px_2px_rgba(0,0,0,0.10),0_3px_3px_rgba(0,0,0,0.09)]">
-            <span className="block size-[calc(var(--thumb-radius)*1.23)] rounded-full bg-neutral-900" />
+          <RadixSlider.Thumb className="z-20 flex size-[calc(var(--thumb-radius)*2)] items-center justify-center rounded-full border-0 bg-white outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default shadow-[0_2px_2px_rgba(0,0,0,0.10),0_3px_3px_rgba(0,0,0,0.09)]">
+            <span className="block size-[calc(var(--thumb-radius)*1.23)] rounded-full bg-navy-900" />
           </RadixSlider.Thumb>
         </RadixSlider.Root>
 

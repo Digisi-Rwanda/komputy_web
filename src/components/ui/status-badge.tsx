@@ -14,16 +14,16 @@ type Icon = LucideIcon | ComponentType<SVGProps<SVGSVGElement>>;
 import { DynamicTooltipWrapper } from "@/components/ui/tooltip";
 
 const statusBadgeVariants = cva(
-  "flex gap-1.5 items-center max-w-fit max-h-fit rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap",
+  "flex gap-1.5 items-center max-w-fit max-h-fit rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ring-1 ring-inset",
   {
     variants: {
       variant: {
-        neutral: "bg-bg-emphasis/60 text-content-default",
-        new: "bg-bg-info text-content-info",
-        success: "bg-bg-success text-content-success",
-        pending: "bg-bg-attention text-content-attention",
-        warning: "bg-bg-warning text-content-warning",
-        error: "bg-bg-error text-content-error",
+        neutral: "bg-bg-subtle text-content-default ring-border-default",
+        new: "bg-bg-info text-content-info ring-blue-200",
+        success: "bg-brand-50 text-brand-800 ring-brand-200",
+        pending: "bg-bg-attention text-content-attention ring-orange-200",
+        warning: "bg-amber-50 text-amber-800 ring-amber-200",
+        error: "bg-red-50 text-red-700 ring-red-200",
       },
       size: {
         sm: "px-1.5 py-0.5",

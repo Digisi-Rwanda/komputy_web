@@ -14,7 +14,7 @@ const Checkbox = forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      "peer h-5 w-5 shrink-0 rounded-md border border-border-default bg-bg-default outline-none transition-colors focus-visible:ring-2 focus-visible:ring-border-emphasis focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default data-[state=checked]:border-blue-500 data-[state=indeterminate]:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-blue-500 data-[state=indeterminate]:bg-blue-500",
+      "peer h-5 w-5 shrink-0 rounded-md border border-border-default bg-bg-default outline-none transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-default data-[state=checked]:border-bg-inverted data-[state=indeterminate]:border-bg-inverted disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-bg-inverted data-[state=indeterminate]:bg-bg-inverted",
       className,
     )}
     {...props}
