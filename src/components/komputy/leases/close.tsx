@@ -127,7 +127,7 @@ function CloseBody({ period }: { period: string }) {
   if (!started)
     return (
       <div className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold text-content-emphasis">
+        <h2 className="text-lg font-display font-medium tracking-[-0.01em] text-content-emphasis">
           {monthLabel(period)} close
         </h2>
         <Banner
@@ -305,7 +305,7 @@ function CloseBody({ period }: { period: string }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold text-content-emphasis">
+        <h2 className="text-lg font-display font-medium tracking-[-0.01em] text-content-emphasis">
           {monthLabel(period)} close
         </h2>
         <ToneBadge tone={locked ? "positive" : "info"}>
@@ -354,7 +354,7 @@ function CloseBody({ period }: { period: string }) {
                     className={cn(
                       "inline-flex size-7 items-center justify-center rounded-full text-xs font-medium",
                       isDone
-                        ? "bg-green-600 text-pure-white"
+                        ? "bg-brand-600 text-pure-white"
                         : cur
                           ? "bg-brand-600 text-white"
                           : "border border-border-default text-content-subtle",

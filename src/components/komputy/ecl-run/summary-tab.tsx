@@ -44,7 +44,7 @@ export function SummaryTab({
     );
   if (run.loans === 0)
     return (
-      <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      <div className="flex items-start gap-3 rounded-xl border border-content-warning/20 bg-bg-warning p-4 text-sm text-content-warning">
         <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
         <p className="flex-1">
           No loans were in scope for this run. Usually the run&apos;s reporting
@@ -241,8 +241,8 @@ export function SummaryTab({
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {run.status === "signed-off" ? (
-          <div className="flex items-center gap-4 rounded-xl border border-green-200 bg-green-50 p-5">
-            <Lock aria-hidden className="size-5 text-green-700" />
+          <div className="flex items-center gap-4 rounded-xl border border-content-success/20 bg-bg-success p-5">
+            <Lock aria-hidden className="size-5 text-content-success" />
             <p className="text-sm text-content-emphasis">
               Signed off {run.signedOffAt && date(run.signedOffAt)} by{" "}
               {run.reviewer}

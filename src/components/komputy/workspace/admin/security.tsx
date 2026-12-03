@@ -196,7 +196,7 @@ export function WorkspaceSecurity() {
       >
         <div className="flex flex-col gap-5 py-4">
           <p className="text-content-emphasis flex items-center gap-2 text-sm">
-            <ShieldCheck className="size-4 text-green-600" aria-hidden />
+            <ShieldCheck className="size-4 text-content-success" aria-hidden />
             Your data stays private by default.
           </p>
           <RadioGroup
@@ -220,7 +220,7 @@ export function WorkspaceSecurity() {
             ))}
           </RadioGroup>
           {pending && p.supportPolicy !== "never" && (
-            <div className="flex flex-col gap-3 rounded-lg border border-amber-500/30 bg-bg-warning/50 p-4">
+            <div className="flex flex-col gap-3 rounded-lg border border-content-warning/30 bg-bg-warning/50 p-4">
               <p className="text-content-emphasis text-sm font-medium">
                 {pending.who} requests access
               </p>

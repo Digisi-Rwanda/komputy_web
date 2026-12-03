@@ -72,7 +72,7 @@ function Editor({ draft, published }: { draft: CatalogDraft; published: CatalogD
         <span className="flex items-center gap-3">
           {dirty && (
             <span className="flex items-center gap-2 text-sm text-content-warning">
-              <span className="size-2 rounded-full bg-amber-500" />
+              <span className="size-2 rounded-full bg-content-warning" />
               {changes || 1} unpublished change{changes === 1 ? "" : "s"}
             </span>
           )}
@@ -109,7 +109,7 @@ function Editor({ draft, published }: { draft: CatalogDraft; published: CatalogD
         ]}
       />
       {tab === "services" && (
-        <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+        <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
           {svcs.map(([n, s], i) => (
             <li key={n} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="flex-1 text-sm font-medium text-content-emphasis">
@@ -134,7 +134,7 @@ function Editor({ draft, published }: { draft: CatalogDraft; published: CatalogD
         </ul>
       )}
       {tab === "trial" && (
-        <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+        <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
           {trialDefaults.map(([n, d]) => (
             <li
               key={n}

@@ -65,7 +65,7 @@ export function Services() {
           <section key={s.id} className={`${card} flex flex-col gap-4 p-5`}>
             <div className="flex flex-wrap items-center gap-3">
               <ServiceIcon id={s.id as "ecl"} />
-              <h2 className="text-content-emphasis text-base font-semibold">
+              <h2 className="text-content-emphasis text-base font-display font-medium tracking-[-0.01em]">
                 {s.name}
               </h2>
               <ToneBadge tone={s.tone}>{s.state}</ToneBadge>

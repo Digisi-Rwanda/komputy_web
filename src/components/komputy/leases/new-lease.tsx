@@ -321,9 +321,9 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
     return shell(
       <section
         role="status"
-        className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 rounded-xl border border-border-subtle bg-bg-default p-10 text-center"
+        className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-10 text-center"
       >
-        <CheckCircle2 className="size-14 text-green-600" />
+        <CheckCircle2 className="size-14 text-content-success" />
         <h2 className="font-display text-xl font-semibold text-content-emphasis">
           {submitted} submitted for approval
         </h2>
@@ -393,8 +393,8 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
         ))}
       </ol>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="flex min-w-0 flex-col gap-5 rounded-xl border border-border-subtle bg-bg-default p-6">
-          <h2 className="text-base font-semibold text-content-emphasis">
+        <section className="flex min-w-0 flex-col gap-5 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-6">
+          <h2 className="text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">
             {LABEL[idx]}
           </h2>
           {step === "contract" && (
@@ -870,7 +870,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                   ]}
                   series={[
                     { id: "l", label: "Liability", color: "text-brand-600" },
-                    { id: "r", label: "ROU", color: "text-sky-500" },
+                    { id: "r", label: "ROU", color: "text-content-info" },
                   ]}
                 />
                 <p className="rounded-lg border border-border-subtle bg-bg-muted px-4 py-3 font-mono text-xs text-content-default">
@@ -913,7 +913,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                     key={t}
                     className="flex items-center gap-2 text-sm text-content-default"
                   >
-                    <CheckCircle2 className="size-4 text-green-600" />
+                    <CheckCircle2 className="size-4 text-content-success" />
                     {t}
                   </li>
                 ))}
@@ -950,7 +950,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
             </>
           )}
         </section>
-        <aside className="flex h-fit flex-col gap-3 rounded-xl border border-border-subtle bg-bg-default p-5 lg:sticky lg:top-6">
+        <aside className="flex h-fit flex-col gap-3 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5 lg:sticky lg:top-6">
           <p className="text-xs font-medium uppercase tracking-wide text-content-subtle">
             Live preview
           </p>

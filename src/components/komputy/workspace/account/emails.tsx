@@ -7,20 +7,20 @@ function Email({ subject, children, cta, note }: { subject: string; children: Re
   return (
     <figure className="border-border-subtle bg-bg-default flex w-full max-w-[600px] flex-col overflow-hidden rounded-xl border">
       <figcaption className="border-border-subtle bg-bg-muted text-content-subtle border-b px-4 py-2.5 text-xs"><span className="text-content-emphasis font-medium">Komputy</span> &lt;no-reply@komputy.com&gt;<span className="text-content-emphasis mt-0.5 block text-sm">{subject}</span></figcaption>
-      <div className="bg-neutral-50 p-6 sm:p-8">
-        <div className="flex flex-col gap-5 rounded-xl border border-neutral-200 bg-white p-6 text-neutral-700 sm:p-8">
+      <div className="bg-bg-muted p-6 sm:p-8">
+        <div className="flex flex-col gap-5 rounded-xl border border-border-subtle bg-white p-6 text-content-default sm:p-8">
           <KomputyLogo />
           {children}
           <span className="bg-brand-600 inline-flex h-10 w-fit items-center rounded-lg px-5 text-sm font-medium text-white">{cta}</span>
-          {note && <p className="text-sm text-neutral-500">{note}</p>}
-          <hr className="border-neutral-200" />
-          <p className="text-xs text-neutral-500">Komputy · You&apos;re receiving this because you&apos;re a member of Kivu Commercial Bank · <span className="underline">Notification settings</span></p>
+          {note && <p className="text-sm text-content-subtle">{note}</p>}
+          <hr className="border-border-subtle" />
+          <p className="text-xs text-content-subtle">Komputy · You&apos;re receiving this because you&apos;re a member of Kivu Commercial Bank · <span className="underline">Notification settings</span></p>
         </div>
       </div>
     </figure>
   );
 }
-const H = ({ children }: { children: ReactNode }) => <h2 className="font-display text-2xl font-semibold tracking-tight text-neutral-900">{children}</h2>;
+const H = ({ children }: { children: ReactNode }) => <h2 className="font-display text-2xl font-semibold tracking-tight text-content-emphasis">{children}</h2>;
 const Label = ({ children }: { children: ReactNode }) => <p className="text-content-subtle text-xs font-medium uppercase tracking-wide">{children}</p>;
 
 export function EmailTemplates() {
@@ -35,14 +35,14 @@ export function EmailTemplates() {
       <section className="flex flex-col gap-3"><Label>Trial ending</Label>
         <Email subject="Your Lease Accounting trial ends in 4 days" cta="Request full access" note={<>Questions? <span className="text-brand-700 underline">Talk to M. Achieng</span></>}>
           <H>4 days left in your trial</H>
-          <div className="rounded-lg border border-neutral-200 p-4 font-mono text-sm">8 of 10 leases · 1 close period used</div>
+          <div className="rounded-lg border border-border-subtle p-4 font-mono text-sm">8 of 10 leases · 1 close period used</div>
           <p className="text-base">Your data stays available view only after the trial.</p>
         </Email></section>
       <section className="flex flex-col gap-3"><Label>Service activated</Label>
         <Email subject="Lease Accounting is now active" cta="Go to Lease Accounting">
           <span className="bg-brand-50 text-brand-600 inline-flex size-10 items-center justify-center rounded-full"><CircleCheck className="size-5" aria-hidden /></span>
           <H>Lease Accounting is now active</H>
-          <table className="text-sm"><tbody>{[["Leases", "250"], ["Entities", "3"], ["Until", "15 Nov 2027"], ["Ref", "KCB-2026-LEASE"]].map(([k, v]) => <tr key={k} className="border-t border-neutral-200"><td className="py-2 pr-8 text-neutral-500">{k}</td><td className="font-mono">{v}</td></tr>)}</tbody></table>
+          <table className="text-sm"><tbody>{[["Leases", "250"], ["Entities", "3"], ["Until", "15 Nov 2027"], ["Ref", "KCB-2026-LEASE"]].map(([k, v]) => <tr key={k} className="border-t border-border-subtle"><td className="py-2 pr-8 text-content-subtle">{k}</td><td className="font-mono">{v}</td></tr>)}</tbody></table>
         </Email></section>
     </div>
   );

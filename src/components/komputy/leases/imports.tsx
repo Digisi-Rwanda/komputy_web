@@ -130,10 +130,10 @@ export function Imports() {
           Download import template
         </button>
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold text-content-emphasis">
+          <h2 className="text-sm font-display font-medium tracking-[-0.01em] text-content-emphasis">
             Recent imports
           </h2>
-          <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+          <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
             {(listQ.isPending || listQ.isError) && (
               <li className="p-4"><QueryState q={listQ} className="h-16">{null}</QueryState></li>
             )}
@@ -235,7 +235,7 @@ export function Imports() {
       {BUSY.has(s) && (
         <section
           aria-live="polite"
-          className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-bg-default p-5"
+          className="flex flex-col gap-2 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5"
         >
           <p className="text-sm text-content-emphasis">
             {s === "validating" ? "Validating rows" : s === "committing" ? "Creating leases" : "Reading the file"} ·{" "}
@@ -257,7 +257,7 @@ export function Imports() {
         s === "needs_fixing" ||
         s === "validated") && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-content-emphasis">
+          <h2 className="text-sm font-display font-medium tracking-[-0.01em] text-content-emphasis">
             Map columns
           </h2>
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
@@ -347,7 +347,7 @@ export function Imports() {
             </ToneBadge>
             <ToneBadge tone="negative">{errors.length} with errors</ToneBadge>
           </p>
-          <ul className="max-h-80 divide-y divide-border-subtle overflow-auto rounded-xl border border-border-subtle bg-bg-default">
+          <ul className="max-h-80 divide-y divide-border-subtle overflow-auto rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
             {[...errors, ...warnings].map((r) => {
               const err = r.issues.some((i) => i.severity === "error");
               return (
@@ -356,9 +356,9 @@ export function Imports() {
                   className="flex items-start gap-3 px-4 py-3 text-sm"
                 >
                   {err ? (
-                    <XCircle className="mt-0.5 size-4 shrink-0 text-red-600" />
+                    <XCircle className="mt-0.5 size-4 shrink-0 text-content-error" />
                   ) : (
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-amber-500" />
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-content-warning" />
                   )}
                   <span className="w-16 shrink-0 font-mono text-xs text-content-subtle">
                     Row {r.row}
@@ -421,8 +421,8 @@ export function Imports() {
       )}
 
       {s === "committed" && (
-        <section className="flex flex-col items-center gap-4 rounded-xl border border-border-subtle bg-bg-default p-8 text-center">
-          <CheckCircle2 className="size-12 text-green-600" />
+        <section className="flex flex-col items-center gap-4 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-8 text-center">
+          <CheckCircle2 className="size-12 text-content-success" />
           <p className="text-base font-semibold text-content-emphasis">
             {created} drafts created
             {failed ? ` · ${failed} failed` : ""}

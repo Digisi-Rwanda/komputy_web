@@ -187,15 +187,15 @@ function SetupBody({
                 aria-current={s.id === cur ? "step" : undefined}
                 onClick={() => setCur(s.id)}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left",
-                  s.id === cur ? "bg-brand-50" : "hover:bg-bg-muted",
+                  "flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2.5 text-left",
+                  s.id === cur ? "bg-bg-emphasis" : "hover:bg-bg-subtle",
                 )}
               >
                 <span
                   className={cn(
                     "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium",
                     s.status === "approved"
-                      ? "bg-green-600 text-pure-white"
+                      ? "bg-brand-600 text-pure-white"
                       : s.id === cur
                         ? "bg-brand-600 text-white"
                         : "border border-border-default text-content-subtle",
@@ -207,7 +207,7 @@ function SetupBody({
                     i + 1
                   )}
                 </span>
-                <span className="flex-1 text-sm text-content-emphasis">
+                <span className="min-w-[6.5rem] flex-1 whitespace-nowrap text-sm text-content-emphasis">
                   {s.label}
                 </span>
                 <ToneBadge tone={PILL[s.status][0]}>
@@ -217,8 +217,8 @@ function SetupBody({
             </li>
           ))}
         </ol>
-        <section className="flex flex-col gap-5 rounded-xl border border-border-subtle bg-bg-default p-6">
-          <h3 className="text-base font-semibold text-content-emphasis">
+        <section className="flex flex-col gap-5 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-6">
+          <h3 className="text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">
             {step.label}
           </h3>
           {step.status === "pending" && (

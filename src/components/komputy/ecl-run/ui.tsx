@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import type { RunStatus, Stage } from "@/types/domain";
 import type { Tone } from "@/types/ui";
 
-export const card = "rounded-xl border border-border-subtle bg-bg-default";
+export const card = "rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5";
 export const th =
   "whitespace-nowrap px-4 py-2.5 text-xs font-medium text-content-subtle";
 export const td = "px-4 py-2.5";
@@ -30,7 +30,7 @@ export function Section({
   return (
     <section className={cn("flex flex-col gap-3", className)}>
       <div className="flex items-center gap-2">
-        <h2 className="text-base font-semibold text-content-emphasis">
+        <h2 className="text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">
           {title}
         </h2>
         {actions && <div className="ml-auto flex gap-2">{actions}</div>}
@@ -130,15 +130,16 @@ export function Kv({
   );
 }
 
+// Stage scale tuned to the theme: teal, warm amber, soft coral (same meaning, calmer than raw warning/error fills).
 export const STAGE_BG: Record<Stage, string> = {
-  1: "bg-brand-500",
+  1: "bg-brand-400",
   2: "bg-amber-400",
-  3: "bg-red-500",
+  3: "bg-red-400",
 };
 export const STAGE_FILL: Record<Stage, string> = {
-  1: "fill-brand-500",
+  1: "fill-brand-400",
   2: "fill-amber-400",
-  3: "fill-red-500",
+  3: "fill-red-400",
 };
 
 export function StagePill({ stage }: { stage: Stage }) {
@@ -183,9 +184,9 @@ export function DeltaText({
       className={cn(
         "text-sm tabular-nums",
         value > 0
-          ? "text-red-600"
+          ? "text-content-error"
           : value < 0
-            ? "text-green-700"
+            ? "text-content-success"
             : "text-content-subtle",
       )}
     >

@@ -5,11 +5,11 @@ import type { Tone } from "@/types/ui";
 
 const ICONS = { ecl: ChartPie, leases: Building2, "credit-score": Gauge, ifrs17: Umbrella, workspace: Users } as const;
 
-/** Product glyph in a brand-tinted tile. */
+/** Product glyph in a soft round tile. */
 export function ServiceIcon({ id, className }: { id: ServiceId | "workspace"; className?: string }) {
   const I = ICONS[id];
   return (
-    <span className={`bg-brand-50 text-brand-600 inline-flex size-9 shrink-0 items-center justify-center rounded-lg ${className ?? ""}`}>
+    <span className={`bg-mint-100 text-brand-800 inline-flex size-9 shrink-0 items-center justify-center rounded-full ${className ?? ""}`}>
       <I className="size-4" aria-hidden />
     </span>
   );

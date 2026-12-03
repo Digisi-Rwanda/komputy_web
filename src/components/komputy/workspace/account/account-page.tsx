@@ -17,7 +17,7 @@ function AccountNav({ tab }: { tab: AccountTab }) {
     <nav aria-label="Account" className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:flex-col">
       {ACCOUNT_TABS.map((t) => (
         <Link key={t} href={`/account/${t}`} aria-current={t === tab ? "page" : undefined}
-          className={cn("focus-visible:ring-border-emphasis shrink-0 rounded-lg px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2", t === tab ? "bg-brand-50 text-brand-700 font-medium" : "text-content-default hover:bg-bg-muted hover:text-content-emphasis")}>
+          className={cn("focus-visible:ring-border-emphasis shrink-0 rounded-full px-3.5 py-2 text-sm outline-none transition-colors focus-visible:ring-2", t === tab ? "bg-bg-default text-content-emphasis font-medium shadow-card ring-1 ring-navy-900/5" : "text-content-default hover:bg-bg-subtle hover:text-content-emphasis")}>
           {ACCOUNT_LABEL[t]}
         </Link>
       ))}

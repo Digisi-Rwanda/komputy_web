@@ -320,7 +320,7 @@ export function Members({
           m.status === "invited" ? (
             <span className="text-content-muted">Not yet</span>
           ) : m.mfa ? (
-            <span className="inline-flex items-center gap-1 text-green-700">
+            <span className="inline-flex items-center gap-1 text-content-success">
               <Check className="size-3.5" />
               On
             </span>

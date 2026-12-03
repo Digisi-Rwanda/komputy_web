@@ -28,7 +28,7 @@ export function SampleRun() {
     });
   }, [mutate, onboard, router]);
   return error ? <Banner variant="error" title={error} />
-    : <p className="flex items-center gap-3 rounded-xl border border-border-subtle bg-bg-default p-5 text-sm text-content-default"><Loader2 aria-hidden className="size-4 text-brand-600 motion-safe:animate-spin" />Loading the sample PD, LGD and EAD workbooks...</p>;
+    : <p className="flex items-center gap-3 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5 text-sm text-content-default"><Loader2 aria-hidden className="size-4 text-brand-600 motion-safe:animate-spin" />Loading the sample PD, LGD and EAD workbooks...</p>;
 }
 
 /** Chooser: sample data or your own files. */

@@ -29,13 +29,13 @@ export function Tour() {
       aria-modal="false"
       aria-labelledby="tour-title"
       onKeyDown={(e) => e.key === "Escape" && end()}
-      className="fixed bottom-6 left-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] rounded-xl border border-border-subtle bg-bg-default p-5 shadow-lg lg:left-[260px]"
+      className="fixed bottom-6 left-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] rounded-[24px] bg-bg-default p-5 shadow-pop ring-1 ring-navy-900/5 lg:left-[260px]"
     >
       <div className="flex items-start gap-3">
         <p className="flex-1 text-xs font-medium uppercase tracking-wide text-brand-600">Step {tourStep + 1} of {STEPS.length}</p>
         <button type="button" aria-label="Skip tour" onClick={end} className="rounded text-content-subtle hover:text-content-emphasis"><X className="size-4" /></button>
       </div>
-      <h2 id="tour-title" className="mt-2 text-base font-semibold text-content-emphasis">{s.title}</h2>
+      <h2 id="tour-title" className="mt-2 text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">{s.title}</h2>
       <p className="mt-1 text-sm text-content-subtle">{s.body}</p>
       <div className="mt-5 flex items-center gap-2">
         <span aria-hidden className="flex flex-1 gap-1">

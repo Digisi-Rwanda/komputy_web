@@ -23,13 +23,13 @@ export function FirstRun() {
       <div className="grid gap-4 md:grid-cols-2">
         <div className="border-brand-200 bg-brand-50/40 flex flex-col gap-3 rounded-xl border p-5">
           <Badge variant="violetGradient">Recommended · doesn&apos;t use trial runs</Badge>
-          <h2 className="text-content-emphasis text-base font-semibold">Try with sample data</h2>
+          <h2 className="text-content-emphasis text-base font-display font-medium tracking-[-0.01em]">Try with sample data</h2>
           <p className="text-content-subtle flex-1 text-sm">A full run on 60 loans in about two minutes.</p>
           <LinkButton href="/ecl/sample?run=1" text="Run sample" variant="brand" />
         </div>
         <div className="border-border-subtle bg-bg-default flex flex-col gap-3 rounded-xl border p-5">
           <Badge variant="gray">Your data</Badge>
-          <h2 className="text-content-emphasis text-base font-semibold">Start with my data</h2>
+          <h2 className="text-content-emphasis text-base font-display font-medium tracking-[-0.01em]">Start with my data</h2>
           <p className="text-content-subtle flex-1 text-sm">Fill the three templates and upload them.</p>
           <div className="flex items-center gap-4">
             <LinkButton href="/ecl/runs/new" text="New run" variant="secondary" />

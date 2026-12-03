@@ -39,15 +39,15 @@ export function WorkspacePicker({ next = "/hub", error }: { next?: string; error
       {error === "not-a-member" && <div className="mb-4"><FormAlert>You&apos;re no longer a member of that workspace.</FormAlert></div>}
       {workspaces.length ? (
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <label className="flex h-10 items-center gap-2 rounded-lg border border-border-subtle bg-bg-default px-3 focus-within:border-border-emphasis focus-within:ring-2 focus-within:ring-border-subtle">
+          <label className="flex h-12 items-center gap-2.5 rounded-[14px] bg-mint-50 px-4 ring-1 ring-inset ring-navy-900/[0.07] transition-[background-color,box-shadow] focus-within:bg-pure-white focus-within:ring-2 focus-within:ring-brand-500">
             <Search aria-hidden className="size-4 text-content-subtle" /><span className="sr-only">Find workspace</span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find workspace" className="flex-1 bg-transparent text-sm text-content-emphasis outline-none placeholder:text-content-muted" />
+            <input data-bare value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find workspace" className="flex-1 border-0 bg-transparent p-0 text-[15px] text-content-emphasis outline-none placeholder:text-navy-400 focus:ring-0" />
           </label>
           <fieldset className="flex flex-col gap-2">
             <legend className="sr-only">Workspaces</legend>
             {list.map((w) => (
-              <label key={w.id} className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors hover:bg-bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500/40", sel === w.id ? "border-brand-500 bg-brand-50/40 ring-1 ring-brand-500" : "border-border-subtle")}>
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-semibold text-white">{w.initial}</span>
+              <label key={w.id} className={cn("flex cursor-pointer items-center gap-3 rounded-2xl p-3 transition-[background-color,box-shadow] hover:bg-bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500", sel === w.id ? "bg-mint-50 ring-2 ring-navy-900" : "ring-1 ring-navy-900/[0.08]")}>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-semibold text-white">{w.initial}</span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-content-emphasis">{w.name}<Badge variant="gray">{ROLE[roleOf(w.id)]}</Badge></span>
                   <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-content-subtle">

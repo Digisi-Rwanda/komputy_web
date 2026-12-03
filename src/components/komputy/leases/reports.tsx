@@ -53,18 +53,15 @@ export function LeaseReports() {
             aria-pressed={open === id}
             onClick={() => setOpen(id)}
             className={cn(
-              "flex flex-col gap-1 rounded-xl border bg-bg-default p-4 text-left transition-colors",
+              "flex flex-col gap-1 rounded-[20px] bg-bg-default p-4 text-left shadow-card transition-[box-shadow,transform] motion-reduce:transition-none",
               open === id
-                ? "border-brand-500 ring-4 ring-brand-500/10"
-                : "border-border-subtle hover:border-border-default",
+                ? "ring-2 ring-navy-900"
+                : "ring-1 ring-navy-900/5 hover:-translate-y-px hover:shadow-card-hover motion-reduce:hover:translate-y-0",
             )}
           >
-            <FileText
-              className={cn(
-                "size-4",
-                open === id ? "text-brand-600" : "text-content-subtle",
-              )}
-            />
+            <span className="mb-1 inline-flex size-9 items-center justify-center rounded-full bg-mint-100 text-brand-800">
+              <FileText aria-hidden className="size-4" />
+            </span>
             <span className="text-sm font-medium text-content-emphasis">
               {t}
             </span>

@@ -54,15 +54,15 @@ const ORDER: Dataset[] = ["pd", "lgd", "ead"];
 const XLSX =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const ICON = {
-  passed: [CheckCircle2, "text-green-600"],
-  warning: [AlertTriangle, "text-amber-500"],
-  error: [XCircle, "text-red-600"],
+  passed: [CheckCircle2, "text-content-success"],
+  warning: [AlertTriangle, "text-content-warning"],
+  error: [XCircle, "text-content-error"],
 } as const;
 
 function Requirements({ k }: { k: Dataset }) {
   const r = REQUIREMENTS[k];
   return (
-    <section className="flex h-fit flex-col gap-4 rounded-xl border border-border-subtle bg-bg-default p-5">
+    <section className="flex h-fit flex-col gap-4 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5">
       <h2 className="text-sm font-medium text-content-emphasis">{r.title}</h2>
       <p className="text-sm text-content-subtle">{r.intro}</p>
       <ul className="flex flex-col gap-1.5">
@@ -461,8 +461,8 @@ export function DataStep({ k }: { k: Dataset }) {
               </p>
             </>
           ) : (
-            <section className="flex flex-wrap items-center gap-4 rounded-xl border border-border-subtle bg-bg-default p-4">
-              <span className="inline-flex size-10 items-center justify-center rounded-lg bg-green-50 text-green-600">
+            <section className="flex flex-wrap items-center gap-4 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-4">
+              <span className="inline-flex size-10 items-center justify-center rounded-full bg-bg-success text-content-success">
                 <FileSpreadsheet className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -515,7 +515,7 @@ export function DataStep({ k }: { k: Dataset }) {
           {f.status === "validating" && (
             <section
               aria-live="polite"
-              className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-bg-default p-5"
+              className="flex flex-col gap-3 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5"
             >
               <p className="text-sm font-medium text-content-emphasis">
                 Validating {NAME[k]} data
@@ -525,7 +525,7 @@ export function DataStep({ k }: { k: Dataset }) {
                 return (
                   <p key={st} className="flex items-center gap-3 text-sm">
                     {i < now ? (
-                      <CheckCircle2 className="size-4 text-green-600" />
+                      <CheckCircle2 className="size-4 text-content-success" />
                     ) : i === now ? (
                       <Loader2 className="size-4 text-brand-600 motion-safe:animate-spin" />
                     ) : (
@@ -577,12 +577,12 @@ export function DataStep({ k }: { k: Dataset }) {
                   className={cn(
                     "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-5 py-4",
                     f.status === "accepted"
-                      ? "border-green-500/25 bg-bg-success"
+                      ? "border-content-success/25 bg-bg-success"
                       : n.error
-                        ? "border-red-500/25 bg-bg-error"
+                        ? "border-content-error/25 bg-bg-error"
                         : n.warning
-                          ? "border-amber-500/25 bg-bg-warning"
-                          : "border-green-500/25 bg-bg-success",
+                          ? "border-content-warning/25 bg-bg-warning"
+                          : "border-content-success/25 bg-bg-success",
                   )}
                 >
                   <p className="flex-1 text-sm font-medium text-content-emphasis">
@@ -645,7 +645,7 @@ export function DataStep({ k }: { k: Dataset }) {
                         { value: "passed", label: `Passed ${n.passed}` },
                       ]}
                     />
-                    <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+                    <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
                       {list.map((c) => (
                         <CriterionRow
                           key={c.id + c.title}
@@ -678,7 +678,7 @@ export function DataStep({ k }: { k: Dataset }) {
                   (k === "pd" && pdSegments.length ? (
                     <div className="grid gap-4 xl:grid-cols-2">
                       {pdSegments.map((sg) => (
-                        <section key={sg.segment} className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-bg-default p-5">
+                        <section key={sg.segment} className="flex flex-col gap-2 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5">
                           <p className="text-sm font-medium text-content-emphasis">
                             {sg.segment}
                             <span className="ml-2 text-xs font-normal text-content-subtle">
@@ -700,7 +700,7 @@ export function DataStep({ k }: { k: Dataset }) {
                     <Banner variant="info" title="No preview for these files (validation blocked before the preview stage)." />
                   ))}
                 {f.status === "report" && !n.error && n.warning > 0 && (
-                  <section className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-bg-default p-5">
+                  <section className="flex flex-col gap-3 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5">
                     <div className="flex items-start gap-2">
                       <Checkbox
                         id={`ack-${k}`}
@@ -736,7 +736,7 @@ export function DataStep({ k }: { k: Dataset }) {
               <AlertTriangle className="size-5" />
             </span>
             <div>
-              <h2 className="text-base font-semibold text-content-emphasis">
+              <h2 className="text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">
                 Replace {NAME[k]} data?
               </h2>
               <p className="mt-1 text-sm text-content-subtle">
@@ -793,7 +793,7 @@ const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
 
 function PreviewTable({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-default">
+    <div className="overflow-x-auto rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
       <table className="w-full text-sm">
         <caption className="px-4 py-3 text-left text-sm font-medium text-content-emphasis">{caption}</caption>
         <thead><tr className="border-y border-border-subtle text-xs text-content-subtle">{head.map((h, i) => <th key={h} scope="col" className={cn("px-4 py-2 font-medium", i ? "text-right" : "text-left")}>{h}</th>)}</tr></thead>

@@ -36,8 +36,8 @@ export function Waterfall({
   const hi = Math.max(...bars.map((b) => b.hi));
   const lo = Math.min(...bars.map((b) => (b.kind ? b.hi : b.lo)));
   const base = Math.max(0, lo - (hi - lo) * 0.6);
-  const up = increaseIsBad ? "fill-red-400" : "fill-green-500",
-    down = increaseIsBad ? "fill-green-500" : "fill-red-400";
+  const up = increaseIsBad ? "fill-content-error/60" : "fill-content-success",
+    down = increaseIsBad ? "fill-content-success" : "fill-content-error/60";
   return (
     <figure style={{ height }}>
       <ParentSize>

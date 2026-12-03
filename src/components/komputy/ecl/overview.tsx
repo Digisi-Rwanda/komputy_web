@@ -18,9 +18,9 @@ import type { EclRun as Run, SegmentRow, TrendPoint } from "@/lib/ecl/types";
 
 const LABEL = { 1: "Performing", 2: "SICR", 3: "Credit impaired" } as const;
 const STAGE_COLOR = {
-  1: "text-brand-500",
-  2: "text-amber-500",
-  3: "text-red-500",
+  1: "text-brand-400",
+  2: "text-amber-400",
+  3: "text-red-400",
 } as const;
 const STEP_SLUG = [
   "setup",
@@ -42,7 +42,7 @@ const Card = ({
   className?: string;
 }) => (
   <section
-    className={`flex flex-col rounded-xl border border-border-subtle bg-bg-default ${className}`}
+    className={`flex flex-col rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 ${className}`}
   >
     <h2 className="border-b border-border-subtle px-5 py-3 text-sm font-medium text-content-emphasis">
       {title}
@@ -52,7 +52,7 @@ const Card = ({
 );
 
 const MetricCard = ({ icon, label, value, meta }: { icon?: React.ReactNode; label: string; value: React.ReactNode; meta: React.ReactNode }) => (
-  <div className="flex flex-col gap-1 rounded-xl border border-border-subtle bg-bg-default p-4">
+  <div className="flex flex-col gap-1 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-4">
     <p className="flex items-center gap-1.5 text-sm text-content-subtle">{icon}{label}</p>
     <p className="text-2xl font-semibold tabular-nums tracking-tight text-content-emphasis">{value}</p>
     <p className="text-xs text-content-subtle">{meta}</p>
@@ -76,7 +76,7 @@ export function EclOverview({
   const data = trend.map((t) => ({ date: new Date(t.reportingDate), values: { month: t.month, s1: fromDecimal(t.s1), s2: fromDecimal(t.s2), s3: fromDecimal(t.s3) } }));
   return (
     <>
-      <section className="rounded-xl border border-border-subtle bg-bg-default p-6">
+      <section className="rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-6">
         <p className="text-sm text-content-subtle">
           Total ECL · {run.name} ·{" "}
           {run.signedOffAt
@@ -93,7 +93,7 @@ export function EclOverview({
           {run.deltaVsPrior != null && (
             <span
               className={
-                fromDecimal(run.deltaVsPrior) >= 0 ? "text-red-600" : "text-green-600"
+                fromDecimal(run.deltaVsPrior) >= 0 ? "text-content-error" : "text-content-success"
               }
             >
               {fromDecimal(run.deltaVsPrior) >= 0 ? "+" : ""}
@@ -276,7 +276,7 @@ export function EclOverviewEmpty() {
   };
   return (
     <>
-      <div className="rounded-xl border border-border-subtle bg-bg-default py-10">
+      <div className="rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 py-10">
         <EmptyState
           icon={Calculator}
           title="No ECL runs yet"
@@ -307,7 +307,7 @@ export function EclOverviewEmpty() {
           {files.map((f) => (
             <div
               key={f.name}
-              className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-bg-default p-5"
+              className="flex flex-col gap-3 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5"
             >
               <p className="text-sm text-content-emphasis">
                 {f.name.replace(" workbook", "")}{" "}
@@ -338,10 +338,6 @@ export function EclOverviewEmpty() {
           ))}
         </div>
       </section>
-      <div aria-hidden className="grid gap-4 opacity-40 md:grid-cols-[2fr_1fr]">
-        <div className="h-56 animate-pulse rounded-xl bg-bg-subtle" />
-        <div className="h-56 animate-pulse rounded-xl bg-bg-subtle" />
-      </div>
     </>
   );
 }

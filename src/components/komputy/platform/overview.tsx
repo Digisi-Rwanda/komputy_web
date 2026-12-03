@@ -44,7 +44,7 @@ export function PlatformOverview() {
               <span className="flex items-center gap-2">
                 {d && (
                   <span
-                    className={`size-2 rounded-full ${d === "bg-warning" ? "bg-amber-500" : "bg-blue-500"}`}
+                    className={`size-2 rounded-full ${d === "bg-warning" ? "bg-content-warning" : "bg-content-info"}`}
                   />
                 )}
                 {l}
@@ -82,13 +82,13 @@ export function PlatformOverview() {
       </Panel>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold text-content-emphasis">
+          <h2 className="text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">
             Trials ending soon
           </h2>
           {trials.length === 0 ? (
             <Empty>No trials end in the next 7 days.</Empty>
           ) : (
-            <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+            <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
               {trials.map((w) => {
                 const svc = w.services.find((s) => s[1] === "trial")?.[0];
                 const u = w.usage.find(

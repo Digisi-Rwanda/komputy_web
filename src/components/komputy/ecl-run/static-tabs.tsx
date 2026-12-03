@@ -35,7 +35,7 @@ const empty =
 export function ReconciliationTab({ run }: { run: RunDetail }) {
   if (!isComputed(run))
     return (
-      <p className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+      <p className="rounded-xl border border-content-info/20 bg-bg-info px-4 py-3 text-sm text-content-info">
         Reconciliation runs after compute.
       </p>
     );
@@ -51,9 +51,9 @@ export function ReconciliationTab({ run }: { run: RunDetail }) {
     <div className="flex flex-col gap-4">
       <p className="flex items-center gap-2 text-base font-semibold text-content-emphasis">
         {passed === checks.length ? (
-          <CheckCircle2 aria-hidden className="size-5 text-green-600" />
+          <CheckCircle2 aria-hidden className="size-5 text-content-success" />
         ) : (
-          <XCircle aria-hidden className="size-5 text-red-600" />
+          <XCircle aria-hidden className="size-5 text-content-error" />
         )}
         {passed} of {checks.length} checks passed · tolerance 0.01
       </p>
@@ -73,12 +73,12 @@ export function ReconciliationTab({ run }: { run: RunDetail }) {
                 {c.passed ? (
                   <CheckCircle2
                     aria-label="Passed"
-                    className="size-4 text-green-600"
+                    className="size-4 text-content-success"
                   />
                 ) : (
                   <XCircle
                     aria-label="Failed"
-                    className="size-4 text-red-600"
+                    className="size-4 text-content-error"
                   />
                 )}
                 <span className="w-48 font-medium text-content-emphasis">
@@ -125,7 +125,7 @@ export function InputsTab({ run, files }: { run: Run; files: Upload[] }) {
             <p className="flex items-center gap-2 text-sm text-content-emphasis">
               <FileSpreadsheet
                 aria-hidden
-                className="size-4 shrink-0 text-green-600"
+                className="size-4 shrink-0 text-content-success"
               />
               <span className="rounded-md border border-border-subtle px-1.5 font-mono text-xs">
                 {f.kind}
@@ -157,7 +157,7 @@ export function InputsTab({ run, files }: { run: Run; files: Upload[] }) {
         ))}
       </div>
       <section className={cn(card, "flex flex-col gap-4 p-5")}>
-        <h3 className="text-base font-semibold text-content-emphasis">
+        <h3 className="text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">
           Run settings
         </h3>
         <Kv
@@ -269,7 +269,7 @@ export function OutputsTab({ run, trial }: { run: Run; trial?: boolean }) {
             key={id}
             className="flex flex-wrap items-center gap-4 px-5 py-3"
           >
-            <FileSpreadsheet aria-hidden className="size-5 text-green-600" />
+            <FileSpreadsheet aria-hidden className="size-5 text-content-success" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium text-content-emphasis">
                 {name}

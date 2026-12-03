@@ -154,7 +154,7 @@ export function EntitlementSheet({
         </div>
         <div className="flex flex-1 flex-col gap-5 p-5">
           {danger && (
-            <div className="rounded-xl border border-red-200 bg-bg-error px-4 py-3 text-sm text-content-error">
+            <div className="rounded-xl border border-content-error/20 bg-bg-error px-4 py-3 text-sm text-content-error">
               The client keeps their data. Outputs become view only.
             </div>
           )}

@@ -6,7 +6,7 @@ export function Section({ title, action, className, children }: { title: ReactNo
   return (
     <section className={cn("flex min-w-0 flex-col gap-3", className)}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-content-emphasis text-base font-semibold">{title}</h2>
+        <h2 className="text-content-emphasis text-base font-display font-medium tracking-[-0.01em]">{title}</h2>
         {action}
       </div>
       {children}

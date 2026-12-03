@@ -67,7 +67,7 @@ function ProfileForm({ account }: { account: Account }) {
         <SettingsRow title="Email" description={pending ? <span className="text-content-warning">Waiting for verification of {pending}</span> : "Used to sign in and for notifications."}>
           <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
             <span className="text-content-emphasis">{user.email}</span>
-            {account.emailVerified && <span className="inline-flex items-center gap-1 text-xs text-green-700"><CircleCheck className="size-3.5" />Verified</span>}
+            {account.emailVerified && <span className="inline-flex items-center gap-1 text-xs text-content-success"><CircleCheck className="size-3.5" />Verified</span>}
             <Button variant="secondary" className="h-8 w-fit" text="Change email" onClick={() => setEmailOpen(true)} />
           </div>
         </SettingsRow>

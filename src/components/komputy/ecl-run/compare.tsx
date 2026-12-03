@@ -26,7 +26,7 @@ export function CompareView({ a: aId, b: bId }: { a?: string; b?: string }) {
   const b = computed.find((r) => r.id === bId) ?? computed[0];
   const a = computed.find((r) => r.id === aId && r.id !== b?.id) ?? computed.find((r) => r.id !== b?.id);
   if (!a || !b)
-    return <p className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">Compare needs two computed runs. Compute another run to see how ECL moved.</p>;
+    return <p className="rounded-[20px] border-l-4 border-content-info bg-bg-default px-4 py-3 text-sm text-content-default shadow-card ring-1 ring-navy-900/5">Compare needs two computed runs. Compute another run to see how ECL moved.</p>;
   return <Compare a={a} b={b} runs={computed} />;
 }
 
@@ -73,22 +73,22 @@ export function Compare({ a, b, runs }: { a: Run; b: Run; runs: Run[] }) {
       </div>
       <p
         className={cn(
-          "flex items-center gap-2 rounded-xl border px-4 py-3 text-sm",
-          sameEngine
-            ? "border-blue-200 bg-blue-50 text-blue-900"
-            : "border-amber-200 bg-amber-50 text-amber-900",
+          "flex items-center gap-3 rounded-[20px] border-l-4 bg-bg-default py-3 pl-4 pr-4 text-sm text-content-default shadow-card ring-1 ring-navy-900/5",
+          sameEngine ? "border-content-info" : "border-content-warning",
         )}
       >
-        {sameEngine ? (
-          <Info aria-hidden className="size-4 shrink-0" />
-        ) : (
-          <TriangleAlert aria-hidden className="size-4 shrink-0" />
-        )}
+        <span className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-full", sameEngine ? "bg-bg-info text-content-info" : "bg-bg-warning text-content-warning")}>
+          {sameEngine ? (
+            <Info aria-hidden className="size-4" />
+          ) : (
+            <TriangleAlert aria-hidden className="size-4" />
+          )}
+        </span>
         {sameEngine
           ? `Engine versions equal (${a.engine}).`
           : `Engine versions differ (${a.engine} to ${b.engine}). Part of the movement may come from methodology changes.`}
       </p>
-      <div className={cn(card, "overflow-x-auto")}>
+      <div className={cn(card, "relative overflow-x-auto")}>
         <table className="w-full min-w-[560px] text-sm tabular-nums">
           <caption className="sr-only">Key figures, run A versus run B</caption>
           <thead className="border-b border-border-subtle bg-bg-muted">
@@ -182,8 +182,8 @@ export function Compare({ a, b, runs }: { a: Run; b: Run; runs: Run[] }) {
                           i === j
                             ? "font-medium text-content-emphasis"
                             : j > i
-                              ? "text-amber-700"
-                              : "text-green-700",
+                              ? "text-content-warning"
+                              : "text-content-success",
                         )}
                       >
                         {v.toLocaleString("en-US")}
@@ -200,8 +200,8 @@ export function Compare({ a, b, runs }: { a: Run; b: Run; runs: Run[] }) {
           </div>
         </Section>
         <Section title="By segment">
-          <div className={cn(card, "overflow-x-auto")}>
-            <table className="w-full min-w-[420px] text-sm tabular-nums">
+          <div className={cn(card, "relative overflow-x-auto")}>
+            <table className="w-full min-w-[420px] whitespace-nowrap text-sm tabular-nums">
               <caption className="sr-only">ECL by segment, both runs</caption>
               <thead className="border-b border-border-subtle bg-bg-muted">
                 <tr>

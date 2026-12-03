@@ -22,7 +22,7 @@ import { date } from "@/lib/format";
 
 const ICON = { ecl: Lock, leases: Mail, workspace: User } as const;
 const Stat = ({ v, meta, warn }: { v: ReactNode; meta: string; warn?: boolean }) => (
-  <>{v}<span className={`mt-1 flex items-center gap-1.5 text-xs font-normal tracking-normal ${warn ? "text-content-warning" : "text-content-subtle"}`}>{warn !== undefined && <span aria-hidden className={`size-1.5 rounded-full ${warn ? "bg-amber-500" : "bg-green-500"}`} />}{meta}</span></>
+  <>{v}<span className={`mt-1 flex items-center gap-1.5 text-xs font-normal tracking-normal ${warn ? "text-content-warning" : "text-content-subtle"}`}>{warn !== undefined && <span aria-hidden className={`size-1.5 rounded-full ${warn ? "bg-content-warning" : "bg-content-success"}`} />}{meta}</span></>
 );
 
 /** CA1: state first, then what to act on. */

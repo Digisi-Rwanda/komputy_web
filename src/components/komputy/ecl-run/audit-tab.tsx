@@ -99,7 +99,7 @@ export function AuditTab({
           />
         </span>
       </div>
-      <div className="rounded-xl border border-border-subtle bg-bg-default p-5">
+      <div className="rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5">
         <AuditTimeline events={list} />
       </div>
     </div>

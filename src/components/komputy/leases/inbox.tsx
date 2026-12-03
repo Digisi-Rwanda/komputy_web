@@ -62,7 +62,7 @@ export function Inbox() {
 
   return (
     <div className="flex flex-col gap-4">
-      <TabSelect<Tab>
+      <div className="-mx-1 overflow-x-auto px-1"><TabSelect<Tab>
         selected={tab}
         onSelect={setTab}
         options={[
@@ -70,7 +70,8 @@ export function Inbox() {
           { id: "mine", label: `Submitted by me (${mySubmissions.length})` },
           { id: "done", label: `Done (${done.length})` },
         ]}
-      />
+        className="[&_*]:whitespace-nowrap"
+      /></div>
       {q.isPending || q.isError ? (
         <QueryState q={q}>{null}</QueryState>
       ) : list.length === 0 ? (
@@ -81,7 +82,7 @@ export function Inbox() {
           className="rounded-xl border border-border-subtle py-16"
         />
       ) : (
-        <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+        <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
           {list.map((i) => {
             const I = ICON[i.type];
             return (
@@ -89,10 +90,10 @@ export function Inbox() {
                 key={i.id}
                 className="flex flex-wrap items-center gap-3 px-4 py-3"
               >
-                <span className="inline-flex size-9 items-center justify-center rounded-full border border-border-subtle bg-bg-muted text-content-subtle">
+                <span className="inline-flex size-9 items-center justify-center shrink-0 rounded-full bg-mint-100 text-brand-800">
                   <I className="size-4" />
                 </span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-0">
                   <span className="block text-sm text-content-emphasis">
                     {i.title}
                   </span>
@@ -101,7 +102,7 @@ export function Inbox() {
                   </span>
                 </span>
                 {i.due && <ToneBadge tone="warning">Due today</ToneBadge>}
-                <span className="w-14 text-right text-xs text-content-subtle">
+                <span className="ml-12 sm:ml-0 sm:w-14 sm:text-right text-xs text-content-subtle">
                   {age(i.at)}
                 </span>
                 {tab === "mine" ? (
@@ -200,7 +201,7 @@ export function Inbox() {
               )}
               <p className="text-sm text-content-default">{open.meta}</p>
               <p className="flex items-center gap-2 text-sm text-content-default">
-                <CheckCircle2 className="size-4 text-green-600" />
+                <CheckCircle2 className="size-4 text-content-success" />
                 Calculated by the engine; checks run on approval
               </p>
               <Field label="Comments (required if returning)" id="ib-comment">

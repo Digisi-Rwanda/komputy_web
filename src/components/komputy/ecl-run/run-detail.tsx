@@ -118,7 +118,7 @@ function Audit({ runId }: { runId: string }) {
   return (
     <div className="flex flex-col gap-6">
       {events.length > 0 && (
-        <section aria-labelledby="review-history" className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-bg-default p-5">
+        <section aria-labelledby="review-history" className="flex flex-col gap-3 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5">
           <h2 id="review-history" className="text-sm font-medium text-content-emphasis">Review history</h2>
           <ol className="flex flex-col gap-3">
             {events.map((e) => (

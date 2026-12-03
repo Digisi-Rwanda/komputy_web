@@ -288,8 +288,8 @@ export function RunsTable() {
           href={href(r)}
           className="flex items-center gap-3 hover:underline"
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-bg-muted">
-            <Calculator className="size-4 text-content-subtle" />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-mint-100 text-brand-800">
+            <Calculator className="size-4" />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-content-emphasis">
@@ -463,7 +463,7 @@ export function RunsTable() {
   if (list.error) return <QueryState q={list} />;
   if (!loading && total === 0 && !filtered)
     return (
-      <div className="rounded-xl border border-border-subtle bg-bg-default py-12">
+      <div className="rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 py-12">
         <EmptyState
           icon={Calculator}
           title="No runs yet"
@@ -540,10 +540,12 @@ export function RunsTable() {
       {failures.map((r) => (
         <div
           key={r.id}
-          className="flex flex-wrap items-center gap-4 rounded-xl border border-red-500/25 bg-bg-error px-4 py-3"
+          className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] border-l-4 border-content-error bg-bg-default px-4 py-3 shadow-card ring-1 ring-navy-900/5"
         >
-          <AlertTriangle aria-hidden className="size-4 text-content-error" />
-          <p className="min-w-0 flex-1 text-sm text-content-emphasis">
+          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-bg-error text-content-error">
+            <AlertTriangle aria-hidden className="size-4" />
+          </span>
+          <p className="min-w-0 flex-1 basis-[calc(100%-3rem)] text-sm sm:basis-0 text-content-emphasis">
             <span className="mr-1 font-mono text-xs">{r.ref}</span>
             {r.failure!.message}
             <span className="block font-mono text-xs text-content-subtle">

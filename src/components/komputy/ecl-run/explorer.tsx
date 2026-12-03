@@ -386,7 +386,7 @@ export function LoanView({ run, loan }: { run: Run; loan: LoanDetail }) {
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-mono text-xl font-semibold text-content-emphasis">
+        <h2 className="font-mono text-xl font-display font-medium tracking-[-0.01em] text-content-emphasis">
           {l.id}
         </h2>
         <ToneBadge tone="neutral">{l.customer}</ToneBadge>
@@ -535,7 +535,7 @@ function ResultsBody({ run, segment, loanId }: { run: Run; segment?: string; loa
     if (loan.error && !(loan.error instanceof ApiError && loan.error.isNotFound)) return <QueryState q={loan} />;
     if (loan.isPending) return <QueryState q={loan} />;
     return loan.data ? <LoanView run={run} loan={loan.data} />
-      : <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">Loan {loanId} isn&apos;t in this run.</p>;
+      : <p className="rounded-xl border border-content-error/20 bg-bg-error px-4 py-3 text-sm text-content-error">Loan {loanId} isn&apos;t in this run.</p>;
   }
   if (segs.isPending || segs.error) return <QueryState q={segs} />;
   if (explore.isPending || explore.error) return <QueryState q={explore} />;

@@ -30,12 +30,12 @@ import { MiniAreaChart } from "@/components/charts/mini-area-chart";
 export const HealthDot = ({ ok }: { ok: boolean }) => (
   <span className="relative flex size-2">
     {ok && (
-      <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-60" />
+      <span className="absolute inline-flex size-full animate-ping rounded-full bg-content-success opacity-60" />
     )}
     <span
       className={cn(
         "relative inline-flex size-2 rounded-full",
-        ok ? "bg-green-500" : "bg-red-500",
+        ok ? "bg-content-success" : "bg-content-error",
       )}
     />
   </span>
@@ -220,7 +220,7 @@ export function Health() {
         {health.map(([n, v, t]) => (
           <div
             key={n}
-            className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-bg-default p-4"
+            className="flex flex-col gap-2 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-4"
           >
             <span className="flex items-center justify-between gap-2 text-sm text-content-subtle">
               {n}

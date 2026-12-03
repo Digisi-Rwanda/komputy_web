@@ -43,7 +43,7 @@ export function WelcomeModal({ force }: { force?: boolean }) {
         <ul className="relative mt-6 divide-y divide-border-subtle rounded-xl border border-border-subtle">
           {ROWS.map((r) => (
             <li key={r.title} className="flex items-center gap-3 px-4 py-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><r.icon aria-hidden className="size-4" /></span>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-mint-100 text-brand-800"><r.icon aria-hidden className="size-4" /></span>
               <span className="text-sm text-content-emphasis">{r.title} <span className="text-content-subtle">{r.body}</span></span>
             </li>
           ))}

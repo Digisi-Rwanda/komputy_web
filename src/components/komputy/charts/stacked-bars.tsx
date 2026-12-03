@@ -135,7 +135,7 @@ export function StackedBars<T>({
           }}
         </ParentSize>
         {hover != null && (
-          <div className="pointer-events-none absolute right-2 top-0 z-10 min-w-40 rounded-lg border border-border-subtle bg-bg-default px-3 py-2 text-xs shadow-sm">
+          <div className="pointer-events-none absolute right-2 top-0 z-10 min-w-40 rounded-xl bg-bg-default px-3 py-2 text-xs shadow-pop ring-1 ring-navy-900/5">
             <p className="mb-1 font-medium text-content-emphasis">
               {x(data[hover])}
             </p>

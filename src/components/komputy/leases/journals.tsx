@@ -67,7 +67,7 @@ export function Journals() {
     );
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-      <ul className="flex h-fit flex-col divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-bg-default">
+      <ul className="flex h-fit flex-col divide-y divide-border-subtle overflow-hidden rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
         {batches.map((x) => (
           <li key={x.code}>
             <button
@@ -94,9 +94,9 @@ export function Journals() {
           </li>
         ))}
       </ul>
-      <section className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-bg-default p-5">
+      <section className="flex flex-col gap-4 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-mono text-base font-semibold text-content-emphasis">
+          <h2 className="font-mono text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">
             {showCode(b.code)}
           </h2>
           <ToneBadge tone={tone(b)[0]}>{tone(b)[1]}</ToneBadge>
@@ -142,7 +142,7 @@ export function Journals() {
         <p
           className={cn(
             "flex items-center gap-2 text-sm",
-            balanced ? "text-green-700" : "text-content-error",
+            balanced ? "text-content-success" : "text-content-error",
           )}
         >
           <CheckCircle2 className="size-4" />

@@ -88,7 +88,7 @@ function RunActions({
                 <div className="my-1 border-t border-border-subtle" />
                 <button
                   type="button"
-                  className={cn(item, "text-red-600")}
+                  className={cn(item, "text-content-error")}
                   onClick={() => {
                     setMenu(false);
                     setConfirm(true);

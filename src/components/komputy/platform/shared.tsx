@@ -80,14 +80,14 @@ export function Panel({
   return (
     <section
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-border-subtle bg-bg-default p-5",
+        "flex flex-col gap-4 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5",
         className,
       )}
     >
       {(title || action) && (
         <div className="flex items-center justify-between gap-3">
           {title && (
-            <h2 className="text-base font-semibold text-content-emphasis">
+            <h2 className="text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">
               {title}
             </h2>
           )}

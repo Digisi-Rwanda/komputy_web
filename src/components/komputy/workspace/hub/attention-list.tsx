@@ -9,7 +9,7 @@ import type { AttentionItem } from "@/types/domain";
 /** Unified inbox: one row per item, one click to act. Stacks on phones. */
 export function AttentionList({ items }: { items: AttentionItem[] }) {
   if (!items.length)
-    return <p className={`${card} text-content-subtle flex items-center justify-center gap-2 p-6 text-sm`}><CircleCheck className="size-4 text-green-600" aria-hidden />Nothing needs your attention. Nice.</p>;
+    return <p className={`${card} text-content-subtle flex items-center justify-center gap-2 p-6 text-sm`}><CircleCheck className="size-4 text-content-success" aria-hidden />Nothing needs your attention. Nice.</p>;
   return (
     <ul className={`${card} divide-border-subtle divide-y`}>
       {items.map((a) => (

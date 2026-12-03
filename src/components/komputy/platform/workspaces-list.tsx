@@ -159,7 +159,7 @@ export function WorkspacesList() {
                     <span
                       className={cn(
                         "block h-full rounded-full",
-                        a / b >= 0.8 ? "bg-amber-500" : "bg-brand-500",
+                        a / b >= 0.8 ? "bg-content-warning" : "bg-brand-500",
                       )}
                       style={{ width: `${Math.min(100, (a / b) * 100)}%` }}
                     />

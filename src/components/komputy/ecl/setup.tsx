@@ -129,7 +129,7 @@ export function SaveBar({
 }) {
   if (!changes) return null;
   return (
-    <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-bg-default/95 py-2 pl-5 pr-2 shadow-sm backdrop-blur">
+    <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-2xl bg-bg-default/80 ring-1 ring-navy-900/5 py-2 pl-5 pr-2 shadow-pop backdrop-blur">
       <span className="text-sm text-content-emphasis">
         {changes} unsaved {changes === 1 ? "change" : "changes"}
       </span>
@@ -163,7 +163,7 @@ const Table = ({
   head: string[];
   children: ReactNode;
 }) => (
-  <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-default">
+  <div className="relative overflow-x-auto rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
     <table className="w-full min-w-[640px] text-sm">
       <caption className="sr-only">{caption}</caption>
       <thead>
@@ -537,7 +537,7 @@ export function CollateralSetup({ canEdit = true }: { canEdit?: boolean }) {
           )}
         </Table>
       </div>
-      <aside className="flex h-fit flex-col gap-3 rounded-xl border border-border-subtle bg-bg-default p-5">
+      <aside className="flex h-fit flex-col gap-3 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5">
         <p className="text-sm font-medium text-content-emphasis">
           How it&apos;s used
         </p>
@@ -584,7 +584,7 @@ function ThresholdsEditor({ initial, canEdit }: { initial: Threshold[]; canEdit:
       {groups.map((g) => (
         <section
           key={g}
-          className="rounded-xl border border-border-subtle bg-bg-default"
+          className="rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5"
         >
           <h2 className="border-b border-border-subtle px-5 py-3 text-sm font-medium text-content-emphasis">
             {g}
@@ -702,9 +702,9 @@ export function TemplatesSetup({ admin = true }: { admin?: boolean }) {
           {files.map((f) => (
             <div
               key={f.name}
-              className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-bg-default p-5"
+              className="flex flex-col gap-3 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5"
             >
-              <span className="flex size-9 items-center justify-center rounded-lg bg-green-50 text-green-600">
+              <span className="flex size-9 items-center justify-center rounded-full bg-bg-success text-content-success">
                 <FileSpreadsheet className="size-5" />
               </span>
               <p className="text-sm text-content-emphasis">
@@ -736,7 +736,7 @@ export function TemplatesSetup({ admin = true }: { admin?: boolean }) {
           ))}
         </div>
       </section>
-      <section className="grid gap-6 rounded-xl border border-border-subtle bg-bg-default p-6 md:grid-cols-[240px_1fr]">
+      <section className="grid gap-6 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-6 md:grid-cols-[240px_1fr]">
         <div>
           <h2 className="text-sm font-medium text-content-emphasis">
             Defaults

@@ -102,7 +102,7 @@ function Stepper({
               <span
                 role="img"
                 aria-label="accepted with warnings"
-                className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-bg-default bg-amber-500"
+                className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-bg-default bg-content-warning"
               />
             )}
           </span>
@@ -254,12 +254,12 @@ export function WizardShell({
         <Chip>Engine {d.engine}</Chip>
       </div>
       {d.warnings.map((w) => <Banner key={w} variant="warning" title={w} />)}
-      <div className="rounded-xl border border-border-subtle bg-bg-default px-5 pb-3 pt-4">
+      <div className="rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 px-5 pb-3 pt-4">
         <Stepper step={step} d={d} resetMarks={resetMarks} />
       </div>
       {children}
       {footer && (
-        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-bg-default/95 py-2 pl-5 pr-2 shadow-sm backdrop-blur">
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-2xl bg-bg-default/80 ring-1 ring-navy-900/5 py-2 pl-5 pr-2 shadow-pop backdrop-blur">
           <span className="text-xs text-content-subtle" aria-live="polite">
             <SavedAgo at={d.savedAt} />
           </span>

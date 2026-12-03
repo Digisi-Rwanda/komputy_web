@@ -230,7 +230,7 @@ export function Reports() {
         )}
       </div>
       {!isSigned && (
-        <p className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="flex items-center gap-2 rounded-xl border border-content-warning/20 bg-bg-warning px-4 py-3 text-sm text-content-warning">
           <TriangleAlert aria-hidden className="size-4 shrink-0" />
           This run isn&apos;t signed off yet. Exports are marked as draft
           figures until a reviewer signs it off.
@@ -242,11 +242,11 @@ export function Reports() {
             key={r.id}
             className={cn(
               card,
-              "flex flex-col gap-3 p-5 transition-shadow hover:shadow-sm",
+              "flex flex-col gap-3 p-5 transition-[box-shadow,transform] hover:-translate-y-px hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0",
             )}
           >
-            <span className="flex size-9 items-center justify-center rounded-lg border border-brand-100 bg-brand-50">
-              <r.icon aria-hidden className="size-4 text-brand-600" />
+            <span className="flex size-9 items-center justify-center rounded-full bg-mint-100 text-brand-800">
+              <r.icon aria-hidden className="size-4" />
             </span>
             <p className="text-sm font-medium text-content-emphasis">
               {r.name}
@@ -273,7 +273,7 @@ export function Reports() {
         ))}
       </ul>
       <section className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold text-content-emphasis">
+        <h2 className="text-base font-display font-medium tracking-[-0.01em] text-content-emphasis">
           Recent exports
         </h2>
         <ul className={cn(card, "divide-y divide-border-subtle")}>

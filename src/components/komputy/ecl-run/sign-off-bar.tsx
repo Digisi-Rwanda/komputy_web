@@ -145,7 +145,7 @@ export function SignOffBar({
     if (!o) setText("");
   };
   const bar =
-    "sticky bottom-0 z-10 flex items-center gap-2 rounded-xl border border-border-subtle bg-bg-default/95 px-4 py-3 shadow-sm backdrop-blur";
+    "sticky bottom-0 z-10 flex items-center gap-2 rounded-2xl bg-bg-default/80 ring-1 ring-navy-900/5 px-4 py-3 shadow-pop backdrop-blur";
 
   if (run.status === "returned") {
     if (!canPrepare) return null;

@@ -297,7 +297,7 @@ function Body({ lease, view, tab }: { lease: Lease; view: Schedule; tab: string 
               <Lock className="size-3.5" />
               Approved leases change only through events, which create a new
               version.
-              <CheckCircle2 className="size-3.5 text-green-600" />
+              <CheckCircle2 className="size-3.5 text-content-success" />
             </p>
           )}
         </>
@@ -323,7 +323,7 @@ function Body({ lease, view, tab }: { lease: Lease; view: Schedule; tab: string 
                 }))}
                 series={[
                   { id: "l", label: "Liability", color: "text-brand-600" },
-                  { id: "r", label: "ROU", color: "text-sky-500" },
+                  { id: "r", label: "ROU", color: "text-content-info" },
                 ]}
               />
             </Card>
@@ -341,7 +341,7 @@ function Body({ lease, view, tab }: { lease: Lease; view: Schedule; tab: string 
               ]}
               right={[1, 2, 3, 4, 5, 6]}
               rowClassName={(i) =>
-                rows[i].hasEvent ? "bg-amber-50" : undefined
+                rows[i].hasEvent ? "bg-bg-warning" : undefined
               }
               rows={rows.map((r) => [
                 <span key="p">
@@ -409,7 +409,7 @@ function Body({ lease, view, tab }: { lease: Lease; view: Schedule; tab: string 
           {[...versions].reverse().map((v) => (
             <li key={v.id} className="relative">
               <span
-                className={`absolute -left-[29px] top-1.5 size-2.5 rounded-full ${v.status === "approved" ? "bg-green-600" : "bg-amber-500"}`}
+                className={`absolute -left-[29px] top-1.5 size-2.5 rounded-full ${v.status === "approved" ? "bg-content-success" : "bg-content-warning"}`}
               />
               <p className="text-sm text-content-emphasis">
                 <Badge variant="gray" className="mr-2">
@@ -464,7 +464,7 @@ function Body({ lease, view, tab }: { lease: Lease; view: Schedule; tab: string 
             }}
             onError={(m) => toast.error(m)}
           />
-          <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+          <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
             {docs.map((d) => (
               <li
                 key={d.id}

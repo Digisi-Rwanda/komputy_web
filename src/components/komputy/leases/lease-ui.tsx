@@ -63,13 +63,13 @@ export function Card({
   return (
     <section
       className={cn(
-        "rounded-xl border border-border-subtle bg-bg-default p-5",
+        "rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5",
         className,
       )}
     >
       {(title || actions) && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-content-emphasis">
+          <h2 className="text-sm font-display font-medium tracking-[-0.01em] text-content-emphasis">
             {title}
           </h2>
           {actions}
@@ -92,7 +92,7 @@ export function Kpi({
   hero?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-border-subtle bg-bg-default p-4">
+    <div className="rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-4">
       <p className="text-xs font-medium text-content-subtle">{label}</p>
       <p
         className={cn(
@@ -261,7 +261,7 @@ export function Waterfall({
                 s.kind === "total"
                   ? "bg-brand-600"
                   : s.value < 0
-                    ? "bg-red-400"
+                    ? "bg-content-error"
                     : "bg-brand-300",
               )}
               style={{ width: `${(Math.abs(s.value) / max) * 100}%` }}

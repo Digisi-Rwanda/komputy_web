@@ -174,7 +174,7 @@ export function PlatformUsers() {
       {seg === "all" ? (
         <Table {...tableProps} table={table} />
       ) : (
-        <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+        <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
           {staff.map(([id, name, email, role]) => (
             <li
               key={email}

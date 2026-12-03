@@ -147,7 +147,7 @@ export function LeasesOverview({ state: preview }: { state?: string }) {
             value={`${O.expiring12} leases`}
             meta={
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-1.5 rounded-full bg-amber-500" />
+                <span className="size-1.5 rounded-full bg-content-warning" />
                 Review renewals
               </span>
             }

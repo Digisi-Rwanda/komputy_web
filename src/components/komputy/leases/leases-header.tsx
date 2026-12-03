@@ -52,7 +52,7 @@ export function LeasesHeader({
         actions ??
         (newDisabled ? (
           <Button
-            className="w-auto"
+            className="h-8 w-auto border-transparent bg-bg-inverted/50 px-3 text-content-inverted [&_svg]:size-4"
             icon={<Plus className="size-4" />}
             text="New lease"
             disabledTooltip="Finish setup first"

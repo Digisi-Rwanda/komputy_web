@@ -342,7 +342,7 @@ function Services({ ws }: { ws: PWorkspace }) {
   );
   return (
     <section className="flex flex-col gap-3">
-      <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+      <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
         {svcs.map(([s, st]) => {
           const key = s === "ECL" ? "ecl" : "leases";
           const lim = ws.usage.find(
@@ -405,7 +405,7 @@ function Members({ detail }: { detail: Detail }) {
   const stepUp = useStepUp();
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-default">
+      <div className="overflow-x-auto rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
         <table className="w-full min-w-[720px] text-sm">
           <caption className="sr-only">Members (metadata only)</caption>
           <thead>
@@ -524,7 +524,7 @@ function Usage({ ws, detail }: { ws: PWorkspace; detail: Detail }) {
               <span
                 className={
                   a / b >= 0.8
-                    ? "block h-full rounded-full bg-amber-500"
+                    ? "block h-full rounded-full bg-content-warning"
                     : "block h-full rounded-full bg-brand-500"
                 }
                 style={{ width: `${Math.min(100, (a / b) * 100)}%` }}
@@ -558,7 +558,7 @@ function Usage({ ws, detail }: { ws: PWorkspace; detail: Detail }) {
 function Requests({ list }: { list: Detail["requests"] }) {
   if (!list.length) return <Empty>No requests from this workspace.</Empty>;
   return (
-    <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+    <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
       {list.map((l) => (
         <li
           key={l.id}
@@ -585,7 +585,7 @@ function Audit({ rows }: { rows: Detail["audit"] }) {
   if (!rows.length)
     return <Empty>No platform actions on this workspace yet.</Empty>;
   return (
-    <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-bg-default">
+    <ul className="divide-y divide-border-subtle rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5">
       {rows.map((a, i) => (
         <li
           key={i}
@@ -654,12 +654,12 @@ function SupportAccess({
   return (
     <div className="flex flex-col gap-4">
       {live && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-blue-200 bg-bg-info px-4 py-3 text-sm text-content-info">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-content-info/20 bg-bg-info px-4 py-3 text-sm text-content-info">
           <span className="flex flex-1 flex-wrap items-center gap-2">
             Support session · {ws.name} ·{" "}
             <span className="font-mono">{fmt(left)}</span> left · View only ·
             All actions are logged{" "}
-            <span className="rounded-md bg-blue-500 px-1.5 py-0.5 font-mono text-xs text-pure-white">
+            <span className="rounded-md bg-content-info px-1.5 py-0.5 font-mono text-xs text-pure-white">
               STAFF VIEW
             </span>
           </span>

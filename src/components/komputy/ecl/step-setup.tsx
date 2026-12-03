@@ -72,7 +72,7 @@ function UseCard({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-bg-default p-5">
+    <div className="flex flex-col gap-2 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5">
       <p className="text-sm font-medium text-content-emphasis">{title}</p>
       <p className="flex-1 text-xs text-content-subtle">{value}</p>
       <button
@@ -147,7 +147,7 @@ export function StepSetup() {
             <h2 className="text-sm font-medium text-content-emphasis">
               Run settings
             </h2>
-            <div className="grid gap-5 rounded-xl border border-border-subtle bg-bg-default p-6 sm:grid-cols-2">
+            <div className="grid gap-5 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-6 sm:grid-cols-2">
               <Field id="ws-name" label="Run name" className="sm:col-span-2">
                 <Input
                   id="ws-name"
@@ -253,7 +253,7 @@ export function StepSetup() {
             </div>
           </section>
         </div>
-        <aside className="flex h-fit flex-col gap-3 rounded-xl border border-border-subtle bg-bg-default p-5">
+        <aside className="flex h-fit flex-col gap-3 rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5 p-5">
           <p className="text-sm font-medium text-content-emphasis">
             Before you start
           </p>

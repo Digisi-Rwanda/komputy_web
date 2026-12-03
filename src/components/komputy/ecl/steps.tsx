@@ -32,7 +32,7 @@ import { useCompute, useEclAccess } from "@/lib/ecl/runs";
 import { useDraft, type Dataset } from "@/lib/ecl/wizard";
 
 const DS: Dataset[] = ["pd", "lgd", "ead"];
-const panel = "rounded-xl border border-border-subtle bg-bg-default";
+const panel = "rounded-[20px] bg-bg-default shadow-card ring-1 ring-navy-900/5";
 
 /** Step 5 review: inputs, acknowledged warnings, settings, then Compute ECL. */
 export function StepReview() {
@@ -80,7 +80,7 @@ export function StepReview() {
       }
     >
       <div>
-        <h2 className="text-lg font-semibold text-content-emphasis">
+        <h2 className="text-lg font-display font-medium tracking-[-0.01em] text-content-emphasis">
           Review and compute
         </h2>
         <p className="text-sm text-content-subtle">
@@ -258,7 +258,7 @@ export function StepCompute() {
               <XCircle className="size-6" />
             </span>
             <div>
-              <h2 className="text-lg font-semibold text-content-emphasis">
+              <h2 className="text-lg font-display font-medium tracking-[-0.01em] text-content-emphasis">
                 Compute failed
               </h2>
               <p className="mt-1 text-sm text-content-default">
@@ -276,9 +276,9 @@ export function StepCompute() {
             {STAGES.map((s) => (
               <li key={s.key} className="flex items-center gap-3 text-sm">
                 {st(s.key) === "complete" ? (
-                  <CheckCircle2 className="size-4 text-green-600" />
+                  <CheckCircle2 className="size-4 text-content-success" />
                 ) : st(s.key) === "failed" ? (
-                  <XCircle className="size-4 text-red-600" />
+                  <XCircle className="size-4 text-content-error" />
                 ) : (
                   <Circle className="size-4 text-content-muted" />
                 )}
@@ -339,7 +339,7 @@ export function StepCompute() {
         ) : undefined
       }
     >
-      <h2 className="text-lg font-semibold text-content-emphasis">
+      <h2 className="text-lg font-display font-medium tracking-[-0.01em] text-content-emphasis">
         {finished ? "ECL computed" : "Computing ECL..."}
       </h2>
       <section
@@ -377,7 +377,7 @@ export function StepCompute() {
             return (
               <p key={s.key} className="flex items-center gap-3 text-sm">
                 {v === "complete" ? (
-                  <CheckCircle2 className="size-4 text-green-600" />
+                  <CheckCircle2 className="size-4 text-content-success" />
                 ) : v === "running" ? (
                   <Loader2 className="size-4 text-brand-600 motion-safe:animate-spin" />
                 ) : (
