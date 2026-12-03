@@ -1,4 +1,5 @@
-import { ArrowUpRight, Lock } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/komputy/workspace/shared/link-button";
 import { Meter } from "@/components/komputy/workspace/shared/meter";
@@ -10,13 +11,13 @@ import type { Entitlement, Run, ServiceId, ServiceState } from "@/types/domain";
 
 // Per product tint: soft card wash, accent for the illustration and icon chip.
 const TINT: Record<ServiceId, { bg: string; ink: string; chip: string }> = {
-  ecl: { bg: "bg-[linear-gradient(160deg,#E6F7F3_0%,#F6FCFA_60%)]", ink: "text-brand-600", chip: "bg-white/80 text-brand-800" },
-  leases: { bg: "bg-[linear-gradient(160deg,#E8F0FD_0%,#F7FAFE_60%)]", ink: "text-blue-600", chip: "bg-white/80 text-blue-800" },
-  "credit-score": { bg: "bg-[linear-gradient(160deg,#FDF3E2_0%,#FFFBF4_60%)]", ink: "text-amber-500", chip: "bg-white/80 text-amber-800" },
-  ifrs17: { bg: "bg-[linear-gradient(160deg,#EEF0FF_0%,#F9F9FF_60%)]", ink: "text-[#5B5BD6]", chip: "bg-white/80 text-[#4343B0]" },
+  ecl: { bg: "bg-[linear-gradient(150deg,#CDEFE7_0%,#EAF8F4_55%,#F8FDFB_100%)] ring-brand-500/25 hover:ring-brand-500/50", ink: "text-brand-600", chip: "bg-white text-brand-800 shadow-sm" },
+  leases: { bg: "bg-[linear-gradient(150deg,#D3E2FB_0%,#ECF2FD_55%,#F9FBFF_100%)] ring-blue-500/25 hover:ring-blue-500/50", ink: "text-blue-600", chip: "bg-white text-blue-800 shadow-sm" },
+  "credit-score": { bg: "bg-[linear-gradient(150deg,#FBE3BD_0%,#FDF1DD_55%,#FFFBF5_100%)] ring-amber-500/30 hover:ring-amber-500/55", ink: "text-amber-500", chip: "bg-white text-amber-800 shadow-sm" },
+  ifrs17: { bg: "bg-[linear-gradient(150deg,#DCDFFE_0%,#EFF0FF_55%,#FAFAFF_100%)] ring-[#5B5BD6]/25 hover:ring-[#5B5BD6]/50", ink: "text-[#5B5BD6]", chip: "bg-white text-[#4343B0] shadow-sm" },
 };
 
-const board = (id: ServiceId) => cn("group relative isolate flex min-w-0 flex-col gap-4 overflow-hidden rounded-[24px] p-5 shadow-card ring-1 ring-navy-900/5 transition-[box-shadow,transform] duration-200 hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none sm:p-6 lg:min-h-[16.5rem]", TINT[id].bg);
+const board = (id: ServiceId) => cn("group relative isolate flex min-w-0 flex-col gap-4 overflow-hidden rounded-[24px] p-5 shadow-card ring-1 transition-[box-shadow,transform,--tw-ring-color] duration-200 hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none sm:p-6 lg:min-h-[16.5rem]", TINT[id].bg);
 
 /** Quiet decorative graphic in the card corner, one motif per product. */
 function Art({ id }: { id: ServiceId }) {
@@ -27,7 +28,7 @@ function Art({ id }: { id: ServiceId }) {
     ifrs17: <><path d="M60 10 L104 28 V64 C104 92 84 110 60 118 C36 110 16 92 16 64 V28 Z" opacity=".45" /><path d="M42 64 L56 78 L82 50" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" /></>,
   }[id];
   return (
-    <svg aria-hidden viewBox="0 0 120 124" fill="currentColor" className={cn("pointer-events-none absolute -bottom-2 -right-2 -z-10 size-24 opacity-[0.16] transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none sm:size-32", TINT[id].ink)}>
+    <svg aria-hidden viewBox="0 0 120 124" fill="currentColor" className={cn("pointer-events-none absolute -bottom-2 -right-2 -z-10 size-24 opacity-[0.22] transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none sm:size-32", TINT[id].ink)}>
       {shapes}
     </svg>
   );
@@ -48,6 +49,13 @@ function Head({ id, e, eyebrow }: { id: ServiceId; e: { state: ServiceState }; e
   );
 }
 
+/** Covers the card so a click anywhere opens the product; real buttons sit above it (relative z-10). */
+const CardLink = ({ href, label }: { href: string; label: string }) => (
+  <Link href={href} aria-label={label} className="absolute inset-0 z-0 rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+    <ArrowRight aria-hidden className="text-content-subtle absolute right-5 top-14 size-5 -translate-x-1 opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:transition-none sm:right-6" />
+  </Link>
+);
+
 const QuotaMeter = ({ e }: { e: Entitlement }) => (e.quota ? <Meter label={`${e.state === "trial" ? "Trial " : ""}${e.quota.unit}`} used={e.quota.used} limit={e.quota.limit} /> : null);
 
 /** ECL board card: latest run total, delta, stage mix, quota. */
@@ -55,6 +63,7 @@ export function EclCard({ e, run, sample }: { e: Entitlement; run?: Run; sample?
   return (
     <article className={board("ecl")}>
       {/* no corner art here: the metrics already fill this card */}
+      <CardLink href="/ecl" label="Open Expected Credit Loss" />
       <Head id="ecl" e={e} eyebrow="Your product" />
       {run ? (
         <div className="flex flex-col gap-3">
@@ -73,7 +82,7 @@ export function EclCard({ e, run, sample }: { e: Entitlement; run?: Run; sample?
         </div>
       ) : <p className="text-content-subtle py-6 text-sm">No runs yet.</p>}
       <QuotaMeter e={e} />
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+      <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-1">
         <LinkButton href="/ecl" text="Open" />
         <LinkButton href="/ecl/runs/new" text="New run" variant="secondary" />
       </div>
@@ -86,6 +95,7 @@ export function LeasesCard({ e, summary }: { e: Entitlement; summary?: { liabili
   return (
     <article className={board("leases")}>
       <Art id="leases" />
+      <CardLink href="/leases" label="Open Lease Accounting" />
       <Head id="leases" e={e} eyebrow="Your product" />
       {summary ? (
         <div className="flex flex-col gap-3">
@@ -97,7 +107,7 @@ export function LeasesCard({ e, summary }: { e: Entitlement; summary?: { liabili
         </div>
       ) : <p className="text-content-subtle py-6 text-sm">No leases yet.</p>}
       <QuotaMeter e={e} />
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+      <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-1">
         <LinkButton href="/leases" text="Open" />
         <LinkButton href="/leases/close" text="Continue close" variant="secondary" />
       </div>
@@ -111,9 +121,10 @@ export function MoreCard({ id, state, noRole }: { id: ServiceId; state: ServiceS
   return (
     <article className={board(id)}>
       <Art id={id} />
+      <CardLink href={`/locked/${id}`} label={`${s.name}: ${soon ? "request interest" : "request access"}`} />
       <Head id={id} e={{ state: soon ? "coming-soon" : noRole ? "locked" : state }} eyebrow="More from Komputy" />
       <p className="text-content-default max-w-md text-sm">{s.description}</p>
-      <div className="mt-auto flex flex-wrap items-center gap-2">
+      <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2">
         {noRole ? <span className="text-content-subtle inline-flex items-center gap-1.5 text-sm"><Lock className="size-3.5" aria-hidden />Ask your administrator</span>
           : <LinkButton href={`/locked/${id}`} text={soon ? "Request interest" : "Request access"} variant={soon ? "secondary" : "primary"} />}
         {!soon && <LinkButton href="/#products" text="Learn more" variant="outline" icon={<ArrowUpRight className="transition-transform group-hover/learn:rotate-45 motion-reduce:transition-none" />} className="group/learn" />}

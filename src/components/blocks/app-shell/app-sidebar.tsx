@@ -305,7 +305,7 @@ export function SidebarMobileTrigger({
 // wide rail: full-width rows with the name beside the icon
 export const railWideTile = "h-10 w-full justify-start gap-3 px-3.5";
 const railTile =
-  "relative flex size-11 items-center justify-center rounded-2xl text-white/55 transition-[background-color,color,transform] duration-150 hover:bg-white/[0.07] hover:text-white active:scale-[0.96] motion-reduce:active:scale-100 outline-none focus-visible:ring-2 focus-visible:ring-brand-400";
+  "relative flex size-11 items-center justify-center rounded-2xl text-white/80 transition-[background-color,color,transform] duration-150 hover:bg-white/[0.07] hover:text-white active:scale-[0.96] motion-reduce:active:scale-100 outline-none focus-visible:ring-2 focus-visible:ring-brand-400";
 
 function Tip({
   label,
@@ -427,7 +427,7 @@ function Rail({
             wide && railWideTile,
             on &&
               "bg-brand-400/[0.14] text-brand-300 hover:bg-brand-400/20 hover:text-brand-200",
-            s.locked && !on && "text-white/35",
+            s.locked && !on && "text-white/60",
             // teal marker on the rail edge for the current section
             wide ? "before:-left-3" : "before:-left-[14px]",
             "before:absolute before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-brand-400 before:transition-[opacity,transform] before:duration-200",
@@ -527,11 +527,11 @@ function Panel({
           <button
             type="button"
             onClick={onSearch}
-            className="group flex h-10 w-full items-center gap-2.5 rounded-xl bg-white/[0.05] px-3 text-sm text-white/55 ring-1 ring-inset ring-white/[0.08] transition-colors hover:bg-white/[0.08] hover:text-white/80 outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+            className="group flex h-10 w-full items-center gap-2.5 rounded-xl bg-white/[0.05] px-3 text-sm text-white/75 ring-1 ring-inset ring-white/[0.12] transition-colors hover:bg-white/[0.08] hover:text-white/80 outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
           >
             <Search className="size-4 shrink-0" aria-hidden />
             <span className="flex-1 text-left">Search</span>
-            <kbd className="flex size-6 items-center justify-center rounded-md bg-white/[0.06] font-sans text-xs text-white/60 ring-1 ring-inset ring-white/10">
+            <kbd className="flex size-6 items-center justify-center rounded-md bg-white/[0.06] font-sans text-xs text-white/75 ring-1 ring-inset ring-white/15">
               /
             </kbd>
           </button>
@@ -570,7 +570,7 @@ function Panel({
           {section.groups.map((g, gi) => (
             <div key={g.name ?? gi} className="flex flex-col gap-0.5">
               {g.name && (
-                <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/35">
+                <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60">
                   {g.name}
                 </p>
               )}
@@ -592,7 +592,7 @@ function Panel({
                       "relative z-10 mr-3 flex h-10 min-w-0 items-center gap-3 rounded-xl px-3 text-[14px] transition-colors duration-200",
                       current
                         ? "font-medium text-navy-900"
-                        : "text-white/70 hover:bg-white/[0.06] hover:text-white",
+                        : "text-white/90 hover:bg-white/[0.08] hover:text-white",
                       // before the tab is measured (first paint), the link carries the tab colour itself
                       current && !tab && "bg-mint-50",
                       "outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
@@ -602,7 +602,7 @@ function Panel({
                       <Icon
                         className={cn(
                           "size-[18px] shrink-0 transition-colors duration-200",
-                          current ? "text-brand-600" : "text-white/45",
+                          current ? "text-brand-600" : "text-brand-200/90",
                         )}
                       />
                     )}

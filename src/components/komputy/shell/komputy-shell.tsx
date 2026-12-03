@@ -18,7 +18,7 @@ import { useRealtime } from "@/lib/realtime";
 
 const iconBtn = "text-content-subtle hover:bg-bg-subtle hover:text-content-emphasis inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
 // rail-sized tiles for the bell (it renders its own button) on the navy rail
-const railBell = "relative flex size-11 items-center justify-center rounded-2xl text-white/55 transition-colors hover:bg-white/[0.07] hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-brand-400";
+const railBell = "relative flex size-11 items-center justify-center rounded-2xl text-white/80 transition-colors hover:bg-white/[0.07] hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-brand-400";
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
 /** Signed-in frame shared by the workspace app and the platform console. Redirects to /sign-in when signed out. */
