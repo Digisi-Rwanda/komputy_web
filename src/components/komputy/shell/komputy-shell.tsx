@@ -5,13 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { CircleHelp, KeyRound, LogOut, Bell, Building2, Search, User } from "lucide-react";
 import { AppShell } from "@/components/blocks/app-shell/app-shell";
-import { RailButton, type SidebarSection } from "@/components/blocks/app-shell/app-sidebar";
+import { RailButton, railWideTile, useRailWide, type SidebarSection } from "@/components/blocks/app-shell/app-sidebar";
 import { UserMenu, type UserMenuItem } from "@/components/blocks/app-shell/user-menu";
 import { KomputyLogo } from "@/components/komputy/shared/komputy-logo";
 import { nextLink } from "@/components/komputy/shared/next-link";
 import { CommandPalette } from "@/components/komputy/shell/command-palette";
 import { NotificationBell } from "@/components/komputy/shell/notification-bell";
 import { activeHrefFor } from "@/components/komputy/shell/nav";
+import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/auth/session";
 import { useRealtime } from "@/lib/realtime";
 
@@ -53,7 +54,8 @@ export function KomputyShell({ sections, sectionForPath, brand, header, sidebarF
   const user = { name: s.user.name, email: s.user.email };
 
   return (
-    <div className="h-dvh">
+    // pinned to the viewport: stray absolute elements (hidden selects, sr-only captions) can never stretch the page and expose a blank strip below
+    <div className="fixed inset-0 overflow-hidden">
       <AppShell
         sidebar={{
           sections,
@@ -65,8 +67,7 @@ export function KomputyShell({ sections, sectionForPath, brand, header, sidebarF
           railFooter: (
             <>
               <RailButton label="Help" onClick={() => router.push("/contact?topic=support")}><CircleHelp className="size-[18px]" /></RailButton>
-              {notifications && <NotificationBell className={railBell} side="right" align="end" />}
-              <UserMenu user={user} items={items} renderLink={nextLink} side="right" align="end" className="my-1 rounded-full ring-2 ring-white/10 hover:ring-brand-400/50 hover:opacity-100" />
+              <RailExtras notifications={notifications} user={user} items={items} />
             </>
           ),
           onSearch: () => setPalette(true),
@@ -87,5 +88,24 @@ export function KomputyShell({ sections, sectionForPath, brand, header, sidebarF
       </AppShell>
       <CommandPalette open={palette} onOpenChange={setPalette} />
     </div>
+  );
+}
+
+/** Bell and account at the foot of the rail; with names when the rail is wide. */
+function RailExtras({ notifications, user, items }: { notifications: boolean; user: { name: string; email: string }; items: UserMenuItem[] }) {
+  const wide = useRailWide();
+  return (
+    <>
+      {notifications && <NotificationBell className={cn(railBell, wide && railWideTile)} side="right" align="end" label={wide ? "Notifications" : undefined} />}
+      <UserMenu
+        user={user}
+        items={items}
+        renderLink={nextLink}
+        side="right"
+        align="end"
+        showDetails={wide}
+        className={wide ? "mt-1 rounded-xl hover:bg-white/[0.07] data-[state=open]:bg-white/[0.07]" : "my-1 rounded-full ring-2 ring-white/10 hover:opacity-100 hover:ring-brand-400/50"}
+      />
+    </>
   );
 }

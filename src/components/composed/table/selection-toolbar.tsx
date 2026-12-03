@@ -66,7 +66,7 @@ export function SelectionToolbar<T>({
             />
           </div>
         </div>
-        <div className="flex min-w-0 items-center gap-2.5 pl-1">
+        <div className="scrollbar-hide flex min-w-0 items-center gap-2.5 overflow-x-auto pl-1">
           <span
             className={cn(
               "text-content-emphasis mr-2 text-sm font-medium tabular-nums transition-transform duration-150",

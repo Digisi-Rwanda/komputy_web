@@ -214,6 +214,8 @@ export function Register({ initialView }: { initialView: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
+        {/* status pills scroll sideways on phones instead of widening the page */}
+        <div className="scrollbar-hide max-w-full overflow-x-auto">
         <ToggleGroup
           selected={view}
           selectAction={(v) => {
@@ -235,6 +237,7 @@ export function Register({ initialView }: { initialView: string }) {
             ...saved.map((s) => ({ value: s.id, label: s.name })),
           ]}
         />
+        </div>
         <Popover
           openPopover={saveOpen}
           setOpenPopover={setSaveOpen}

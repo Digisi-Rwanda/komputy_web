@@ -33,7 +33,7 @@ export function AppShell({
 }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   return (
-    <div className={cn("bg-bg-muted lg:bg-navy-975 flex h-full min-h-0 w-full", className)}>
+    <div className={cn("bg-bg-muted lg:bg-navy-800 flex h-full min-h-0 w-full", className)}>
       <AppSidebar
         {...sidebar}
         mobileOpen={mobileOpen}

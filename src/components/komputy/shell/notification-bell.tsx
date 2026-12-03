@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const FILTERS = [{ value: "all", label: "All" }, { value: "runs", label: "Runs" }, { value: "leases", label: "Leases" }, { value: "access", label: "Access" }];
 
-export function NotificationBell({ className, side, align = "end" }: { className?: string; side?: "bottom" | "right"; align?: "start" | "end" }) {
+export function NotificationBell({ className, side, align = "end", label }: { className?: string; side?: "bottom" | "right"; align?: "start" | "end"; label?: string }) {
   const q = useNotifications();
   const mark = useMarkRead();
   const items = q.data?.items ?? [];
@@ -61,7 +61,8 @@ export function NotificationBell({ className, side, align = "end" }: { className
       }
     >
       <button type="button" aria-label={`Notifications, ${unread} unread`} className={cn("relative", className)}>
-        <Bell className="size-4" />
+        <Bell className="size-4 shrink-0" />
+        {label && <span className="truncate text-sm">{label}</span>}
         {unread > 0 && (
           <span aria-hidden className="bg-brand-500 absolute right-0.5 top-0.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-4 text-navy-950 ring-2 ring-bg-default">{unread}</span>
         )}

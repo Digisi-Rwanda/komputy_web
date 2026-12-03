@@ -90,3 +90,10 @@ input[type="number"]::-webkit-outer-spin-button {
   bottom: -16px;
   background: radial-gradient(circle at 0 100%, transparent 15.5px, #f4faf9 16px);
 }
+
+/* Grid and flex items default to min-width:auto, so one wide child (a table, a long code) widens the whole page.
+   In the app content, let them shrink; wide content scrolls inside its own card instead. */
+main .grid > *,
+main .flex-1 {
+  min-width: 0;
+}

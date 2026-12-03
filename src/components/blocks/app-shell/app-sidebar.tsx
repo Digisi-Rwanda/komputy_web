@@ -3,9 +3,11 @@
 import { cn } from "@/lib/utils";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Lock, PanelLeft, PanelLeftClose, Search, X } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Lock, PanelLeft, PanelLeftClose, Search, X } from "lucide-react";
 import {
+  createContext,
   forwardRef,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -91,10 +93,15 @@ const sectionFor = (
   sections[0]?.id;
 
 const COLLAPSE_KEY = "komputy.sidebar.collapsed";
+const WIDE_KEY = "komputy.sidebar.wide";
+
+/** True when the rail shows names beside its icons (desktop only). */
+const RailWide = createContext(false);
+export const useRailWide = () => useContext(RailWide);
 
 // The rail sits one step darker than the panel; the panel colour also frames the content card.
-const RAIL = "bg-[#04121F]";
-const PANEL = "bg-navy-975";
+const RAIL = "bg-navy-900";
+const PANEL = "bg-navy-800";
 
 export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
   (
@@ -141,8 +148,14 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
         localStorage.getItem(COLLAPSE_KEY) === "1"
       )
         setCollapsed(true);
+      if (localStorage.getItem(WIDE_KEY) === "1") setWide(true);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+    const [wide, setWide] = useState(false);
+    const toggleWide = () => {
+      localStorage.setItem(WIDE_KEY, wide ? "0" : "1");
+      setWide(!wide);
+    };
     const toggle = () => {
       localStorage.setItem(COLLAPSE_KEY, collapsed ? "0" : "1");
       setCollapsed(!collapsed);
@@ -181,6 +194,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
           className={cn("relative isolate hidden shrink-0 lg:flex", className)}
           {...props}
         >
+          <RailWide.Provider value={wide}>
           <Rail
             sections={sections}
             active={active}
@@ -188,6 +202,14 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
             footer={railFooter}
             renderLink={renderLink}
             extra={
+              <>
+              <RailButton
+                label={wide ? "Show icons only" : "Show names"}
+                onClick={toggleWide}
+                pressed={wide}
+              >
+                {wide ? <ChevronsLeft className="size-[18px] shrink-0" /> : <ChevronsRight className="size-[18px] shrink-0" />}
+              </RailButton>
               <RailButton
                 label={collapsed ? "Show menu" : "Hide menu"}
                 onClick={toggle}
@@ -199,8 +221,10 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
                   <PanelLeftClose className="size-[18px]" />
                 )}
               </RailButton>
+              </>
             }
           />
+          </RailWide.Provider>
           <div
             className={cn(
               PANEL,
@@ -278,6 +302,8 @@ export function SidebarMobileTrigger({
   );
 }
 
+// wide rail: full-width rows with the name beside the icon
+export const railWideTile = "h-10 w-full justify-start gap-3 px-3.5";
 const railTile =
   "relative flex size-11 items-center justify-center rounded-2xl text-white/55 transition-[background-color,color,transform] duration-150 hover:bg-white/[0.07] hover:text-white active:scale-[0.96] motion-reduce:active:scale-100 outline-none focus-visible:ring-2 focus-visible:ring-brand-400";
 
@@ -285,11 +311,14 @@ function Tip({
   label,
   sub,
   children,
+  disabled,
 }: {
   label: string;
   sub?: string;
   children: ReactNode;
+  disabled?: boolean;
 }) {
+  if (disabled) return <>{children}</>;
   return (
     <Tooltip.Root>
       <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
@@ -317,20 +346,23 @@ export const RailButton = forwardRef<
     pressed?: boolean;
     children: ReactNode;
   } & HTMLAttributes<HTMLButtonElement>
->(({ label, pressed, children, className, ...rest }, ref) => (
-  <Tip label={label}>
+>(({ label, pressed, children, className, ...rest }, ref) => {
+  const wide = useRailWide();
+  const button = (
     <button
       ref={ref}
       type="button"
-      aria-label={label}
+      aria-label={wide ? undefined : label}
       aria-pressed={pressed}
-      className={cn(railTile, className)}
+      className={cn(railTile, wide && railWideTile, className)}
       {...rest}
     >
       {children}
+      {wide && <span className="truncate text-sm">{label}</span>}
     </button>
-  </Tip>
-));
+  );
+  return wide ? button : <Tip label={label}>{button}</Tip>;
+});
 RailButton.displayName = "RailButton";
 
 function Rail({
@@ -351,11 +383,13 @@ function Rail({
   /** Drawer mode: pick a section instead of navigating. */
   onPick?: (id: string) => void;
 }) {
+  const wide = useRailWide();
   return (
     <div
       className={cn(
         RAIL,
-        "relative flex w-[72px] shrink-0 flex-col items-center border-r border-white/[0.06] py-3",
+        "relative flex shrink-0 flex-col border-r border-white/[0.06] py-3 transition-[width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+        wide ? "w-[232px] items-stretch px-3" : "w-[72px] items-center",
       )}
     >
       {/* soft teal light in the top corner, the same depth as the sign in panel */}
@@ -364,43 +398,47 @@ function Rail({
         className="pointer-events-none absolute -left-20 -top-24 size-56 rounded-full bg-brand-500/20 blur-[70px]"
       />
       {brand && (
-        <div className="relative mb-4 flex h-11 items-center">{brand}</div>
+        <div className={cn("relative mb-4 flex h-11 items-center", wide && "px-2")}>{brand}</div>
       )}
       <nav
         aria-label="Sections"
-        className="scrollbar-hide relative flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto"
+        className={cn("scrollbar-hide relative flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overflow-x-hidden", wide ? "items-stretch" : "items-center")}
       >
         {sections.map((s, i) => {
           const on = s.id === active;
           const Icon = s.icon;
           const inner = (
             <>
-              <Icon className="size-[19px]" />
-              {s.locked && (
-                <span className="absolute bottom-1 right-1 flex size-4 items-center justify-center rounded-full bg-[#04121F] ring-1 ring-white/10">
+              <Icon className="size-[19px] shrink-0" />
+              {wide && <span className="min-w-0 flex-1 truncate text-left text-sm">{s.name}</span>}
+              {wide && s.status && <span className="shrink-0 rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/55">{s.status === "Coming soon" ? "Soon" : s.status}</span>}
+              {s.locked && !wide && (
+                <span className="absolute bottom-1 right-1 flex size-4 items-center justify-center rounded-full bg-navy-900 ring-1 ring-white/10">
                   <Lock className="size-2.5 text-white/60" />
                 </span>
               )}
               {s.dot && (
-                <span className="absolute right-2 top-2 size-2 rounded-full bg-brand-400 ring-2 ring-[#04121F]" />
+                <span className="absolute right-2 top-2 size-2 rounded-full bg-brand-400 ring-2 ring-navy-900" />
               )}
             </>
           );
           const cls = cn(
             railTile,
+            wide && railWideTile,
             on &&
               "bg-brand-400/[0.14] text-brand-300 hover:bg-brand-400/20 hover:text-brand-200",
             s.locked && !on && "text-white/35",
             // teal marker on the rail edge for the current section
-            "before:absolute before:-left-[14px] before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-brand-400 before:transition-[opacity,transform] before:duration-200",
+            wide ? "before:-left-3" : "before:-left-[14px]",
+            "before:absolute before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-brand-400 before:transition-[opacity,transform] before:duration-200",
             on ? "before:opacity-100" : "before:scale-y-0 before:opacity-0",
           );
           // the last section is the workspace admin group: set it apart
           const divider = i === sections.length - 1 && sections.length > 2 && (
-            <span aria-hidden className="my-1.5 h-px w-7 bg-white/10" />
+            <span aria-hidden className={cn("my-1.5 h-px bg-white/10", wide ? "mx-2" : "w-7")} />
           );
           return (
-            <div key={s.id} className="flex flex-col items-center">
+            <div key={s.id} className={cn("flex flex-col", wide ? "items-stretch" : "items-center")}>
               {divider}
               {onPick ? (
                 // drawer (touch): no tooltips, a tap previews the section
@@ -414,13 +452,13 @@ function Rail({
                   {inner}
                 </button>
               ) : (
-                <Tip label={s.name} sub={s.status}>
-                  <span className="inline-flex">
+                <Tip label={s.name} sub={s.status} disabled={wide}>
+                  <span className={cn("inline-flex", wide && "flex")}>
                     <NavLink
                       href={s.href}
                       renderLink={renderLink}
-                      aria-label={s.name}
-                      className={cls}
+                      aria-label={wide ? undefined : s.name}
+                      className={cn(cls, wide && "w-full")}
                       {...(on ? { "aria-current": "true" as "page" } : {})}
                     >
                       {inner}
@@ -432,7 +470,7 @@ function Rail({
           );
         })}
       </nav>
-      <div className="relative mt-3 flex flex-col items-center gap-1.5">
+      <div className={cn("relative mt-3 flex flex-col gap-1.5", wide ? "items-stretch" : "items-center")}>
         {extra}
         {footer}
       </div>
