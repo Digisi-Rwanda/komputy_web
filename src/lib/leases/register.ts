@@ -26,6 +26,8 @@ export type LeaseDetail = {
   location: string; currency: string; ownerId: string; costCentre: string | null; contractTotal: string | null; signatureDate: string | null; contractEndDate: string | null;
   status: LeaseStatus; exempt: boolean; versions: Version[]; docs: LeaseDoc[]; wizardStep: number | string | null; createdAt: string | null; updatedAt: string | null; rev: number;
   importBatchId: string | null; verificationFailed: boolean;
+  /** Set on drafts created from lease intake (contract or sheet): where each prefilled field came from. */
+  intakeSource?: { batch: string; item: string; fields: Record<string, { source: string; page?: number; quote?: string }> } | null;
 };
 export type ScheduleRow = { month: string; periodEnd?: string; liabOpening: string; interest: string; payments: string; liabClosing: string; depreciation: string; rouClosing: string; hasEvent?: boolean };
 export type JournalLine = { date: string; memo: string; kind: string; account: string; debit: string; credit: string };

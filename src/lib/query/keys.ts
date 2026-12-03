@@ -51,6 +51,8 @@ export const qk = {
     lease: (id: string) => ["leases", "register", id] as const,
     imports: ["leases", "imports"] as const,
     import: (code: string) => ["leases", "imports", code] as const,
+    intake: ["leases", "intake"] as const,
+    intakeBatch: (code: string) => ["leases", "intake", code] as const,
     close: ["leases", "close"] as const,
     periods: ["leases", "close", "periods"] as const,
     closePeriod: (p: string) => ["leases", "close", p] as const,

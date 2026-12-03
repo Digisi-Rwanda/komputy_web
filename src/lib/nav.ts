@@ -21,7 +21,6 @@ export const APP_NAV: NavItem[] = [
       { label: "Register", href: "/leases/register", icon: "register", group: "Operations" },
       { label: "Inbox", href: "/leases/inbox", icon: "requests", group: "Operations" },
       { label: "New lease", href: "/leases/new", icon: "new", group: "Operations" },
-      { label: "Imports", href: "/leases/imports", icon: "imports", group: "Operations" },
       { label: "Month end close", href: "/leases/close", icon: "close", group: "Close" },
       { label: "Journals", href: "/leases/journals", icon: "journals", group: "Close" },
       { label: "Reports", href: "/leases/reports", icon: "reports", group: "Reporting" },

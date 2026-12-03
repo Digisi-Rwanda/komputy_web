@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import { Imports } from "@/components/komputy/leases/imports";
-import { LeasesHeader } from "@/components/komputy/leases/leases-header";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Imports" };
-
-// LC-02.
+// LC-02 moved into New lease (import flow); history lives there.
 export default function ImportsPage() {
-  return <LeasesHeader title="Imports" description="Bulk create leases from Excel or CSV. Rows land as drafts."><Imports /></LeasesHeader>;
+  redirect("/leases/new?mode=import");
 }

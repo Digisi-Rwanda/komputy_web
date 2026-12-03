@@ -59,7 +59,7 @@ export function LeasesOverview({ state: preview }: { state?: string }) {
         <div className="flex gap-2">
           <LinkButton href="/leases/new">New lease</LinkButton>
           <LinkButton
-            href="/leases/imports"
+            href="/leases/new?mode=import"
             variant="secondary"
             icon={<Upload className="size-4" />}
           >
@@ -112,7 +112,7 @@ export function LeasesOverview({ state: preview }: { state?: string }) {
             "negative",
             "Needs fixing",
             "",
-            "/leases/imports",
+            "/leases/new?mode=import",
           ] as [string, string, Tone, string, string, string],
       ),
   ].slice(0, 8);

@@ -35,7 +35,7 @@ export function keysFor(type: string, d: Data): (readonly unknown[])[] {
 const TYPES = [
   "notifications.new", "ecl.run.progress", "ecl.validation.updated", "ecl.run.computed", "ecl.run.failed",
   "ecl.run.pd_preview_ready", "ecl.run.uploads_ready", "ecl.run.workbooks_ready", "ecl.report.ready", "ecl.bundle.ready",
-  "leases.import.parsed", "leases.import.validated", "leases.import.progress", "leases.import.committed", "leases.close.generated", "leases.report.ready",
+  "leases.import.parsed", "leases.import.validated", "leases.import.progress", "leases.import.committed", "leases.close.generated", "leases.intake", "leases.report.ready",
   "platform.support.updated",
 ];
 

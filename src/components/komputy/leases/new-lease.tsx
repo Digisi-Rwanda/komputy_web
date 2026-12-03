@@ -25,7 +25,7 @@ import { ToggleGroup } from "@/components/ui/toggle-group";
 import { api } from "@/lib/api/client";
 import { termMonths, type Frequency } from "@/lib/lease";
 import { moneyFromDecimal as money, percentFromDecimal } from "@/lib/format";
-import { pctToRatio, useCounterparties, useSuggestedRate, type Calc, type ScheduleRow } from "@/lib/leases/register";
+import { pctToRatio, useCounterparties, useSuggestedRate, type Calc, type LeaseDetail, type ScheduleRow } from "@/lib/leases/register";
 import { reviewersOf, useLeasesSetup } from "@/lib/leases/setup";
 import { qk } from "@/lib/query/keys";
 import { cn } from "@/lib/utils";
@@ -87,11 +87,51 @@ const INIT = {
   id: "",
   rev: 0,
   code: "",
+  /** Version terms/assessment a prefilled draft arrived with; kept under the form's values so autosave doesn't drop step rents or option details. */
+  prior: null as null | { terms: Record<string, unknown>; assessment: Record<string, unknown> },
 };
 // The draft survives step-to-step navigation (each step is a route) until submitted.
 let DRAFT: typeof INIT | null = null;
 let SUBMITTED: string | null = null;
 let CALC: Calc | null = null;
+/** Field sources of a draft created from lease intake (contract or sheet). */
+let SRC: NonNullable<LeaseDetail["intakeSource"]> | null = null;
+type Rec = Record<string, unknown>;
+const str = (x: unknown) => (x == null ? "" : String(x));
+
+/** Prime the wizard with a draft created by lease intake (POST intake/items/:id/draft). */
+export function primeDraft(d: LeaseDetail) {
+  const ver = [...d.versions].sort((a, b) => b.n - a.n)[0];
+  const t = (ver?.terms ?? {}) as Rec, a = (ver?.assessment ?? {}) as Rec, rule = (t.paymentRule ?? {}) as Rec;
+  const opts = (a.options ?? []) as Rec[], ex = str(a.exemption), rate = ver?.rate;
+  const manual = rate?.source === "override" && rate.value;
+  SRC = d.intakeSource ?? null;
+  SUBMITTED = null;
+  CALC = null;
+  DRAFT = {
+    ...INIT,
+    id: d.id, rev: d.rev, code: d.code, name: d.name, counterparty: d.counterparty, cls: d.assetClass || INIT.cls, location: d.location, ref: d.costCentre ?? "",
+    start: str(t.commencementDate), end: str(t.endDate), payment: str(rule.amount), frequency: (["annual", "quarterly", "monthly"].includes(str(rule.frequency)) ? rule.frequency : INIT.frequency) as Frequency,
+    timing: rule.timing === "advance" ? "advance" : "arrears", idc: str(t.initialDirectCosts).replace(/^0$/, ""), incentives: str(t.incentivesReceived).replace(/^0$/, ""), restoration: str(t.restorationEstimate).replace(/^0$/, ""),
+    rateMode: manual ? "manual" : "curve", override: manual ? String(Number(rate.value) * 100) : "", justification: manual ? str(rate.reason) : "",
+    renewal: opts.some((o) => (o.kind ?? o.type) === "extension" || o.type === "renewal"), termination: opts.some((o) => (o.kind ?? o.type) === "termination"), purchase: Boolean((a.purchaseOption as Rec | undefined)?.exists),
+    judgements: { ...INIT.judgements, renewal: opts.some((o) => ((o.kind ?? o.type) === "extension" || o.type === "renewal") && o.reasonablyCertain) ? "yes" : "no", short: ex === "short-term" ? "yes" : "no", low: ex === "low-value" ? "yes" : "no" },
+    rationale: str(a.termRationale), dupDismissed: true, prior: { terms: t, assessment: a },
+  };
+}
+// Wizard field -> intake FieldKey, for the "from contract p.N" chips.
+const SRC_KEY: Record<string, string> = {
+  name: "name", counterparty: "lessor", cls: "asset_class", location: "location", ref: "cost_centre", start: "commencement_date", end: "end_date", payment: "payments",
+  frequency: "frequency", timing: "timing", idc: "initial_direct_costs", incentives: "incentives", restoration: "restoration_estimate", override: "discount_rate_pct",
+};
+function SrcChip({ k }: { k: string }) {
+  const f = SRC?.fields[SRC_KEY[k] ?? k];
+  if (!f || f.source === "user") return null;
+  const text = f.source === "sheet" ? "from spreadsheet" : f.page ? `from contract p.${f.page}` : "from contract";
+  return <span title={f.quote} className="ml-1.5 inline-flex items-center rounded-full bg-brand-50 px-1.5 py-px text-[10px] font-medium text-brand-800 ring-1 ring-brand-600/15">{text}</span>;
+}
+/** Field label with its intake source chip. */
+const lb = (label: string, k: string) => <>{label}<SrcChip k={k} /></>;
 const num = (s: string) => (s.trim() === "" ? 0 : Number(s.replace(/,/g, "")));
 const dec = (s: string) => s.replace(/,/g, "").trim() || "0";
 const c = (x: string | number) => Math.round(Number(x) * 100);
@@ -126,25 +166,29 @@ const JUDGEMENTS: [string, string, string][] = [
 /** Version payload from the form (decimals stay strings). */
 const versionOf = (v: typeof INIT, curve?: string) => {
   const exemption = v.judgements.short === "yes" ? "short-term" : v.judgements.low === "yes" ? "low-value" : "none";
+  const pt = v.prior?.terms ?? {}, pa = v.prior?.assessment ?? {}, popts = (pa.options ?? []) as Rec[];
   return {
     terms: {
+      ...pt,
       commencementDate: v.start,
       endDate: v.end,
-      manualLines: [],
+      manualLines: (pt.manualLines as unknown[] | undefined) ?? [],
       nonLeasePerPayment: "0",
       separateNonLease: true,
       prepaidBeforeCommencement: "0",
       initialDirectCosts: dec(v.idc),
       incentivesReceived: dec(v.incentives),
       restorationEstimate: dec(v.restoration),
-      paymentRule: { amount: v.payment.replace(/,/g, "").trim(), frequency: v.frequency, timing: v.timing, escalation: { type: "none" }, rentFreeMonths: 0 },
+      paymentRule: { ...(pt.paymentRule as Rec | undefined), amount: v.payment.replace(/,/g, "").trim(), frequency: v.frequency, timing: v.timing, escalation: (pt.paymentRule as Rec | undefined)?.escalation ?? { type: "none" }, rentFreeMonths: (pt.paymentRule as Rec | undefined)?.rentFreeMonths ?? 0 },
     },
     assessment: {
+      ...pa,
       identifiedAsset: v.judgements.identified === "yes",
       rightToControl: v.judgements.direct === "yes",
       exemption,
       exemptionRationale: exemption === "none" ? "" : v.rationale.trim(),
-      options: [
+      // Options that came with the draft carry dates and prices the toggles can't express; keep them unless the user switched them all off.
+      options: popts.length && (v.renewal || v.termination) ? popts.map((o) => ({ ...o, reasonablyCertain: (o.kind ?? o.type) === "termination" ? Boolean(o.reasonablyCertain) : v.judgements.renewal === "yes", rationale: v.rationale.trim() })) : [
         ...(v.renewal ? [{ type: "renewal", reasonablyCertain: v.judgements.renewal === "yes", rationale: v.rationale.trim() }] : []),
         ...(v.termination ? [{ type: "termination", reasonablyCertain: false, rationale: v.rationale.trim() }] : []),
       ],
@@ -188,6 +232,12 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
   const overrideOk =
     v.rateMode !== "manual" ||
     (override > 0 && v.justification.trim().length >= 10);
+  // Step rents: paymentRule.amountSteps from their start date; one-off dated payments: manualLines.
+  const lines = [
+    ...(((v.prior?.terms.paymentRule as Rec | undefined)?.amountSteps ?? []) as Rec[]).map((x) => ({ date: x.from, amount: x.amount, kind: "From" })),
+    ...((v.prior?.terms.manualLines ?? []) as Rec[]).map((x) => ({ date: x.date, amount: x.amount, kind: "One-off" })),
+  ];
+  const priorOpts = ((v.prior?.assessment.options ?? []) as Rec[]);
   const go = (n: number) => router.push(`/leases/new/${LEASE_STEPS[n]}`);
 
   // One write at a time: every PATCH / calculate needs the latest rev.
@@ -301,6 +351,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
     DRAFT = null;
     SUBMITTED = null;
     CALC = null;
+    SRC = null;
     setV(INIT);
     setCalc(null);
     setSubmitted(null);
@@ -401,7 +452,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
             <>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
-                  label="Lease name"
+                  label={lb("Lease name", "name")}
                   id="nl-name"
                   className="sm:col-span-2"
                 >
@@ -417,7 +468,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                   </Select>
                 </Field>
                 <Field
-                  label="Counterparty"
+                  label={lb("Counterparty", "counterparty")}
                   id="nl-cp"
                   help="Pick an existing lessor or type a new one"
                 >
@@ -436,7 +487,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                     <option key={k.id} value={k.name} />
                   ))}
                 </datalist>
-                <Field label="Asset class" id="nl-cls">
+                <Field label={lb("Asset class", "cls")} id="nl-cls">
                   <Select
                     id="nl-cls"
                     value={v.cls}
@@ -447,7 +498,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Cost centre / contract reference" id="nl-ref">
+                <Field label={lb("Cost centre / contract reference", "ref")} id="nl-ref">
                   <Input
                     id="nl-ref"
                     value={v.ref}
@@ -455,7 +506,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                     onChange={(e) => set({ ref: e.target.value })}
                   />
                 </Field>
-                <Field label="Location" id="nl-loc" className="sm:col-span-2">
+                <Field label={lb("Location", "location")} id="nl-loc" className="sm:col-span-2">
                   <Input
                     id="nl-loc"
                     value={v.location}
@@ -465,11 +516,13 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                   />
                 </Field>
               </div>
-              <p className="flex items-center gap-2 rounded-lg border border-border-subtle bg-bg-muted px-4 py-3 text-sm text-content-subtle">
-                <FileText className="size-4" />
-                Attach the signed contract from the lease&apos;s Documents tab
-                after submitting.
-              </p>
+              {!SRC && (
+                <p className="flex items-center gap-2 rounded-lg border border-border-subtle bg-bg-muted px-4 py-3 text-sm text-content-subtle">
+                  <FileText className="size-4" />
+                  Attach the signed contract from the lease&apos;s Documents tab
+                  after submitting.
+                </p>
+              )}
               {dup && (
                 <Banner
                   variant="warning"
@@ -505,7 +558,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
           {step === "terms" && (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Commencement date" id="nl-start">
+                <Field label={lb("Commencement date", "start")} id="nl-start">
                   <Input
                     id="nl-start"
                     type="date"
@@ -514,7 +567,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                   />
                 </Field>
                 <Field
-                  label="End date"
+                  label={lb("End date", "end")}
                   id="nl-end"
                   error={
                     v.start && v.end && !datesOk
@@ -582,7 +635,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
               />
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
-                  label={`Amount · ${currency}`}
+                  label={lb(`Amount · ${currency}`, "payment")}
                   id="nl-amt"
                   error={
                     v.payment && !(payment > 0)
@@ -597,7 +650,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                     onChange={(e) => set({ payment: e.target.value })}
                   />
                 </Field>
-                <Field label="Frequency" id="nl-freq">
+                <Field label={lb("Frequency", "frequency")} id="nl-freq">
                   <Select
                     id="nl-freq"
                     value={v.frequency}
@@ -610,7 +663,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                     <option value="monthly">Monthly</option>
                   </Select>
                 </Field>
-                <Field label="Initial direct costs" id="nl-idc">
+                <Field label={lb("Initial direct costs", "idc")} id="nl-idc">
                   <Input
                     id="nl-idc"
                     inputMode="decimal"
@@ -618,7 +671,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                     onChange={(e) => set({ idc: e.target.value })}
                   />
                 </Field>
-                <Field label="Incentives received" id="nl-inc">
+                <Field label={lb("Incentives received", "incentives")} id="nl-inc">
                   <Input
                     id="nl-inc"
                     inputMode="decimal"
@@ -626,7 +679,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                     onChange={(e) => set({ incentives: e.target.value })}
                   />
                 </Field>
-                <Field label="Restoration provision" id="nl-res">
+                <Field label={lb("Restoration provision", "restoration")} id="nl-res">
                   <Input
                     id="nl-res"
                     inputMode="decimal"
@@ -663,6 +716,15 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                   </label>
                 ))}
               </RadioGroup>
+              {lines.length > 0 && (
+                <DataGrid
+                  className="[&_table]:min-w-[280px]"
+                  caption="Payment steps from the contract"
+                  head={["Type", "Date", `Amount · ${currency}`]}
+                  right={[2]}
+                  rows={lines.map((l) => [l.kind, str(l.date), money(str(l.amount))])}
+                />
+              )}
               {calc && (
                 <DataGrid
                   className="w-fit [&_table]:min-w-[280px]"
@@ -733,7 +795,7 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
               {v.rateMode === "manual" && (
                 <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
                   <Field
-                    label="Rate (%)"
+                    label={lb("Rate (%)", "override")}
                     id="nl-rate"
                     error={
                       override > 0 && override < 0.01
@@ -795,6 +857,13 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
                   />
                 </div>
               ))}
+              {priorOpts.length > 0 && (
+                <DataGrid
+                  caption="Options in the contract"
+                  head={["Option", "Exercise from", "Exercise to", "New end date", "Price"]}
+                  rows={priorOpts.map((o) => [str(o.kind ?? o.type), str(o.exerciseFrom) || "Not set", str(o.exerciseTo) || "Not set", str(o.newEndDate) || "Not set", o.price ? money(str(o.price)) : "Not set"])}
+                />
+              )}
               {(exempt || v.renewal || v.termination || v.purchase) && (
                 <Field label="Rationale (shown to the reviewer)" id="nl-rat" help="Why the exemption or option assessment applies">
                   <Textarea id="nl-rat" value={v.rationale} maxLength={2000} onChange={(e) => set({ rationale: e.target.value })} />

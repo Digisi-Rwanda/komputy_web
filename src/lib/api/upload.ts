@@ -80,3 +80,13 @@ export async function uploadLeaseDocument<T = unknown>(leaseId: string, file: Fi
   const u = await api.post<LeasesUpload>(`/leases/register/${leaseId}/documents`, await leasesBody(file));
   return api.post<T>(`/leases/register/${leaseId}/documents/complete`, await leasesPut(file, u, o));
 }
+
+/** Lease intake: POST /leases/intake (all files) → PUT each → POST /leases/intake/:code/complete. Returns the batch code. */
+export async function uploadLeasesIntake(kind: "sheet" | "documents", files: File[], onProgress?: (i: number, f: number) => void, signal?: AbortSignal) {
+  const c = await api.post<{ code: string; uploads: (LeasesUpload & { name: string })[] }>("/leases/intake", { kind, files: await Promise.all(files.map(leasesBody)) });
+  const done = [];
+  // Sequential keeps 200 scans from saturating the connection; per-file progress shows it moving.
+  for (let i = 0; i < files.length; i++) done.push(await leasesPut(files[i], c.uploads[i], { onProgress: (f) => onProgress?.(i, f), signal }));
+  await api.post(`/leases/intake/${c.code}/complete`, { files: done.map((d, i) => ({ ...d, uploadId: c.uploads[i].uploadId })) });
+  return c.code;
+}
