@@ -236,7 +236,7 @@ const config: Config = {
         white: "#F2F8FB",
         black: "#0B2D4D",
         "pure-white": "#FFFFFF",
-        scrim: "#020C17",
+        scrim: "#061A2E",
         navy: { 50: "#F3F7FA", 100: "#E4ECF2", 200: "#C9D6E2", 300: "#9DB0C2", 400: "#6B8299", 500: "#46607A", 600: "#24527D", 700: "#1A4670", 800: "#123B60", 850: "#0F3557", 900: "#0B2D4D", 950: "#082440", 975: "#061A2E" },
         mint: { 50: "#F4FAF9", 100: "#E6F7F5", 200: "#D5E6E4", 250: "#D3EAE6", 300: "#B9D3D0", 400: "#A7CDC8" },
         brand: { 50: "#F0FDFA", 100: "#CCFBF1", 200: "#99F6E4", 300: "#5EEAD4", 400: "#2DD4BF", 500: "#14B8A6", 600: "#0D9488", 700: "#0F766E", 800: "#115E59", 900: "#134E4A", 950: "#042F2E", DEFAULT: "#0D9488" },
@@ -288,6 +288,13 @@ const config: Config = {
       },
       dropShadow: {
         "card-hover": ["0 2px 4px #222A350d"],
+      },
+      // App surfaces (same language as the site): long, soft, navy tinted. The only shadows the app should use.
+      boxShadow: {
+        card: "0 1px 2px rgba(11,45,77,0.04), 0 12px 32px -20px rgba(11,45,77,0.22)",
+        "card-hover": "0 2px 4px rgba(11,45,77,0.05), 0 22px 44px -22px rgba(11,45,77,0.32)",
+        pop: "0 2px 6px rgba(11,45,77,0.06), 0 24px 48px -16px rgba(11,45,77,0.28)",
+        overlay: "0 4px 12px rgba(11,45,77,0.08), 0 40px 80px -24px rgba(11,45,77,0.42)",
       },
     },
   },

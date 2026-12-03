@@ -1,22 +1,22 @@
 :root,
 .light {
-  /* Komputy light theme: ice blue ground, white cards, Komputy Navy text, teal accent. */
+  /* Komputy light theme (matches the site): mint ground, white cards, Komputy Navy ink, teal accent. */
   --bg-default: 255 255 255;   /* cards, panels */
-  --bg-muted: 242 248 251;     /* #F2F8FB page ground (ice) */
-  --bg-subtle: 234 243 248;    /* #EAF3F8 hover, wells */
-  --bg-emphasis: 213 229 238;  /* #D5E5EE selected */
+  --bg-muted: 244 250 249;     /* #F4FAF9 mint-50 page ground */
+  --bg-subtle: 236 246 244;    /* #ECF6F4 hover, wells (between mint-50 and mint-100) */
+  --bg-emphasis: 213 230 228;  /* #D5E6E4 mint-200 selected */
   --bg-inverted: 11 45 77;     /* #0B2D4D navy: primary buttons, tooltips */
 
-  --bg-info: 219 234 254;
-  --bg-success: 204 251 241;
-  --bg-attention: 255 237 213;
-  --bg-warning: 254 249 195;
-  --bg-error: 254 226 226;
+  --bg-info: 232 241 251;
+  --bg-success: 230 247 245;
+  --bg-attention: 255 243 230;
+  --bg-warning: 253 245 220;
+  --bg-error: 253 236 236;
 
-  --border-emphasis: 127 150 171;
-  --border-default: 201 218 230;
-  --border-muted: 234 243 248;
-  --border-subtle: 220 232 239;
+  --border-emphasis: 125 156 160;
+  --border-default: 198 218 214;
+  --border-muted: 234 244 242;
+  --border-subtle: 220 234 231;
 
   --content-inverted: 255 255 255;
   --content-muted: 127 150 171;
@@ -36,9 +36,9 @@
   color-scheme: dark;
   /* Komputy Navy theme (Platform Blueprint v1.0): navy ground, white text, teal accent. */
   --bg-default: 11 45 77;      /* #0B2D4D Komputy Navy: cards and panels */
-  --bg-muted: 8 36 64;         /* #082440 deeper navy: page ground */
+  --bg-muted: 6 26 46;         /* #061A2E deepest navy: page ground */
   --bg-subtle: 15 53 87;       /* #0F3557 hover, wells */
-  --bg-emphasis: 26 70 112;    /* #1A4670 selected, pressed */
+  --bg-emphasis: 17 74 92;     /* #114A5C teal tinted navy: selected, pressed */
   --bg-inverted: 244 250 249;  /* #F4FAF9 mint white: primary buttons, tooltips */
 
   --bg-info: 23 52 96;
