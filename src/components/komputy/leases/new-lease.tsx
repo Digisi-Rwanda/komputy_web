@@ -356,14 +356,19 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
     setCalc(null);
     setSubmitted(null);
   };
+  // typed but not yet saved as a draft (drafts save after the contract step): confirm before the back arrow drops it
+  const unsaved = v !== INIT && !v.code;
   const shell = (children: ReactNode) => (
     <PageShell
       title={v.name || "New lease"}
       breadcrumbs={[
         { name: "Lease Accounting", href: "/leases" },
-        { name: "New lease" },
+        { name: "New lease", href: "/leases/new" },
+        { name: "Enter manually" },
       ]}
+      back={{ href: "/leases/new", label: "New lease" }}
     >
+      <LeaveGuard when={unsaved} />
       {children}
     </PageShell>
   );
@@ -1116,4 +1121,20 @@ export function NewLease({ step }: { step: (typeof LEASE_STEPS)[number] }) {
       </div>
     </div>,
   );
+}
+
+
+/** Asks before the page back arrow leaves a lease that has typed values but no saved draft yet. */
+function LeaveGuard({ when }: { when: boolean }) {
+  useEffect(() => {
+    if (!when) return;
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.('a[aria-label^="Back to"]');
+      // shortcut: native confirm, swap for the house modal if this guard spreads to other screens
+      if (a && !window.confirm("Leave this lease? What you typed on this step is not saved yet.")) { e.preventDefault(); e.stopPropagation(); }
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [when]);
+  return null;
 }

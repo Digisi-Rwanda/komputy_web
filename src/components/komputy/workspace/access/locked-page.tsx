@@ -1,6 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
+import Link from "next/link";
+
+import { Check, ArrowLeft } from "lucide-react";
 import { LockedActions } from "@/components/komputy/workspace/access/locked-actions";
 import { LockedPreview } from "@/components/komputy/workspace/access/locked-preview";
 import { LOCKED_COPY, TRIAL_TERMS } from "@/data/locked-copy";
@@ -27,6 +29,10 @@ export function LockedPage({ id, asMember, requested }: { id: ServiceId; asMembe
   return (
     <section aria-labelledby="locked-title" className="mx-auto flex w-full max-w-[880px] flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12">
       <div className="flex flex-col gap-3">
+        <Link href="/hub" aria-label="Back to Product Hub" className="group/back text-content-subtle hover:text-content-emphasis inline-flex w-fit items-center gap-2.5 rounded-full text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+          <span className="bg-bg-default flex size-9 items-center justify-center rounded-full shadow-card ring-1 ring-navy-900/10"><ArrowLeft className="size-[18px] transition-transform motion-safe:group-hover/back:-translate-x-0.5" aria-hidden /></span>
+          Product Hub
+        </Link>
         <p className="text-brand-700 text-xs font-medium uppercase tracking-wide">{c.eyebrow}</p>
         <h1 id="locked-title" className="text-content-emphasis font-display text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{c.title}</h1>
         <p className="text-content-subtle text-base">{c.sub}</p>

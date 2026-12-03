@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Check, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { usePathname } from "next/navigation";
 import { PageHeader } from "@/components/blocks/app-shell/page-header";
+import { backFor } from "@/lib/nav";
 import { nextLink } from "@/components/komputy/shared/next-link";
 import { ToneBadge } from "@/components/komputy/shared/tone-badge";
 import { Button } from "@/components/ui/button";
@@ -217,6 +219,7 @@ export function WizardShell({
   return (
     <div className="mx-auto flex w-full max-w-screen-xl flex-col gap-6 px-4 pb-6 pt-6 sm:px-6 lg:px-8 lg:pt-8">
       <PageHeader
+        {...backProps(usePathname())}
         breadcrumbs={[
           { name: "Expected Credit Loss", href: "/ecl" },
           { name: "Runs", href: "/ecl/runs" },
@@ -279,3 +282,6 @@ export const DesktopOnlyNote = () => (
     approve here.
   </p>
 );
+
+
+const backProps = (path: string) => { const b = backFor(path); return { backHref: b?.href, backLabel: b?.label }; };

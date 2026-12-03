@@ -2,7 +2,9 @@
 
 import type { ReactNode } from "react";
 import { Download, Plus } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { PageHeader } from "@/components/blocks/app-shell/page-header";
+import { backFor } from "@/lib/nav";
 import { PageNavTabs } from "@/components/blocks/app-shell/page-nav-tabs";
 import { nextLink } from "@/components/komputy/shared/next-link";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -53,6 +55,7 @@ export function EclHeader({
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
+        {...backProps(usePathname())}
         title={
           <span className="flex flex-wrap items-center gap-2">
             {title}
@@ -83,3 +86,6 @@ export function EclPage({
     </div>
   );
 }
+
+
+const backProps = (path: string) => { const b = backFor(path); return { backHref: b?.href, backLabel: b?.label }; };

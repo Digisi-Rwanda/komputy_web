@@ -89,3 +89,24 @@ export function crumbsFor(path: string): { label: string; href?: string }[] {
     return { label, href: i < parts.length - 1 ? href : undefined };
   });
 }
+
+/**
+ * Parent screen for the back arrow, from the path alone (works after refresh and on shared links).
+ * Top-level destinations (sidebar items) return undefined: no arrow there.
+ */
+export function backFor(path: string): { href: string; label: string } | undefined {
+  const rules: [RegExp, string, string][] = [
+    [/^\/leases\/new\/.+/, "/leases/new", "New lease"],
+    [/^\/leases\/register\/[^/]+/, "/leases/register", "Register"],
+    [/^\/ecl\/runs\/new(\/|$)/, "/ecl/runs", "Runs"],
+    [/^\/ecl\/runs\/[^/]+/, "/ecl/runs", "Runs"],
+    [/^\/ecl\/compare$/, "/ecl/runs", "Runs"],
+    [/^\/ecl\/sample$/, "/ecl", "Expected Credit Loss"],
+    [/^\/locked\/[^/]+$/, "/hub", "Product Hub"],
+    [/^\/account(\/|$)/, "/hub", "Product Hub"],
+    [/^\/(notifications|activity)$/, "/hub", "Product Hub"],
+    [/^\/platform\/workspaces\/[^/]+/, "/platform/workspaces", "Workspaces"],
+  ];
+  const r = rules.find(([re]) => re.test(path));
+  return r ? { href: r[1], label: r[2] } : undefined;
+}

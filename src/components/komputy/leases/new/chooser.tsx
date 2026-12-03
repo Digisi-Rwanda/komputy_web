@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { ArrowRight, FileSpreadsheet, FileText, PenLine } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/komputy/shared/page-shell";
+import { showCode } from "@/lib/code";
 import { openUrl } from "@/lib/leases/reports";
 import { intakeDownload } from "@/lib/leases/intake";
 import { useLease } from "@/lib/leases/register";
@@ -31,10 +32,32 @@ function Tile({ Icon, tint }: { Icon: (typeof CARDS)[number]["Icon"]; tint: stri
 }
 
 export const intakeShell = (title: string, children: ReactNode, description?: ReactNode) => (
-  <PageShell title={title} description={description} breadcrumbs={[{ name: "Lease Accounting", href: "/leases" }, { name: "New lease", href: "/leases/new" }, ...(title === "New lease" ? [] : [{ name: title }])]}>
-    {children}
-  </PageShell>
+  <IntakeShell title={title} description={description}>{children}</IntakeShell>
 );
+
+const MODE_NAME: Record<string, string> = { contracts: "Upload contracts", import: "Import a spreadsheet", manual: "Enter manually" };
+
+/** Intake frame: the back arrow and breadcrumb follow the query state (mode, then batch, then item), one level up at a time. */
+function IntakeShell({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
+  const sp = useSearchParams();
+  const mode = sp.get("mode"), code = sp.get("code"), item = sp.get("item");
+  const at = (keep: Record<string, string | null>) => {
+    const q = new URLSearchParams(Object.entries(keep).filter(([, v]) => v) as [string, string][]).toString();
+    return `/leases/new${q ? `?${q}` : ""}`;
+  };
+  const crumbs: { name: string; href?: string }[] = [{ name: "Lease Accounting", href: "/leases" }, { name: "New lease", href: "/leases/new" }];
+  if (mode && MODE_NAME[mode]) crumbs.push({ name: MODE_NAME[mode], href: at({ mode }) });
+  if (code) crumbs.push({ name: `Batch ${showCode(code)}`, href: at({ mode, code, step: "review" }) });
+  if (item) crumbs.push({ name: "Lease" });
+  crumbs[crumbs.length - 1] = { name: crumbs[crumbs.length - 1].name };
+  const parent = crumbs.length > 2 ? crumbs[crumbs.length - 2] : undefined;
+  const back = parent?.href ? { href: parent.href, label: parent.name } : title === "New lease" ? false : { href: "/leases/new", label: "New lease" };
+  return (
+    <PageShell title={title} description={description} breadcrumbs={title === "New lease" ? crumbs.slice(0, 2).map((c, i) => (i === 1 ? { name: c.name } : c)) : crumbs} back={back}>
+      {children}
+    </PageShell>
+  );
+}
 
 /** /leases/new: chooser, or ?mode=manual|contracts|import, or ?draft=<leaseId>&step=N to resume a prefilled draft. */
 export function NewLeaseEntry() {

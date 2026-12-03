@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { AuthBack } from "./auth-back";
 
 type Tone = "brand" | "positive" | "warning" | "negative";
 const TONES: Record<Tone, string> = {
@@ -13,6 +14,7 @@ const TONES: Record<Tone, string> = {
 export function AuthCard({ title, sub, icon, tone = "brand", wide, children, className }: { title: ReactNode; sub?: ReactNode; icon?: ReactNode; tone?: Tone; wide?: boolean; children?: ReactNode; className?: string }) {
   return (
     <section className={cn("w-full", wide ? "max-w-[560px]" : "max-w-[440px]", className)}>
+      <AuthBack />
       {icon && <span className={cn("mx-auto mb-6 flex size-14 items-center justify-center rounded-2xl border [&_svg]:size-6", TONES[tone])}>{icon}</span>}
       <div className="mb-8 text-center">
         <h1 className="font-display text-balance text-[clamp(1.85rem,1.4rem+1.2vw,2.5rem)] font-medium leading-[1.1] tracking-[-0.02em] text-navy-900">{title}</h1>

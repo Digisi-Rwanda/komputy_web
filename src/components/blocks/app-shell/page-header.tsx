@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { NavLink, focusRing, type RenderLink } from "./shared";
 
@@ -14,6 +14,8 @@ export interface PageHeaderProps
   breadcrumbs?: Breadcrumb[];
   /** Renders a back arrow before the title. */
   backHref?: string;
+  /** Name of the back target, for the label ("Back to Register"). */
+  backLabel?: string;
   /** Leading slot before the title, e.g. the mobile nav trigger. */
   leading?: ReactNode;
   renderLink?: RenderLink;
@@ -27,6 +29,7 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
       actions,
       breadcrumbs,
       backHref,
+      backLabel,
       leading,
       renderLink,
       className,
@@ -43,7 +46,7 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
         <nav aria-label="Breadcrumb">
           <ol className="text-content-subtle flex flex-wrap items-center gap-1 text-sm">
             {breadcrumbs.map((b, i) => (
-              <li key={i} className="flex items-center gap-1">
+              <li key={i} className={cn("flex items-center gap-1", i < breadcrumbs.length - 2 && "max-sm:hidden")}>
                 {i > 0 && <ChevronRight aria-hidden className="size-3.5" />}
                 {b.href ? (
                   <NavLink
@@ -64,19 +67,20 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
         </nav>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-3">
           {leading}
           {backHref && (
             <NavLink
               href={backHref}
               renderLink={renderLink}
-              aria-label="Back"
+              aria-label={backLabel ? `Back to ${backLabel}` : "Back"}
+              title={backLabel ? `Back to ${backLabel}` : "Back"}
               className={cn(
-                "text-content-subtle hover:bg-bg-muted hover:text-content-emphasis -ml-1 rounded-lg p-1 transition-colors",
+                "group/back bg-bg-default text-content-default hover:text-content-emphasis hover:shadow-card-hover flex size-9 shrink-0 items-center justify-center rounded-full shadow-card ring-1 ring-navy-900/10 transition-[box-shadow,color] duration-150",
                 focusRing,
               )}
             >
-              <ChevronLeft className="size-5" />
+              <ArrowLeft className="size-[18px] transition-transform duration-150 motion-safe:group-hover/back:-translate-x-0.5" />
             </NavLink>
           )}
           <h1 className="font-display text-content-emphasis min-w-0 truncate text-[clamp(1.4rem,1.15rem+0.7vw,1.8rem)] font-medium leading-tight tracking-[-0.015em]">
