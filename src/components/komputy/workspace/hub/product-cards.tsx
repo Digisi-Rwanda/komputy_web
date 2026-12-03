@@ -8,16 +8,40 @@ import { compact } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Entitlement, Run, ServiceId, ServiceState } from "@/types/domain";
 
-const board = "group relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-[20px] bg-bg-default p-5 shadow-card ring-1 ring-navy-900/5 transition-shadow hover:shadow-card-hover motion-reduce:transition-none";
+// Per product tint: soft card wash, accent for the illustration and icon chip.
+const TINT: Record<ServiceId, { bg: string; ink: string; chip: string }> = {
+  ecl: { bg: "bg-[linear-gradient(160deg,#E6F7F3_0%,#F6FCFA_60%)]", ink: "text-brand-600", chip: "bg-white/80 text-brand-800" },
+  leases: { bg: "bg-[linear-gradient(160deg,#E8F0FD_0%,#F7FAFE_60%)]", ink: "text-blue-600", chip: "bg-white/80 text-blue-800" },
+  "credit-score": { bg: "bg-[linear-gradient(160deg,#FDF3E2_0%,#FFFBF4_60%)]", ink: "text-amber-500", chip: "bg-white/80 text-amber-800" },
+  ifrs17: { bg: "bg-[linear-gradient(160deg,#EEF0FF_0%,#F9F9FF_60%)]", ink: "text-[#5B5BD6]", chip: "bg-white/80 text-[#4343B0]" },
+};
 
-function Head({ id, e }: { id: ServiceId; e: { state: ServiceState } }) {
+const board = (id: ServiceId) => cn("group relative isolate flex min-w-0 flex-col gap-4 overflow-hidden rounded-[24px] p-5 shadow-card ring-1 ring-navy-900/5 transition-[box-shadow,transform] duration-200 hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none sm:p-6 lg:min-h-[16.5rem]", TINT[id].bg);
+
+/** Quiet decorative graphic in the card corner, one motif per product. */
+function Art({ id }: { id: ServiceId }) {
+  const shapes = {
+    ecl: <><rect x="20" y="70" width="18" height="50" rx="5" /><rect x="46" y="45" width="18" height="75" rx="5" /><rect x="72" y="20" width="18" height="100" rx="5" opacity=".6" /></>,
+    leases: <><rect x="18" y="30" width="80" height="90" rx="10" opacity=".5" /><rect x="34" y="48" width="16" height="16" rx="3" /><rect x="66" y="48" width="16" height="16" rx="3" /><rect x="34" y="78" width="16" height="16" rx="3" /><rect x="66" y="78" width="16" height="42" rx="3" /></>,
+    "credit-score": <><path d="M14 104 A46 46 0 0 1 106 104" fill="none" stroke="currentColor" strokeWidth="14" strokeLinecap="round" opacity=".4" /><path d="M14 104 A46 46 0 0 1 84 64" fill="none" stroke="currentColor" strokeWidth="14" strokeLinecap="round" /><circle cx="60" cy="104" r="8" /></>,
+    ifrs17: <><path d="M60 10 L104 28 V64 C104 92 84 110 60 118 C36 110 16 92 16 64 V28 Z" opacity=".45" /><path d="M42 64 L56 78 L82 50" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" /></>,
+  }[id];
+  return (
+    <svg aria-hidden viewBox="0 0 120 124" fill="currentColor" className={cn("pointer-events-none absolute -bottom-2 -right-2 -z-10 size-24 opacity-[0.16] transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none sm:size-32", TINT[id].ink)}>
+      {shapes}
+    </svg>
+  );
+}
+
+function Head({ id, e, eyebrow }: { id: ServiceId; e: { state: ServiceState }; eyebrow: string }) {
   const s = service(id);
   return (
-    <header className="flex items-center gap-3">
-      <ServiceIcon id={id} />
+    <header className="flex items-start gap-3">
+      <ServiceIcon id={id} className={cn("size-11", TINT[id].chip)} />
       <div className="min-w-0 flex-1">
-        <h3 className="text-content-emphasis font-display text-sm font-medium tracking-[-0.01em]">{s.standard}</h3>
-        <p className="text-content-subtle truncate text-sm">{s.name}</p>
+        <p className="text-content-subtle text-xs font-medium">{eyebrow}</p>
+        <h3 className="text-content-emphasis font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{s.standard}</h3>
+        <p className="text-content-default text-sm">{s.name}</p>
       </div>
       <ServiceStateBadge state={e.state} />
     </header>
@@ -29,9 +53,9 @@ const QuotaMeter = ({ e }: { e: Entitlement }) => (e.quota ? <Meter label={`${e.
 /** ECL board card: latest run total, delta, stage mix, quota. */
 export function EclCard({ e, run, sample }: { e: Entitlement; run?: Run; sample?: boolean }) {
   return (
-    <article className={board}>
-      <span aria-hidden className="bg-brand-600 absolute inset-x-0 top-0 h-0.5 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" />
-      <Head id="ecl" e={e} />
+    <article className={board("ecl")}>
+      {/* no corner art here: the metrics already fill this card */}
+      <Head id="ecl" e={e} eyebrow="Your product" />
       {run ? (
         <div className="flex flex-col gap-3">
           <p className="text-content-subtle flex flex-wrap items-center gap-2 text-xs">
@@ -60,9 +84,9 @@ export function EclCard({ e, run, sample }: { e: Entitlement; run?: Run; sample?
 /** Leases board card: liability, ROU, close progress, quota. */
 export function LeasesCard({ e, summary }: { e: Entitlement; summary?: { liability: number; rou: number; close: { label: string; step: number; of: number } } }) {
   return (
-    <article className={board}>
-      <span aria-hidden className="bg-brand-600 absolute inset-x-0 top-0 h-0.5 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" />
-      <Head id="leases" e={e} />
+    <article className={board("leases")}>
+      <Art id="leases" />
+      <Head id="leases" e={e} eyebrow="Your product" />
       {summary ? (
         <div className="flex flex-col gap-3">
           <dl className="grid grid-cols-2 gap-4">
@@ -85,9 +109,10 @@ export function LeasesCard({ e, summary }: { e: Entitlement; summary?: { liabili
 export function MoreCard({ id, state, noRole }: { id: ServiceId; state: ServiceState; noRole?: boolean }) {
   const s = service(id), soon = !s.live;
   return (
-    <article className={cn(board, (soon || noRole) && "bg-bg-muted")}>
-      <Head id={id} e={{ state: soon ? "coming-soon" : noRole ? "locked" : state }} />
-      <p className="text-content-default text-sm">{s.description}</p>
+    <article className={board(id)}>
+      <Art id={id} />
+      <Head id={id} e={{ state: soon ? "coming-soon" : noRole ? "locked" : state }} eyebrow="More from Komputy" />
+      <p className="text-content-default max-w-md text-sm">{s.description}</p>
       <div className="mt-auto flex flex-wrap items-center gap-2">
         {noRole ? <span className="text-content-subtle inline-flex items-center gap-1.5 text-sm"><Lock className="size-3.5" aria-hidden />Ask your administrator</span>
           : <LinkButton href={`/locked/${id}`} text={soon ? "Request interest" : "Request access"} variant={soon ? "secondary" : "primary"} />}

@@ -4,7 +4,8 @@ import { PageShell } from "@/components/komputy/shared/page-shell";
 import { OnboardingChecklist } from "@/components/komputy/onboarding/checklist";
 import { WelcomeModal } from "@/components/komputy/onboarding/welcome-modal";
 import { TourMode } from "@/components/komputy/onboarding/tour";
-import { Section } from "@/components/komputy/workspace/shared/section";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import type React from "react";
 import { AttentionList } from "@/components/komputy/workspace/hub/attention-list";
 import {
   RecentActivity,
@@ -96,57 +97,42 @@ export function ProductHub({
     (a) => canUse(leases.state) || a.service !== "leases",
   );
 
+  // All four products in one grid, the person's own first; everything else sits in quiet collapsed panels below.
   const products = (
-    <>
-      {mine.length > 0 && (
-        <Section title={mine.length > 1 ? "Your products" : "Your product"}>
-          <div
-            className={
-              mine.length > 1 ? "grid gap-4 md:grid-cols-2" : "grid gap-4"
-            }
-          >
-            {mine.includes("ecl") && (
-              <EclCard e={ecl} run={latest} sample={latest?.sample} />
-            )}
-            {mine.includes("leases") && <LeasesHubCard e={leases} />}
-          </div>
-        </Section>
-      )}
-      {more.length > 0 && (
-        <Section title="More from Komputy">
-          <div className="grid gap-4 md:grid-cols-2">
-            {more.map((s) => (
-              <MoreCard key={s.id} {...s} />
-            ))}
-          </div>
-        </Section>
-      )}
-    </>
+    <section aria-label={mine.length > 1 ? "Your products" : "Your product"} className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+      {mine.includes("ecl") && <EclCard e={ecl} run={latest} sample={latest?.sample} />}
+      {mine.includes("leases") && <LeasesHubCard e={leases} />}
+      {more.map((s) => <MoreCard key={s.id} {...s} />)}
+    </section>
   );
 
-  const body = isNew ? (
+  const panel = (value: string, title: string, count: number | undefined, children: React.ReactNode) => (
+    <AccordionItem value={value} className="bg-bg-default/60 ring-1 ring-navy-900/5 data-[state=open]:bg-bg-default">
+      <AccordionTrigger className="text-content-default font-display text-sm font-medium tracking-[-0.01em] sm:text-sm">
+        <span>{title}{count ? <span className="text-content-subtle"> · {count}</span> : null}</span>
+      </AccordionTrigger>
+      <AccordionContent className="motion-reduce:animate-none text-content-default sm:text-sm">
+        <div className="pt-3">{children}</div>
+      </AccordionContent>
+    </AccordionItem>
+  );
+
+  const rest = (
+    <Accordion type="multiple" className="flex flex-col">
+      {panel("setup", "Setup checklist", undefined, <OnboardingChecklist />)}
+      {!isNew && panel("attention", "Needs your attention", att.data ? attention.length : undefined,
+        att.isPending ? <Skeleton className="h-24 w-full" /> : att.isError ? <p className="text-content-subtle text-sm">{att.error.message}</p> : <AttentionList items={attention} />)}
+      {!isNew && panel("activity", "Recent activity", feed.data ? feed.data.pages[0].items.slice(0, 8).length : undefined,
+        feed.isPending ? <Skeleton className="h-48 w-full" /> : feed.isError ? <p className="text-content-subtle text-sm">{feed.error.message}</p> : <RecentActivity events={feed.data.pages[0].items.slice(0, 8)} />)}
+      {!isNew && panel("new", "What's new", undefined, <WhatsNew />)}
+    </Accordion>
+  );
+
+  const body = (
     <div className="flex flex-col gap-8">
-      <FirstRun />
+      {isNew && <FirstRun />}
       {products}
-      <OnboardingChecklist />
-    </div>
-  ) : (
-    <div className="flex flex-col gap-8">
-      {products}
-      <div className="max-md:order-last">
-        <OnboardingChecklist />
-      </div>
-      <Section title="Needs your attention">
-        {att.isPending ? <Skeleton className="h-24 w-full" /> : att.isError ? <p className="text-content-subtle text-sm">{att.error.message}</p> : <AttentionList items={attention} />}
-      </Section>
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-        <Section title="Recent activity">
-          {feed.isPending ? <Skeleton className="h-48 w-full" /> : feed.isError ? <p className="text-content-subtle text-sm">{feed.error.message}</p> : <RecentActivity events={feed.data.pages[0].items.slice(0, 8)} />}
-        </Section>
-        <Section title="What's new">
-          <WhatsNew />
-        </Section>
-      </div>
+      {rest}
     </div>
   );
 
