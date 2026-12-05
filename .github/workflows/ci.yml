@@ -1,0 +1,27 @@
+# Typecheck + lint + layer rules + unit tests + production build (front end only, no database).
+# The Render web service for this repo deploys `main` only after this passes (Auto-Deploy: "After CI checks pass").
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      API_URL: http://localhost:4100 # build-time only; nothing is called
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Naming and punctuation guard: no em/en dashes, no pre-rebrand names"
+        run: |
+          if git grep -nI -e $'\u2014' -e $'\u2013' -e 'Ledgerline' -e 'ECL Platform' -- app components lib; then
+            echo "Found em/en dashes or old product names"; exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run check
