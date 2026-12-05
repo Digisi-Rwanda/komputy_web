@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "items": [
+      {
+        "id": "01M92M5ZW4M7FVCA6CB48Q0ZNW",
+        "at": "2026-12-04T08:12:03.000Z",
+        "action": "auth.signin",
+        "label": "Signed in",
+        "ip": "102.22.140.17",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0"
+      },
+      {
+        "id": "01M92KQX2V9D6J1TNB3Q0F4R7A",
+        "at": "2026-12-03T16:40:51.000Z",
+        "action": "account.password_changed",
+        "label": "Password changed",
+        "ip": "102.22.140.17",
+        "userAgent": null
+      }
+    ],
+    "nextCursor": "01M92KQX2V9D6J1TNB3Q0F4R7A"
+  }
+}
