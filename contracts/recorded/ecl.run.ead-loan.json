@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": { "id": "AGG-CORPORATE-1", "customer": "AGG", "segment": "Corporate", "stage": 1, "reportingDate": "2026-09-30", "outstanding": "1000.000000", "discountedCollateral": "600.000000",
+    "treatment": "Amortising", "eclBeforeCap": "3.000000", "ecl": "3.000000", "capped": false, "months": 2, "steps": [
+      { "m": 1, "date": "2026-10-31", "sinceOrigination": 13, "instalment": "515.000000", "balance": "500.000000", "missed": 0, "ead": "500.000000", "pd": "0.01000000", "pdRule": "12m", "cureRate": null, "collateral": "600.000000", "lgw": "0.40000000", "lgd": "0.40000000", "loss": "2.000000", "df": "0.98522167", "discounted": "1.970443" },
+      { "m": 2, "date": "2026-11-30", "sinceOrigination": 14, "instalment": "507.500000", "balance": "0.000000", "missed": 0, "ead": "0.000000", "pd": "0.01000000", "pdRule": "12m", "cureRate": null, "collateral": "600.000000", "lgw": "0.40000000", "lgd": "0.40000000", "loss": "1.040000", "df": "0.97066175", "discounted": "1.009488" } ] }
+}
