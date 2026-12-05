@@ -1,0 +1,20 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "currency": "USD",
+    "reviewerId": null,
+    "reviewers": [
+      {
+        "id": "u_aline",
+        "name": "Aline Mugisha"
+      },
+      {
+        "id": "u_jean",
+        "name": "Jean Habimana"
+      }
+    ],
+    "updatedAt": null
+  }
+}
