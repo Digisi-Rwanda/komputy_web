@@ -1,0 +1,111 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "engine": "v1.3.0",
+    "releaseDate": "2026-10-02",
+    "reportingDate": "2026-09-30",
+    "currency": "USD",
+    "combinePdFiles": true,
+    "inputHashes": {
+      "PD": "9f2c41d0e7a71",
+      "EAD": "4d0c88e12b9e0",
+      "LGD": "b71e09aa3c2f4"
+    },
+    "thresholds": [
+      {
+        "id": "PD-04",
+        "key": "maxMonthGap",
+        "label": "Maximum month gap",
+        "value": "2"
+      },
+      {
+        "id": "PD-05",
+        "key": "minTransitions",
+        "label": "Minimum transitions per segment",
+        "value": "500"
+      },
+      {
+        "id": "PD-07",
+        "key": "stage3ShareMin",
+        "label": "Minimum Stage 3 share",
+        "value": "0.0000"
+      },
+      {
+        "id": "PD-08",
+        "key": "stage3ShareMax",
+        "label": "Maximum Stage 3 share",
+        "value": "0.4000"
+      },
+      {
+        "id": "PD-09",
+        "key": "cureRateMin",
+        "label": "Minimum cure rate",
+        "value": "0.0200"
+      },
+      {
+        "id": "PD-10",
+        "key": "cureRateMax",
+        "label": "Maximum cure rate",
+        "value": "0.9000"
+      },
+      {
+        "id": "PD-06",
+        "key": "offbooksAbsBand",
+        "label": "Offbooks tolerance band",
+        "value": "0.1500"
+      }
+    ],
+    "collateral": [
+      {
+        "name": "Cash deposits",
+        "haircut": "0.00",
+        "timeToRealize": 0
+      },
+      {
+        "name": "Commercial property",
+        "haircut": "45.00",
+        "timeToRealize": 24
+      },
+      {
+        "name": "Equipment",
+        "haircut": "60.00",
+        "timeToRealize": 12
+      },
+      {
+        "name": "Residential property",
+        "haircut": "35.00",
+        "timeToRealize": 18
+      },
+      {
+        "name": "Vehicles",
+        "haircut": "50.00",
+        "timeToRealize": 12
+      }
+    ],
+    "segments": [
+      "Corporate",
+      "Mortgage",
+      "Retail",
+      "SME"
+    ],
+    "stages": [
+      {
+        "stage": 1,
+        "horizon": "12 months",
+        "pdRule": "Segment term structure"
+      },
+      {
+        "stage": 2,
+        "horizon": "Lifetime",
+        "pdRule": "Segment term structure"
+      },
+      {
+        "stage": 3,
+        "horizon": "Lifetime",
+        "pdRule": "PD = 1 (credit impaired)"
+      }
+    ]
+  }
+}
