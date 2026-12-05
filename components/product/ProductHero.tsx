@@ -98,7 +98,7 @@ export function ProductHero({
         <span className="absolute inset-y-0 left-0 hidden w-1/2 bg-gradient-to-r from-white/85 to-transparent lg:block" />
       </div>
 
-      <div className="relative grid gap-16 px-5 pt-10 pb-24 sm:px-10 lg:grid-cols-12 lg:gap-6 lg:px-16 lg:pt-14 lg:pb-32">
+      <div className="relative grid gap-16 px-5 pt-10 pb-24 sm:px-10 lg:grid-cols-12 lg:gap-6 lg:px-sheet lg:pt-14 lg:pb-32">
         <div className="relative z-10 lg:col-span-6">
           <div data-follow>
             <Breadcrumb
