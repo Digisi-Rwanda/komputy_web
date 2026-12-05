@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "label": "Opening",
+      "value": "12870552.810000",
+      "kind": "total"
+    },
+    {
+      "label": "New loans",
+      "value": "12846210.550000"
+    },
+    {
+      "label": "Derecognised",
+      "value": "-12870552.810000"
+    },
+    {
+      "label": "Stage transfers",
+      "value": "0"
+    },
+    {
+      "label": "Remeasurement",
+      "value": "0"
+    },
+    {
+      "label": "Closing",
+      "value": "12846210.550000",
+      "kind": "total"
+    }
+  ]
+}
