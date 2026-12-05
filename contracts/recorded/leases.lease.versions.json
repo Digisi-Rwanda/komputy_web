@@ -1,0 +1,89 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "01M8CBZGTBTYH4WRNQFMWA1VRS",
+      "n": 1,
+      "status": "approved",
+      "event": "initial",
+      "effectiveDate": "2027-01-01",
+      "reason": "New lease",
+      "terms": {
+        "endDate": "2029-12-31",
+        "manualLines": [],
+        "paymentRule": {
+          "amount": "10000",
+          "timing": "arrears",
+          "frequency": "annual",
+          "escalation": {
+            "type": "none"
+          },
+          "rentFreeMonths": 0
+        },
+        "commencementDate": "2027-01-01",
+        "separateNonLease": true,
+        "incentivesReceived": "0",
+        "initialDirectCosts": "0",
+        "nonLeasePerPayment": "0",
+        "restorationEstimate": "0",
+        "prepaidBeforeCommencement": "0"
+      },
+      "assessment": {
+        "options": [],
+        "exemption": "none",
+        "termRationale": "Contract",
+        "purchaseOption": {
+          "exists": false,
+          "rationale": "",
+          "reasonablyCertain": null
+        },
+        "rightToControl": true,
+        "identifiedAsset": true,
+        "exemptionRationale": ""
+      },
+      "rate": {
+        "value": "0.10",
+        "reason": "E2E rate",
+        "source": "override"
+      },
+      "scopeDecrease": null,
+      "terminationPenalty": null,
+      "createdBy": "u_aline",
+      "createdAt": "2026-11-26T16:45:50.274Z",
+      "submittedBy": "u_aline",
+      "submittedAt": "2026-11-26T16:45:51.668Z",
+      "approverId": "u_jean",
+      "decidedBy": {
+        "id": "u_jean",
+        "name": "Jean Habimana"
+      },
+      "decidedAt": "2026-11-26T16:45:52.556Z",
+      "comments": [
+        {
+          "at": "2026-11-26T16:45:51.668Z",
+          "by": "u_aline",
+          "id": "01M8CBZJ5M6XBCTTK7NZMJPBB4",
+          "kind": "submit",
+          "text": "E2E"
+        },
+        {
+          "at": "2026-11-26T16:45:52.556Z",
+          "by": "u_jean",
+          "id": "01M8CBZK1CZPNX5N3VMCRKXHQJ",
+          "kind": "approve",
+          "text": "OK",
+          "field": null
+        }
+      ],
+      "calculated": {
+        "at": "2026-11-26T16:45:51.089Z",
+        "liability": "24868.52",
+        "rou": "24868.52",
+        "checksOk": true
+      },
+      "engineVersion": "leases-1.0.0"
+    }
+  ]
+}
