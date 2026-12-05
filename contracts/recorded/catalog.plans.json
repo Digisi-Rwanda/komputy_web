@@ -1,0 +1,31 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "name": "Starter",
+      "price": "USD 450",
+      "unit": "/ month",
+      "detail": "5 ECL runs / month · 25,000 loans per run · Email support",
+      "cta": "Start a trial",
+      "featured": false
+    },
+    {
+      "name": "Growth",
+      "price": "USD 900",
+      "unit": "/ month",
+      "detail": "20 ECL runs / month · 250,000 loans per run · Lease Accounting add on · Named account manager",
+      "cta": "Start a trial",
+      "featured": false
+    },
+    {
+      "name": "Enterprise",
+      "price": "Custom",
+      "unit": "annual",
+      "detail": "Unlimited runs · Multi entity consolidation · SSO and audit exports · Dedicated support",
+      "cta": "Talk to sales",
+      "featured": true
+    }
+  ]
+}
