@@ -1,0 +1,79 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "stage",
+      "name": "Stage movement",
+      "twoRuns": false,
+      "description": "Loans, exposure, ECL and coverage by stage.",
+      "formats": [
+        "xlsx",
+        "csv"
+      ],
+      "format": "xlsx",
+      "size": "~20 KB"
+    },
+    {
+      "id": "rollforward",
+      "name": "ECL roll forward",
+      "twoRuns": true,
+      "description": "Opening to closing ECL against a prior run: new, derecognised, transfers, remeasurement.",
+      "formats": [
+        "xlsx",
+        "csv"
+      ],
+      "format": "xlsx",
+      "size": "~30 KB"
+    },
+    {
+      "id": "coverage",
+      "name": "Coverage by segment",
+      "twoRuns": false,
+      "description": "Exposure, ECL and coverage ratio per segment and stage.",
+      "formats": [
+        "xlsx",
+        "csv"
+      ],
+      "format": "xlsx",
+      "size": "~20 KB"
+    },
+    {
+      "id": "exceptions",
+      "name": "Exceptions register",
+      "twoRuns": false,
+      "description": "Every exception raised by validation and compute, with the action taken.",
+      "formats": [
+        "xlsx",
+        "csv"
+      ],
+      "format": "xlsx",
+      "size": "~50 KB to 5 MB"
+    },
+    {
+      "id": "recon",
+      "name": "Reconciliation pack",
+      "twoRuns": false,
+      "description": "The engine's reconciliation checks with expected and actual values.",
+      "formats": [
+        "xlsx",
+        "csv"
+      ],
+      "format": "xlsx",
+      "size": "~15 KB"
+    },
+    {
+      "id": "board",
+      "name": "Board pack",
+      "twoRuns": true,
+      "description": "Summary, movement and coverage for the board, against a prior run.",
+      "formats": [
+        "xlsx",
+        "csv"
+      ],
+      "format": "xlsx",
+      "size": "~60 KB"
+    }
+  ]
+}
