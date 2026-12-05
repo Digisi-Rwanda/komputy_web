@@ -1,26 +1,123 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Komputy palette */
+  --color-ink: #0b0c0e;
+  --color-ink-2: #3a3f47;
+  --color-muted: #6b7280;
+  --color-blue: #2f5bea;
+  --color-blue-deep: #1f47d1;
+  --color-blue-soft: #7d9cf0;
+  --color-wash: #f4f7fe;
+  --color-navy: #0a1433;
+  --color-navy-2: #14204a;
+  --color-line: #e4e7ec;
+  --color-line-blue: #c9d6fa;
+  --color-mark: #9aa3af;
+  --color-paper: #ffffff;
+  --color-gutter: #f6f7f9;
+  --color-ok: #12b76a;
+  --color-bad: #e5484d;
+
+  /* App (dashboard), DASHBOARD_PLAN.md §1.1 */
+  --color-frame: #d6dce5;
+  --color-body: #3b414b;
+  --color-subtle: #8a919c;
+  --color-line-2: #c9ced6;
+  --color-fill: #f7f8fa;
+  --color-tile: #111214;
+  --color-blue-hover: #2248c7;
+  --color-s1: #12b76a;
+  --color-s1-wash: #e7f8ef;
+  --color-s1-ink: #067647;
+  --color-s2: #f5a524;
+  --color-s2-wash: #fef4e2;
+  --color-s2-ink: #a15c07;
+  --color-s3: #e5484d;
+  --color-s3-wash: #fdecec;
+  --color-s3-ink: #b42318;
+  --color-off: #8a919c;
+  --color-off-wash: #f0f1f3;
+  --font-ui: var(--font-geist-sans), system-ui, sans-serif;
+
+  /* Type: HAL Matex (display/body), Geist Mono (labels), loaded in app/layout.tsx */
+  --font-display: var(--font-matex), "Neue Haas Grotesk Display Pro", system-ui, sans-serif;
+  --font-sans: var(--font-matex-book), var(--font-matex), system-ui, sans-serif;
+  --font-mono: var(--font-mono-ui), ui-monospace, "SFMono-Regular", monospace;
+
+  --text-display: clamp(3.1rem, 6.4vw, 6rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.055em;
+  --text-h2: clamp(2.1rem, 3.9vw, 3.6rem);
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.045em;
+  --text-h3: 1.3rem;
+  --text-h3--line-height: 1.15;
+  --text-h3--letter-spacing: -0.035em;
+  --text-lead: 1.2rem;
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: -0.025em;
+  --text-tag: 0.8rem;
+  --text-tag--line-height: 1.2;
+  --text-tag--letter-spacing: 0.02em;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-gutter font-sans text-ink antialiased;
+    font-feature-settings: "ss02" 1, "ss03" 1, "ss05" 1;
+  }
+  ::selection {
+    @apply bg-blue/15;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme {
+  --animate-marquee: marquee 28s linear infinite;
+  /* App overlays (DASHBOARD_PLAN §5); used behind motion-safe: */
+  --animate-pop-in: pop-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-sheet-in: sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-rise-in: rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
