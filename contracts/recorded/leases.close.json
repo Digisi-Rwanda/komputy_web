@@ -1,0 +1,62 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "period": "2026-10",
+    "periodStatus": "open",
+    "started": true,
+    "startedBy": "u_aline",
+    "startedAt": "2026-11-02T08:55:00.000Z",
+    "steps": [
+      {
+        "id": "cutoff",
+        "status": "done",
+        "doneBy": "u_aline",
+        "doneAt": "2026-11-02T09:00:00.000Z",
+        "note": null
+      },
+      {
+        "id": "rates",
+        "status": "todo"
+      }
+    ],
+    "batchId": null,
+    "batchCode": null,
+    "batchStatus": null,
+    "payments": [
+      {
+        "id": "p1",
+        "date": "2026-10-01",
+        "vendor": "Umubano Properties",
+        "amount": "2500.10",
+        "reference": "TRX-1",
+        "leaseId": null,
+        "leaseCode": "L-0143",
+        "expected": "2500.10",
+        "match": "matched",
+        "resolution": null,
+        "resolutionNote": null,
+        "resolvedBy": null
+      },
+      {
+        "id": "p2",
+        "date": "2026-10-03",
+        "vendor": "Kigali Motors",
+        "amount": "1200.20",
+        "reference": "TRX-2",
+        "leaseId": null,
+        "leaseCode": null,
+        "expected": null,
+        "match": "extra",
+        "resolution": null,
+        "resolutionNote": null,
+        "resolvedBy": null
+      }
+    ],
+    "paymentsTotal": "3700.30",
+    "issues": {},
+    "reconciliations": [],
+    "sourceChecksum": "sha256:0"
+  }
+}
