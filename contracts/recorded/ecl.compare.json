@@ -1,0 +1,265 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "a": "01M8CBGWM7G91ESBJM7TDCMCNG",
+    "b": "01M8CBGWMJA4Y0N9SPN2GAQPDV",
+    "migration": [
+      [
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        34495,
+        10146,
+        3671,
+        0
+      ]
+    ],
+    "migrationLabels": {
+      "rows": [
+        "Stage 1",
+        "Stage 2",
+        "Stage 3",
+        "New in B"
+      ],
+      "cols": [
+        "Stage 1",
+        "Stage 2",
+        "Stage 3",
+        "Derecognised"
+      ]
+    },
+    "movement": [
+      {
+        "label": "Opening",
+        "value": "12870552.810000",
+        "kind": "total"
+      },
+      {
+        "label": "New loans",
+        "value": "12846210.550000"
+      },
+      {
+        "label": "Derecognised",
+        "value": "-12870552.810000"
+      },
+      {
+        "label": "Stage transfers",
+        "value": "0"
+      },
+      {
+        "label": "Remeasurement",
+        "value": "0"
+      },
+      {
+        "label": "Closing",
+        "value": "12846210.550000",
+        "kind": "total"
+      }
+    ],
+    "movers": [
+      {
+        "loanId": "AGG-RETAIL-3",
+        "segment": "Retail",
+        "stageA": 3,
+        "stageB": null,
+        "eclA": "3095875.170000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "AGG-SME-3",
+        "segment": "SME",
+        "stageA": 3,
+        "stageB": null,
+        "eclA": "1811589.020000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "AGG-RETAIL-2",
+        "segment": "Retail",
+        "stageA": 2,
+        "stageB": null,
+        "eclA": "1773393.110000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "AGG-CORPORATE-3",
+        "segment": "Corporate",
+        "stageA": 3,
+        "stageB": null,
+        "eclA": "1150960.890000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "AGG-SME-2",
+        "segment": "SME",
+        "stageA": 2,
+        "stageB": null,
+        "eclA": "1037722.550000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "AGG-RETAIL-1",
+        "segment": "Retail",
+        "stageA": 1,
+        "stageB": null,
+        "eclA": "954185.900000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "AGG-MORTGAGE-3",
+        "segment": "Mortgage",
+        "stageA": 3,
+        "stageB": null,
+        "eclA": "783841.330000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "AGG-CORPORATE-2",
+        "segment": "Corporate",
+        "stageA": 2,
+        "stageB": null,
+        "eclA": "659298.580000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "AGG-SME-1",
+        "segment": "SME",
+        "stageA": 1,
+        "stageB": null,
+        "eclA": "558353.490000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "LN-048291",
+        "segment": "Corporate",
+        "stageA": null,
+        "stageB": 3,
+        "eclA": "0",
+        "eclB": "512430.120000"
+      },
+      {
+        "loanId": "AGG-MORTGAGE-2",
+        "segment": "Mortgage",
+        "stageA": 2,
+        "stageB": null,
+        "eclA": "449003.510000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "LN-048276",
+        "segment": "SME",
+        "stageA": null,
+        "stageB": 3,
+        "eclA": "0",
+        "eclB": "421775.360000"
+      },
+      {
+        "loanId": "LN-048273",
+        "segment": "Retail",
+        "stageA": null,
+        "stageB": 3,
+        "eclA": "0",
+        "eclB": "387221.800000"
+      },
+      {
+        "loanId": "AGG-CORPORATE-1",
+        "segment": "Corporate",
+        "stageA": 1,
+        "stageB": null,
+        "eclA": "354739.970000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "AGG-MORTGAGE-1",
+        "segment": "Mortgage",
+        "stageA": 1,
+        "stageB": null,
+        "eclA": "241589.290000",
+        "eclB": "0"
+      },
+      {
+        "loanId": "LN-007702",
+        "segment": "Retail",
+        "stageA": null,
+        "stageB": 3,
+        "eclA": "0",
+        "eclB": "9781.200000"
+      },
+      {
+        "loanId": "LN-100936",
+        "segment": "Corporate",
+        "stageA": null,
+        "stageB": 3,
+        "eclA": "0",
+        "eclB": "8373.080000"
+      },
+      {
+        "loanId": "LN-100937",
+        "segment": "Corporate",
+        "stageA": null,
+        "stageB": 3,
+        "eclA": "0",
+        "eclB": "8373.080000"
+      },
+      {
+        "loanId": "LN-100938",
+        "segment": "Corporate",
+        "stageA": null,
+        "stageB": 3,
+        "eclA": "0",
+        "eclB": "8373.080000"
+      },
+      {
+        "loanId": "LN-100939",
+        "segment": "Corporate",
+        "stageA": null,
+        "stageB": 3,
+        "eclA": "0",
+        "eclB": "8373.080000"
+      }
+    ],
+    "segments": [
+      {
+        "segment": "Retail",
+        "a": "5823454.180000",
+        "b": "5812440.200000",
+        "delta": "-0.001891"
+      },
+      {
+        "segment": "SME",
+        "a": "3407665.060000",
+        "b": "3401220.100000",
+        "delta": "-0.001891"
+      },
+      {
+        "segment": "Corporate",
+        "a": "2164999.440000",
+        "b": "2160904.750000",
+        "delta": "-0.001891"
+      },
+      {
+        "segment": "Mortgage",
+        "a": "1474434.130000",
+        "b": "1471645.500000",
+        "delta": "-0.001891"
+      }
+    ]
+  }
+}
