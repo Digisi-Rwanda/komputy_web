@@ -1,0 +1,18 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "done": [
+      "verify-email",
+      "profile",
+      "invite",
+      "tour-started"
+    ],
+    "dismissed": false,
+    "welcomed": true,
+    "tourStep": 0,
+    "sampleRun": "none",
+    "collapsed": []
+  }
+}
