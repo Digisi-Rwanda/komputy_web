@@ -1,0 +1,88 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "items": [
+      {
+        "id": "01M8V7Y46A8QRMC60WBX8ZMMWQ",
+        "kind": "access",
+        "title": "Your Lease Accounting trial ended",
+        "meta": "Your data stays available view only. Request full access to keep working.",
+        "at": "2026-12-02T11:23:38.409Z",
+        "read": false,
+        "action": "Request access",
+        "href": "/admin/plan"
+      },
+      {
+        "id": "01M8CHWF8CE0Q95SXM8TXZ7N1N",
+        "kind": "leases",
+        "title": "Lease ends 2029-12-31",
+        "meta": "L-0143 · E2E Branch Gisenyi: renew, vacate or record a holdover",
+        "at": "2026-11-26T18:29:01.775Z",
+        "read": false,
+        "action": "Open",
+        "href": "/leases/01M8CBZGTA3BJYP48KSPRX80EW"
+      },
+      {
+        "id": "01M8CBZKZ933ED9YPPJ6BNQQTX",
+        "kind": "leases",
+        "title": "L-0143 approved",
+        "meta": "v1 is now on the books.",
+        "at": "2026-11-26T16:45:53.500Z",
+        "read": false,
+        "action": "Open",
+        "href": "/leases/01M8CBZGTA3BJYP48KSPRX80EW"
+      },
+      {
+        "id": "n_kivu_1",
+        "kind": "runs",
+        "title": "RUN 0141 is ready for your sign off",
+        "meta": "Submitted by Jean Habimana · 12 min ago",
+        "at": "2026-11-12T09:02:00.000Z",
+        "read": false,
+        "action": "Review",
+        "href": "/ecl/runs/RUN-0141"
+      },
+      {
+        "id": "n_kivu_2",
+        "kind": "leases",
+        "title": "Lease LSE 0087 approved",
+        "meta": "Jean Habimana · 1 h ago",
+        "at": "2026-11-12T08:14:00.000Z",
+        "read": false,
+        "href": "/leases/register"
+      },
+      {
+        "id": "n_kivu_3",
+        "kind": "access",
+        "title": "Your Lease Accounting trial ends in 4 days",
+        "meta": "8 of 10 leases used",
+        "at": "2026-11-12T07:00:00.000Z",
+        "read": false,
+        "action": "Request access",
+        "href": "/admin/plan"
+      },
+      {
+        "id": "n_kivu_4",
+        "kind": "runs",
+        "title": "RUN 0136 failed at reconciliation",
+        "meta": "11 Nov 2026 · 16:32",
+        "at": "2026-11-11T16:32:00.000Z",
+        "read": true,
+        "href": "/ecl/runs/RUN-0136"
+      },
+      {
+        "id": "n_kivu_5",
+        "kind": "workspace",
+        "title": "Patrick Nkurunziza joined the workspace",
+        "meta": "11 Nov 2026 · 14:17",
+        "at": "2026-11-11T14:17:00.000Z",
+        "read": true,
+        "href": "/admin/members"
+      }
+    ],
+    "muted": [],
+    "unread": 6
+  }
+}
