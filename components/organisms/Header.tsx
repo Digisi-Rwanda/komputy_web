@@ -29,7 +29,7 @@ export function Header() {
 
   return (
     <header ref={wrap} className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur-sm">
-      <div className="flex h-[68px] items-center justify-between gap-6 px-5 sm:px-10 lg:px-8 xl:px-10">
+      <div className="flex h-[68px] items-center justify-between gap-6 px-5 sm:px-10 lg:px-8 xl:px-[max(2.5rem,calc((100cqw-1192px)/2))]">
         <Link href="/" aria-label="Komputy home" className="shrink-0">
           <Logo />
         </Link>
@@ -72,18 +72,19 @@ export function Header() {
         id="products-menu"
         onMouseLeave={() => setMenu(false)}
         className={cn(
-          "absolute inset-x-0 top-full hidden origin-top border-b border-line bg-white transition-[opacity,transform,visibility] duration-200 ease-out-expo lg:block",
+          "absolute inset-x-0 top-full hidden origin-top border-y border-line bg-white transition-[opacity,transform,visibility] duration-200 ease-out-expo lg:block",
           menu ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
         )}
       >
-        <ul className="grid grid-cols-4">
+        <div className="lg:px-8 xl:px-[max(2.5rem,calc((100cqw-1192px)/2))]">
+        <ul className="grid grid-cols-4 border-x border-line">
           {products.map((p) => (
-            <li key={p.name} className="border-r border-line last:border-r-0">
+            <li key={p.name} className={cn("border-r border-line last:border-r-0", p.status === "soon" && "bg-wash/70")}>
               <Link
                 href={p.href}
                 onClick={() => setMenu(false)}
                 tabIndex={menu ? 0 : -1}
-                className="group relative flex h-full flex-col gap-4 p-6 transition-colors hover:bg-wash before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:origin-left before:scale-x-0 before:bg-blue before:transition-transform before:duration-300 hover:before:scale-x-100"
+                className={cn("group relative flex h-full flex-col gap-4 p-6 transition-[background-color,opacity,filter] hover:bg-wash before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:origin-left before:scale-x-0 before:bg-blue before:transition-transform before:duration-300 hover:before:scale-x-100", p.status === "soon" && "opacity-60 grayscale hover:opacity-100 hover:grayscale-0 focus-visible:opacity-100")}
               >
                 <IconBox icon={p.icon} />
                 <span>
@@ -100,12 +101,17 @@ export function Header() {
             </li>
           ))}
         </ul>
-        <div className="flex items-center justify-between border-t border-line bg-wash px-6 py-3">
+        </div>
+        <div className="border-t border-line bg-wash">
+        <div className="lg:px-8 xl:px-[max(2.5rem,calc((100cqw-1192px)/2))]">
+        <div className="flex items-center justify-between border-x border-line px-6 py-3">
           <p className="text-[0.92rem] text-ink-2">Not sure which one fits?</p>
           <div className="flex items-center gap-6">
             <ArrowLink href="/contact" tabIndex={menu ? 0 : -1}>Talk to us</ArrowLink>
             <ButtonLink href="/pricing" variant="outline" className="h-10 px-4" tabIndex={menu ? 0 : -1}>Compare plans</ButtonLink>
           </div>
+        </div>
+        </div>
         </div>
       </div>
 
@@ -128,7 +134,7 @@ export function Header() {
           <ul className={cn("grid transition-[grid-template-rows] duration-300 ease-out-expo", mobileProducts ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
             <li className="overflow-hidden">
               {products.map((p) => (
-                <Link key={p.name} href={p.href} onClick={() => setMobile(false)} className="flex items-center justify-between border-b border-line py-3.5 pl-3 font-mono text-[0.82rem]">
+                <Link key={p.name} href={p.href} onClick={() => setMobile(false)} className={cn("flex items-center justify-between border-b border-line py-3.5 pl-3 font-mono text-[0.82rem]", p.status === "soon" && "text-ink-2 opacity-70")}>
                   {p.name}
                   <Badge status={p.status} />
                 </Link>
