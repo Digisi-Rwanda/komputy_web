@@ -1,0 +1,44 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "rq_kivu_1",
+      "who": "Jean Habimana",
+      "initials": "JH",
+      "title": "Jean Habimana asked for Lease Accounting access",
+      "meta": "Role requested: Reviewer · “I review month end close for the property portfolio.”",
+      "age": "9 days ago",
+      "kind": "grant",
+      "status": "open",
+      "current": "ECL Reviewer · Leases Reviewer",
+      "requested": "Lease Accounting · Reviewer"
+    },
+    {
+      "id": "rq_kivu_2",
+      "who": "Eric Uwase",
+      "initials": "EU",
+      "title": "Eric Uwase asked for the Reviewer role in ECL",
+      "meta": "Currently Analyst",
+      "age": "10 days ago",
+      "kind": "role",
+      "status": "open",
+      "note": "Eric submitted RUN 0143. He won't be able to approve it (segregation of duties).",
+      "current": "ECL Analyst · Leases no access",
+      "requested": "ECL · Reviewer"
+    },
+    {
+      "id": "rq_kivu_3",
+      "who": "Grace Ineza",
+      "initials": "GI",
+      "title": "Grace Ineza asked for Credit Score Modeling",
+      "meta": "Service not active in this workspace",
+      "age": "12 days ago",
+      "kind": "service",
+      "status": "open",
+      "current": "ECL Viewer · Leases Auditor",
+      "requested": "Credit Score Modeling"
+    }
+  ]
+}
