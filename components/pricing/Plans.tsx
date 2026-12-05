@@ -32,8 +32,8 @@ export function Plans() {
         </div>
       </Section>
 
-      <section aria-label="Plans" className="relative border-b border-line">
-        <Reveal stagger={0.08} className="grid lg:grid-cols-3">
+      <section aria-label="Plans" className="relative border-b border-line px-5 py-10 sm:px-10 lg:px-sheet lg:py-14">
+        <Reveal stagger={0.08} className="grid border border-line lg:grid-cols-3">
           {plans.map((p) => {
             const hot = "recommended" in p;
             return (
