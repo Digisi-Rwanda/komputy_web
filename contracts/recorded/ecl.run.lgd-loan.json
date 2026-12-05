@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": { "id": "AGG-CORPORATE-1", "customer": "AGG", "segment": "Corporate", "stage": 1, "outstanding": "1000000.000000", "eir": "0.180000", "discountedCollateral": "600000.000000", "coverage": "0.60000000", "band": "partial",
+    "reportingDate": "2026-09-30", "customerExposure": "2000000.000000", "proportion": "0.50000000", "lgw": "0.40000000", "detailStored": true,
+    "collateral": [ { "type": "Real estate", "value": "1500000.000000", "allocated": "750000.000000", "haircut": "0.10000000", "years": "1.00000000", "factor": "0.88888889", "discounted": "600000.000000" } ] }
+}
