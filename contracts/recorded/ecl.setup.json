@@ -1,0 +1,229 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "segments": [
+      {
+        "id": "01M8CBGWJ8FVH62ZR3K6P778MM",
+        "name": "Agriculture",
+        "code": "AGRICULTURE",
+        "active": false,
+        "runsCount": 0,
+        "loans": 0,
+        "source": "manual",
+        "createdAt": "2026-07-07T00:00:00.000Z",
+        "updated": "2026-07-07"
+      },
+      {
+        "id": "01M8CBGWJ8QK5F8Q8SWSVPN341",
+        "name": "Corporate",
+        "code": "CORPORATE",
+        "active": true,
+        "runsCount": 9,
+        "loans": 10,
+        "source": "manual",
+        "createdAt": "2026-03-12T00:00:00.000Z",
+        "updated": "2026-03-12"
+      },
+      {
+        "id": "01M8CBGWJ8KT1TJSJNQCMYJGBE",
+        "name": "Mortgage",
+        "code": "MORTGAGE",
+        "active": true,
+        "runsCount": 8,
+        "loans": 0,
+        "source": "manual",
+        "createdAt": "2026-07-03T00:00:00.000Z",
+        "updated": "2026-07-03"
+      },
+      {
+        "id": "01M8CBGWJ7S338KNW7N9TXB3S4",
+        "name": "Retail",
+        "code": "RETAIL",
+        "active": true,
+        "runsCount": 9,
+        "loans": 30,
+        "source": "manual",
+        "createdAt": "2026-03-12T00:00:00.000Z",
+        "updated": "2026-03-12"
+      },
+      {
+        "id": "01M8CBGWJ8XMFZ9918MZWS1KG8",
+        "name": "SME",
+        "code": "SME",
+        "active": true,
+        "runsCount": 9,
+        "loans": 20,
+        "source": "manual",
+        "createdAt": "2026-03-12T00:00:00.000Z",
+        "updated": "2026-03-12"
+      }
+    ],
+    "collateral": [
+      {
+        "id": "01M8CBGWJB72YV6Z6HJC1A2KHH",
+        "name": "Cash deposits",
+        "haircut": "0.00",
+        "timeToRealize": 0,
+        "isActive": true,
+        "usedLastRun": null,
+        "createdAt": "2026-11-26T16:37:50.788Z",
+        "updated": "2026-11-26"
+      },
+      {
+        "id": "01M8CBGWJA114E00BK00S6D8HR",
+        "name": "Commercial property",
+        "haircut": "45.00",
+        "timeToRealize": 24,
+        "isActive": true,
+        "usedLastRun": null,
+        "createdAt": "2026-11-26T16:37:50.788Z",
+        "updated": "2026-11-26"
+      },
+      {
+        "id": "01M8CBGWJB98XANBKZ9ZBK1VJS",
+        "name": "Equipment",
+        "haircut": "60.00",
+        "timeToRealize": 12,
+        "isActive": true,
+        "usedLastRun": null,
+        "createdAt": "2026-11-26T16:37:50.788Z",
+        "updated": "2026-11-26"
+      },
+      {
+        "id": "01M8CBGWJA52YD410KE64QQVP6",
+        "name": "Residential property",
+        "haircut": "35.00",
+        "timeToRealize": 18,
+        "isActive": true,
+        "usedLastRun": null,
+        "createdAt": "2026-11-26T16:37:50.788Z",
+        "updated": "2026-11-26"
+      },
+      {
+        "id": "01M8CBGWJBDE6HK3EPS3V4ENW1",
+        "name": "Vehicles",
+        "haircut": "50.00",
+        "timeToRealize": 12,
+        "isActive": true,
+        "usedLastRun": null,
+        "createdAt": "2026-11-26T16:37:50.788Z",
+        "updated": "2026-11-26"
+      }
+    ],
+    "thresholds": {
+      "values": {
+        "maxMonthGap": "2",
+        "minTransitions": "500",
+        "stage3ShareMin": "0.0000",
+        "stage3ShareMax": "0.4000",
+        "cureRateMin": "0.0200",
+        "cureRateMax": "0.9000",
+        "offbooksAbsBand": "0.1500"
+      },
+      "defaults": {
+        "maxMonthGap": "1",
+        "minTransitions": "3",
+        "stage3ShareMin": "0",
+        "stage3ShareMax": "0.4",
+        "cureRateMin": "0.02",
+        "cureRateMax": "0.9",
+        "offbooksAbsBand": "0.1"
+      },
+      "rows": [
+        {
+          "id": "PD-04",
+          "key": "maxMonthGap",
+          "label": "Maximum month gap",
+          "description": "Largest allowed gap between consecutive reporting months.",
+          "unit": "months",
+          "group": "PD data",
+          "value": "2",
+          "def": "1"
+        },
+        {
+          "id": "PD-05",
+          "key": "minTransitions",
+          "label": "Minimum transitions per segment",
+          "description": "Fewer transitions make the matrix unstable.",
+          "unit": "count",
+          "group": "PD data",
+          "value": "500",
+          "def": "3"
+        },
+        {
+          "id": "PD-07",
+          "key": "stage3ShareMin",
+          "label": "Minimum Stage 3 share",
+          "description": "Lower bound for the share of exposure in Stage 3.",
+          "unit": "percent",
+          "group": "Portfolio plausibility",
+          "value": "0.0000",
+          "def": "0"
+        },
+        {
+          "id": "PD-08",
+          "key": "stage3ShareMax",
+          "label": "Maximum Stage 3 share",
+          "description": "Upper bound for the share of exposure in Stage 3.",
+          "unit": "percent",
+          "group": "Portfolio plausibility",
+          "value": "0.4000",
+          "def": "0.4"
+        },
+        {
+          "id": "PD-09",
+          "key": "cureRateMin",
+          "label": "Minimum cure rate",
+          "description": "Cure rates below this are flagged for review.",
+          "unit": "percent",
+          "group": "Portfolio plausibility",
+          "value": "0.0200",
+          "def": "0.02"
+        },
+        {
+          "id": "PD-10",
+          "key": "cureRateMax",
+          "label": "Maximum cure rate",
+          "description": "Cure rates above this are flagged for review.",
+          "unit": "percent",
+          "group": "Portfolio plausibility",
+          "value": "0.9000",
+          "def": "0.9"
+        },
+        {
+          "id": "PD-06",
+          "key": "offbooksAbsBand",
+          "label": "Offbooks tolerance band",
+          "description": "Allowed absolute swing in the share of loans leaving the book between months.",
+          "unit": "percent",
+          "group": "PD data",
+          "value": "0.1500",
+          "def": "0.1"
+        }
+      ],
+      "updatedAt": "2026-12-05T08:44:45.958Z",
+      "version": 2,
+      "changedBy": "Aline Mugisha",
+      "changedAt": "2026-12-05T08:44:45.958Z",
+      "history": [
+        {
+          "version": 1,
+          "changedBy": null,
+          "changedAt": "2026-12-05T08:25:21.906Z",
+          "values": {
+            "maxMonthGap": "2",
+            "minTransitions": "500",
+            "stage3ShareMin": "0.0000",
+            "stage3ShareMax": "0.4000",
+            "cureRateMin": "0.0200",
+            "cureRateMax": "0.9000",
+            "offbooksAbsBand": "0.1500"
+          }
+        }
+      ]
+    },
+    "templates": []
+  }
+}
