@@ -36,7 +36,7 @@ export function UpdatesIndex({ initial = "all" }: { initial?: Filter }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-5 border-b border-line px-5 py-6 sm:px-10 lg:px-16">
+      <div className="flex flex-wrap items-center justify-between gap-5 border-b border-line px-5 py-6 sm:px-10 lg:px-sheet">
         <p className="font-mono text-tag uppercase">{list.length} updates</p>
         <Segmented name="category" options={options} value={filter} onChange={select} />
       </div>
