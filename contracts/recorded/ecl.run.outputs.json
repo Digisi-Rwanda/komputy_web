@@ -1,0 +1,55 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "01M8CBGWMN6SF4E6YGVZ5333YR",
+      "kind": "LOAN_DETAIL",
+      "filename": "ECL Loan Detail.xlsx",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 7759462,
+      "at": "2026-10-02T00:07:00.000Z"
+    },
+    {
+      "id": "01M8CBGWMNFJ5YX1YAWXFNR6FY",
+      "kind": "PORTFOLIO_SUMMARY",
+      "filename": "ECL Portfolio Summary.xlsx",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 3250586,
+      "at": "2026-10-02T00:07:00.000Z"
+    },
+    {
+      "id": "01M8CBGWMN86ZDF1B232KMR8VT",
+      "kind": "PD_CALCS",
+      "filename": "PD Calcs.xlsx",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 2936013,
+      "at": "2026-10-02T00:07:00.000Z"
+    },
+    {
+      "id": "01M8CBGWMN4D7441S6ASKDQECX",
+      "kind": "LGD",
+      "filename": "LGD.xlsx",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 2202010,
+      "at": "2026-10-02T00:07:00.000Z"
+    },
+    {
+      "id": "01M8CBGWMNHX7PHX7R1BVD80TM",
+      "kind": "RUNDOWN",
+      "filename": "Contractual Rundown.xlsx",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 1992294,
+      "at": "2026-10-02T00:07:00.000Z"
+    },
+    {
+      "id": "01M8CBGWMNMVHK3WCXKP0DR1X2",
+      "kind": "ECL_SUMMARY",
+      "filename": "ECL Summary.xlsx",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 1782579,
+      "at": "2026-10-02T00:07:00.000Z"
+    }
+  ]
+}
