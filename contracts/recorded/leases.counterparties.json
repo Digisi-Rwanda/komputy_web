@@ -1,0 +1,42 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "01M8CBH2DYZWXVRAX7F3NZM4R0",
+      "name": "City Mall Rwanda",
+      "vendorRef": null
+    },
+    {
+      "id": "01M8CBH2DXG9YS6JCG4T5VSZH1",
+      "name": "Kigali Heights Properties",
+      "vendorRef": null
+    },
+    {
+      "id": "01M8CBH2DYBPGF7YYVWD8YQJJB",
+      "name": "Lake Kivu Holdings",
+      "vendorRef": null
+    },
+    {
+      "id": "01M8CBH2DXQ3RAY4J0P9EWNZTK",
+      "name": "Northgate Leasing",
+      "vendorRef": null
+    },
+    {
+      "id": "01M8CBH2DX1QBXCAQDX5TE9K99",
+      "name": "Nyarutarama Estates",
+      "vendorRef": null
+    },
+    {
+      "id": "01M8CBH2DYK1R6GBJNE7BZW843",
+      "name": "Virunga Properties",
+      "vendorRef": null
+    },
+    {
+      "id": "01M8CBH2DYJDEYW8WVXV8RXNHF",
+      "name": "Volta IT Rentals",
+      "vendorRef": null
+    }
+  ]
+}
