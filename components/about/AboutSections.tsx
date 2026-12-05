@@ -14,7 +14,7 @@ import { aboutStats, values, team, workingWith } from "@/lib/content/about";
 export function AboutHero() {
   return (
     <section aria-label="About Komputy" className="relative border-b border-line">
-      <div className="px-5 pt-16 pb-16 sm:px-10 lg:px-16 lg:pt-24 lg:pb-20">
+      <div className="px-5 pt-16 pb-16 sm:px-10 lg:px-sheet lg:pt-24 lg:pb-20">
         <Eyebrow>About Komputy</Eyebrow>
         <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
           <RiseLines className="font-display text-display lg:col-span-7">
@@ -25,30 +25,34 @@ export function AboutHero() {
           </Reveal>
         </div>
       </div>
-      <Reveal className="relative aspect-[4/3] overflow-hidden border-t border-line sm:aspect-[12/5]">
+      <div className="border-t border-line px-5 py-10 sm:px-10 lg:px-sheet lg:py-14">
+      <Reveal className="relative aspect-[4/3] overflow-hidden border border-line bg-white sm:aspect-[12/5]">
+        <RegMark className="-top-1.5 -left-1.5" />
+        <RegMark className="-top-1.5 -right-1.5" />
         {/* shortcut: AI-generated placeholder cropped from the design; replace with a real team photo */}
-        <Image src="/images/about/team-hero.webp" alt="Four members of the Komputy team discussing a model around laptops" fill priority sizes="100vw" className="object-cover" />
+        <Image src="/images/about/team-hero.webp" alt="Four members of the Komputy team discussing a model around laptops" fill priority sizes="(min-width:1280px) 1192px, 100vw" className="object-cover" />
       </Reveal>
-      <p className="border-t border-line px-5 py-4 font-mono text-[0.72rem] uppercase text-ink-2 sm:px-10 lg:px-16">The team, Kigali · 2026</p>
+      <p className="mt-4 font-mono text-[0.72rem] uppercase text-ink-2">The team, Kigali · 2026</p>
+      </div>
     </section>
   );
 }
 
 export function Mission() {
   return (
-    <Section tone="navy" label="Our mission">
-      <Eyebrow className="text-blue-soft">Our mission</Eyebrow>
-      <RiseOnView className="mt-6 max-w-[26ch] font-display text-h2 text-blue-soft">
-        Every finance team in Africa should close with numbers they <span className="text-white">can defend,</span> without a spreadsheet holding the quarter together.
+    <Section label="Our mission">
+      <Eyebrow>Our mission</Eyebrow>
+      <RiseOnView className="mt-6 max-w-[26ch] font-display text-h2">
+        Every finance team in Africa should close with numbers they <Hl>can defend,</Hl> without a spreadsheet holding the quarter together.
       </RiseOnView>
-      <Reveal stagger={0.12} className="mt-20 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+      <Reveal stagger={0.12} className="mt-20 grid border-y border-line sm:grid-cols-2 lg:grid-cols-4">
         {aboutStats.map((s) => (
-          <div key={s.title} className="border-b border-white/20 pb-8">
-            <p className="font-display text-[clamp(3.2rem,5.5vw,4.8rem)] leading-none tracking-[-0.05em] text-blue-soft">
+          <div key={s.title} className="border-line py-8 not-last:border-b sm:px-8 sm:nth-[odd]:pl-0 sm:nth-[-n+2]:border-b lg:border-r lg:not-last:border-b-0 lg:nth-[-n+2]:border-b-0 lg:first:pl-0 lg:last:border-r-0">
+            <p className="font-display text-[clamp(3.2rem,5.5vw,4.8rem)] leading-none tracking-[-0.05em] text-blue">
               {s.plain ? s.value : <Counter value={s.value} suffix={s.suffix} />}
             </p>
             <h3 className="mt-4 font-display text-h3">{s.title}</h3>
-            <p className="mt-2 max-w-[26ch] font-mono text-[0.78rem] leading-relaxed text-white/65">{s.text}</p>
+            <p className="mt-2 max-w-[26ch] font-mono text-[0.78rem] leading-relaxed text-ink-2">{s.text}</p>
           </div>
         ))}
       </Reveal>
@@ -80,7 +84,7 @@ export function Values() {
       <Reveal as="ol" stagger={0.1} className="mt-14 border-t border-line">
         {values.map((v, i) => (
           <li key={v.title} className="grid gap-3 border-b border-line py-8 md:grid-cols-12 md:items-baseline md:gap-8">
-            <span className="font-display text-[2.4rem] leading-none tracking-[-0.04em] text-blue-soft md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
+            <span className="font-display text-[2.4rem] leading-none tracking-[-0.04em] text-blue md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
             <h3 className="font-display text-[1.5rem] tracking-[-0.04em] md:col-span-4">{v.title}</h3>
             <p className="max-w-[52ch] text-ink-2 md:col-span-7">{v.text}</p>
           </li>
@@ -134,7 +138,7 @@ export function BuiltBy() {
   return (
     <Section label="Built by FSC (Rwanda) Limited" inner="py-0">
       <div className="grid lg:grid-cols-12">
-        <div className="-mx-5 bg-wash px-5 py-[90px] sm:-mx-10 sm:px-10 lg:col-span-7 lg:-ml-16 lg:mr-0 lg:border-r lg:border-line-blue lg:px-16 lg:py-[110px]">
+        <div className="-mx-5 bg-wash px-5 py-[90px] sm:-mx-10 sm:px-10 lg:col-span-7 lg:-ml-[var(--gx)] lg:mr-0 lg:border-r lg:border-line-blue lg:px-sheet lg:py-[110px]">
           <Eyebrow>Built by</Eyebrow>
           <RiseOnView className="mt-6 font-display text-h2">FSC (Rwanda) Limited</RiseOnView>
           <p className="mt-6 max-w-[52ch] text-lead text-ink-2">
