@@ -1,0 +1,116 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "id": "01M8CBZGTA3BJYP48KSPRX80EW",
+    "code": "L-0143",
+    "name": "E2E Branch Gisenyi",
+    "rev": 5,
+    "status": "approved",
+    "versions": [
+      {
+        "id": "01M8CBZGTBTYH4WRNQFMWA1VRS",
+        "n": 1,
+        "status": "approved",
+        "event": "initial",
+        "effectiveDate": "2027-01-01",
+        "reason": "New lease",
+        "terms": {
+          "endDate": "2029-12-31",
+          "manualLines": [],
+          "paymentRule": {
+            "amount": "10000",
+            "timing": "arrears",
+            "frequency": "annual",
+            "escalation": {
+              "type": "none"
+            },
+            "rentFreeMonths": 0
+          },
+          "commencementDate": "2027-01-01",
+          "separateNonLease": true,
+          "incentivesReceived": "0",
+          "initialDirectCosts": "0",
+          "nonLeasePerPayment": "0",
+          "restorationEstimate": "0",
+          "prepaidBeforeCommencement": "0"
+        },
+        "assessment": {
+          "options": [],
+          "exemption": "none",
+          "termRationale": "Contract",
+          "purchaseOption": {
+            "exists": false,
+            "rationale": "",
+            "reasonablyCertain": null
+          },
+          "rightToControl": true,
+          "identifiedAsset": true,
+          "exemptionRationale": ""
+        },
+        "rate": {
+          "value": "0.10",
+          "reason": "E2E rate",
+          "source": "override"
+        },
+        "scopeDecrease": null,
+        "terminationPenalty": null,
+        "createdBy": "u_aline",
+        "createdAt": "2026-11-26T16:45:50.274Z",
+        "submittedBy": "u_aline",
+        "submittedAt": "2026-11-26T16:45:51.668Z",
+        "approverId": "u_jean",
+        "decidedBy": {
+          "id": "u_jean",
+          "name": "Jean Habimana"
+        },
+        "decidedAt": "2026-11-26T16:45:52.556Z",
+        "comments": [
+          {
+            "at": "2026-11-26T16:45:51.668Z",
+            "by": "u_aline",
+            "id": "01M8CBZJ5M6XBCTTK7NZMJPBB4",
+            "kind": "submit",
+            "text": "E2E"
+          },
+          {
+            "at": "2026-11-26T16:45:52.556Z",
+            "by": "u_jean",
+            "id": "01M8CBZK1CZPNX5N3VMCRKXHQJ",
+            "kind": "approve",
+            "text": "OK",
+            "field": null
+          }
+        ],
+        "calculated": {
+          "at": "2026-11-26T16:45:51.089Z",
+          "liability": "24868.52",
+          "rou": "24868.52",
+          "checksOk": true
+        },
+        "engineVersion": "leases-1.0.0"
+      }
+    ],
+    "docs": [],
+    "assetClass": "property",
+    "assetClassLabel": "Property",
+    "counterpartyId": "01M8CBH2DYZWXVRAX7F3NZM4R0",
+    "counterparty": "City Mall Rwanda",
+    "entityId": "01M8CBH2DCHW0VT6QN27V6DP71",
+    "location": "Gisenyi",
+    "currency": "USD",
+    "ownerId": "u_aline",
+    "costCentre": "",
+    "contractTotal": null,
+    "signatureDate": null,
+    "contractEndDate": null,
+    "exempt": false,
+    "wizardStep": 0,
+    "createdAt": "2026-11-26T16:45:50.274Z",
+    "updatedAt": "2026-11-26T16:45:52.555Z",
+    "importBatchId": null,
+    "intakeSource": null,
+    "verificationFailed": false
+  }
+}
