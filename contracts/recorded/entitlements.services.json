@@ -1,0 +1,80 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "cards": [
+      {
+        "id": "ecl",
+        "name": "Expected Credit Loss (IFRS 9)",
+        "state": "Active",
+        "tone": "positive",
+        "dates": "Contract 1 Jan 2026 to 31 Dec 2026 · Ref KCB 2026 ECL",
+        "meters": [
+          [
+            "Runs this month",
+            11,
+            20
+          ],
+          [
+            "Loans per run limit",
+            250000,
+            0
+          ]
+        ],
+        "watermark": false,
+        "clientMessage": null
+      },
+      {
+        "id": "leases",
+        "name": "Lease Accounting (IFRS 16)",
+        "state": "Trial-expired",
+        "tone": "neutral",
+        "dates": "Contract 16 Nov 2026 to Not set",
+        "meters": [
+          [
+            "Active leases",
+            9,
+            10
+          ],
+          [
+            "Entities",
+            1,
+            1
+          ]
+        ],
+        "watermark": true,
+        "clientMessage": null
+      }
+    ],
+    "notEnabled": [
+      "Credit Score Modeling",
+      "IFRS 17 Insurance Contracts"
+    ],
+    "history": [
+      [
+        "Forwarded: credit-score",
+        "info",
+        "Sent",
+        "10 days ago"
+      ],
+      [
+        "Full access: leases",
+        "info",
+        "Contacted",
+        "13 days ago"
+      ],
+      [
+        "Increase runs to 30/month · ECL",
+        "positive",
+        "Won ✓",
+        "3 Oct"
+      ]
+    ],
+    "accountManager": {
+      "name": "M. Achieng",
+      "email": "m.achieng@komputy.com"
+    },
+    "waitlist": []
+  }
+}
