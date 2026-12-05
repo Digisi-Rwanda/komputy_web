@@ -51,7 +51,7 @@ function UpdatePageBody({ slug }: { slug: string }) {
       <nav aria-label="More updates" className="grid border-b border-line md:grid-cols-2">
         {[older, newer].map((x, k) =>
           x ? (
-            <Link key={x.slug} href={`/updates/${x.slug}`} className={`group flex flex-col gap-2 border-line px-5 py-8 transition-colors hover:bg-wash sm:px-10 lg:px-16 ${k === 0 ? "border-b md:border-r md:border-b-0" : "md:items-end md:text-right"}`}>
+            <Link key={x.slug} href={`/updates/${x.slug}`} className={`group flex flex-col gap-2 border-line px-5 py-8 transition-colors hover:bg-wash sm:px-10 lg:px-sheet ${k === 0 ? "border-b md:border-r md:border-b-0" : "md:items-end md:text-right"}`}>
               <span className="inline-flex items-center gap-2 font-mono text-tag uppercase text-blue">
                 {k === 0 ? <><ArrowLeft className="size-4" aria-hidden /> Older</> : <>Newer <ArrowRight className="size-4" aria-hidden /></>}
               </span>
