@@ -1,0 +1,340 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "status": "ready",
+    "engineVersion": "v1.0.0",
+    "createdAt": "2026-12-05T08:44:03.279Z",
+    "payload": {
+      "loans": [
+        {
+          "loan_id": "LN-000184",
+          "segment": "Retail",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-000184",
+          "segment": "Retail",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-000184",
+          "segment": "Retail",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-003311",
+          "segment": "SME",
+          "staging": 1,
+          "next_staging": 2,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-003311",
+          "segment": "SME",
+          "staging": 2,
+          "next_staging": 2,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-003311",
+          "segment": "SME",
+          "staging": 2,
+          "next_staging": 2,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-007702",
+          "segment": "Retail",
+          "staging": 2,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-007702",
+          "segment": "Retail",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-007702",
+          "segment": "Retail",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-009221",
+          "segment": "Corporate",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-009221",
+          "segment": "Corporate",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-009221",
+          "segment": "Corporate",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-010443",
+          "segment": "SME",
+          "staging": 1,
+          "next_staging": 2,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-010443",
+          "segment": "SME",
+          "staging": 2,
+          "next_staging": "offbooks",
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-010443",
+          "segment": "SME",
+          "staging": 2,
+          "next_staging": 2,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-012776",
+          "segment": "Retail",
+          "staging": 2,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-012776",
+          "segment": "Retail",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-012776",
+          "segment": "Retail",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-015320",
+          "segment": "Mortgage",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-015320",
+          "segment": "Mortgage",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-015320",
+          "segment": "Mortgage",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-016778",
+          "segment": "Retail",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-016778",
+          "segment": "Retail",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-016778",
+          "segment": "Retail",
+          "staging": 1,
+          "next_staging": 1,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-017665",
+          "segment": "SME",
+          "staging": 2,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-017665",
+          "segment": "SME",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-017665",
+          "segment": "SME",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-048291",
+          "segment": "Corporate",
+          "staging": 2,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-048291",
+          "segment": "Corporate",
+          "staging": 3,
+          "next_staging": "offbooks",
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-048291",
+          "segment": "Corporate",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-048276",
+          "segment": "SME",
+          "staging": 2,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-048276",
+          "segment": "SME",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-048276",
+          "segment": "SME",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        },
+        {
+          "loan_id": "LN-048273",
+          "segment": "Retail",
+          "staging": 2,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Jul 2026",
+          "reporting_month_key": "2026-07"
+        },
+        {
+          "loan_id": "LN-048273",
+          "segment": "Retail",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": false,
+          "reporting_month": "Aug 2026",
+          "reporting_month_key": "2026-08"
+        },
+        {
+          "loan_id": "LN-048273",
+          "segment": "Retail",
+          "staging": 3,
+          "next_staging": 3,
+          "is_final_month": true,
+          "reporting_month": "Sep 2026",
+          "reporting_month_key": "2026-09"
+        }
+      ],
+      "segments": [],
+      "engine_version": "v1.0.0"
+    }
+  }
+}
