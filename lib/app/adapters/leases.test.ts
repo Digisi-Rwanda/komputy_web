@@ -18,7 +18,7 @@ assert.ok(registerCsv([{ ...reg.items[0], name: 'Floor "4", east' }]).includes('
 
 const d = toDetail(rec("leases.lease.json"));
 const rawLease = rec("leases.lease.json");
-assert.equal(d.code, rawLease.code); assert.ok(d.rate > 0 && d.rate < 100, "rate shown as percent"); assert.match(d.start, /^\d{1,2} \w{3} \d{4}$/); assert.ok(d.liability > 0);
+assert.equal(d.code, rawLease.code); assert.ok(d.rate != null && d.rate > 0 && d.rate < 100, "rate shown as percent"); assert.match(d.start, /^\d{1,2} \w{3} \d{4}$/); assert.ok((d.liability ?? 0) > 0);
 assert.ok(d.versions.length >= 1);
 if (rawLease.versions.some((v: { decidedBy: string | null }) => v.decidedBy)) assert.ok(d.approvedBy && !/^u_/.test(d.approvedBy), "decidedBy carries the name");
 
