@@ -121,3 +121,8 @@
     }
   }
 }
+
+/* Marketing sheet: rails stay fixed (layout), extra width goes into this inner padding so content holds a ~1192px column.
+   cqw resolves against the sheet (@container), so bands and negative-margin columns agree. */
+:root { --gx: max(4rem, calc((100cqw - 1192px) / 2)); }
+@utility px-sheet { padding-inline: var(--gx); }
