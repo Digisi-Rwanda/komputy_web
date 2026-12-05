@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "01M8CBGWMKCF9RYYEJEMZVT46A",
+      "kind": "EAD",
+      "filename": "EAD_loan_book_30Sep.xlsx",
+      "sha256": "4d0c88e12b9e0000000000000000000000000000000000000000000000000000",
+      "size": 6904112,
+      "rows": 48330,
+      "sheets": 1,
+      "status": "ok",
+      "warningsAccepted": false,
+      "at": "2026-10-02T00:07:00.000Z"
+    },
+    {
+      "id": "01M8CBGWMKKMX9ESSVJSAEGDCW",
+      "kind": "LGD",
+      "filename": "LGD_collateral_Sep.xlsx",
+      "sha256": "b71e09aa3c2f4000000000000000000000000000000000000000000000000000",
+      "size": 1180420,
+      "rows": 21904,
+      "sheets": 2,
+      "status": "ok",
+      "warningsAccepted": false,
+      "at": "2026-10-02T00:07:00.000Z"
+    },
+    {
+      "id": "01M8CBGWMK8JMNF3CD04XY8PW4",
+      "kind": "PD",
+      "filename": "PD_Jan-Sep_2026.xlsx",
+      "sha256": "9f2c41d0e7a71000000000000000000000000000000000000000000000000000",
+      "size": 2412880,
+      "rows": 431200,
+      "sheets": 9,
+      "status": "warn",
+      "warningsAccepted": true,
+      "at": "2026-10-02T00:07:00.000Z"
+    }
+  ]
+}
