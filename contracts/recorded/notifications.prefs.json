@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "matrix": {},
+    "digest": "daily",
+    "muted": []
+  }
+}
