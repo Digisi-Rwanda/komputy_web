@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "at": "2026-12-05T08:25:10.580Z",
+      "actor": "Aline Mugisha",
+      "initials": "AM",
+      "action": "Generated a report",
+      "object": "stage report (xlsx)",
+      "service": "ECL"
+    }
+  ]
+}
