@@ -1,0 +1,61 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "key": "2026-05",
+      "status": "locked",
+      "lockedBy": "u_aline",
+      "lockedAt": "2026-05-28T17:00:00.000Z",
+      "reopenLog": [],
+      "closeStarted": false,
+      "batchCode": null
+    },
+    {
+      "key": "2026-06",
+      "status": "locked",
+      "lockedBy": "u_aline",
+      "lockedAt": "2026-06-28T17:00:00.000Z",
+      "reopenLog": [],
+      "closeStarted": false,
+      "batchCode": null
+    },
+    {
+      "key": "2026-07",
+      "status": "locked",
+      "lockedBy": "u_aline",
+      "lockedAt": "2026-07-28T17:00:00.000Z",
+      "reopenLog": [],
+      "closeStarted": false,
+      "batchCode": null
+    },
+    {
+      "key": "2026-08",
+      "status": "locked",
+      "lockedBy": "u_aline",
+      "lockedAt": "2026-08-28T17:00:00.000Z",
+      "reopenLog": [],
+      "closeStarted": false,
+      "batchCode": null
+    },
+    {
+      "key": "2026-09",
+      "status": "locked",
+      "lockedBy": "u_aline",
+      "lockedAt": "2026-09-28T17:00:00.000Z",
+      "reopenLog": [],
+      "closeStarted": false,
+      "batchCode": null
+    },
+    {
+      "key": "2026-10",
+      "status": "closing",
+      "lockedBy": null,
+      "lockedAt": null,
+      "reopenLog": [],
+      "closeStarted": true,
+      "batchCode": "JB-2026-10"
+    }
+  ]
+}
