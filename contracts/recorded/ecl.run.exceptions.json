@@ -1,0 +1,75 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "rows": [
+      {
+        "id": "1",
+        "category": "Input validation",
+        "dataset": "EAD",
+        "loan": "LN-118802",
+        "customer": "",
+        "rule": "EA-11",
+        "detail": "Reporting date 31 Aug 2026 ≠ run 30 Sep 2026",
+        "impact": "Excluded",
+        "value": "",
+        "amount": "0"
+      },
+      {
+        "id": "2",
+        "category": "ECL cap",
+        "dataset": "ECL",
+        "loan": "LN-007702",
+        "customer": "",
+        "rule": "Cap",
+        "detail": "ECL before cap 15,204.18 > outstanding 14,300.00",
+        "impact": "Capped at 14,300.00",
+        "value": "",
+        "amount": "-904.180000"
+      },
+      {
+        "id": "3",
+        "category": "Input validation",
+        "dataset": "EAD",
+        "loan": "LN-010447",
+        "customer": "",
+        "rule": "EA-14",
+        "detail": "First payment 15 Jun 2027 after run date 30 Sep 2026",
+        "impact": "Excluded",
+        "value": "",
+        "amount": "0"
+      },
+      {
+        "id": "4",
+        "category": "ECL cap",
+        "dataset": "ECL",
+        "loan": "LN-012776",
+        "customer": "",
+        "rule": "Cap",
+        "detail": "ECL before cap 8,750.00 > outstanding 8,200.00",
+        "impact": "Capped at 8,200.00",
+        "value": "",
+        "amount": "-550.000000"
+      },
+      {
+        "id": "5",
+        "category": "Input validation",
+        "dataset": "EAD",
+        "loan": "LN-016778",
+        "customer": "",
+        "rule": "EA-11",
+        "detail": "Reporting date 30 Sep 2026 ≠ cutoff 29 Sep 2026",
+        "impact": "Excluded",
+        "value": "",
+        "amount": "0"
+      }
+    ],
+    "next": "WzVd",
+    "total": 64,
+    "counts": {
+      "Input validation": 18,
+      "ECL cap": 46
+    }
+  }
+}
