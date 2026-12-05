@@ -1,0 +1,23 @@
+// self-check: run `npx tsx lib/app/fx/run.test.ts`
+import assert from "node:assert";
+import { loans, run143, segmentRows, stageTotals, totalsOf, exceptions, rundown } from "./run.ts";
+const c = (n: number) => Math.round(n * 100);
+const t = totalsOf(loans);
+assert.equal(loans.length, 60);
+assert.equal(new Set(loans.map((l) => l.id)).size, 60, "unique loan ids");
+assert.equal(new Set(loans.map((l) => l.customer)).size, run143.customers);
+assert.equal(c(t.ecl), c(run143.total), "loans sum to run ECL");
+assert.equal(c(t.outstanding), c(run143.outstanding), "loans sum to outstanding");
+assert.equal((t.coverage * 100).toFixed(2), "4.77");
+const seg = segmentRows(loans), st = stageTotals(loans);
+assert.deepEqual(seg.map((s) => [s.ecl, s.outstanding, s.loans]), [[2210450.18, 48610000, 18], [1098214.07, 17520000, 16], [612331.93, 9840000, 18], [277381.44, 12091420.35, 8]]);
+assert.deepEqual(st.map((s) => [s.ecl, s.loans]), [[2686961.68, 41], [1007610.63, 13], [503805.31, 6]]);
+assert.equal(c(seg.reduce((a, s) => a + s.ecl, 0)), c(run143.total));
+assert.equal(c(st.reduce((a, s) => a + s.outstanding, 0)), c(run143.outstanding));
+for (const l of loans) assert(l.ecl > 0 && l.ecl <= l.outstanding && l.pd <= 1 && l.lgd <= 1, `sane ${l.id}`);
+assert.equal(exceptions.length, 37);
+const caps = loans.filter((l) => l.preCap);
+assert.equal(c(caps.reduce((a, l) => a + l.preCap! - l.ecl, 0)), c(run143.capped.removed), "capped removed");
+for (const l of loans) assert.equal(c(rundown(l).reduce((a, r) => a + r.ecl, 0)), c(l.ecl), `rundown ${l.id}`);
+console.log("ok", seg.map((s) => (s.coverage * 100).toFixed(2)), st.map((s) => (s.coverage * 100).toFixed(2)));
+for (const l of loans) assert.equal(rundown(l).length, (l.stage === 1 ? 12 : l.months) + 1, "horizon");
