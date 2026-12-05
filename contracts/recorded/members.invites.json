@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "sent": 2,
+    "skipped": [
+      {
+        "email": "j.uwase@kivubank.rw",
+        "reason": "already_member"
+      }
+    ]
+  }
+}
