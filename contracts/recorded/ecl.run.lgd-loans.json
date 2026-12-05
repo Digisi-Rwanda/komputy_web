@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": { "rows": [
+    { "id": "AGG-CORPORATE-1", "customer": "AGG", "segment": "Corporate", "stage": 1, "outstanding": "1000000.000000", "eir": "0.180000", "discountedCollateral": "600000.000000", "coverage": "0.60000000", "band": "partial" },
+    { "id": "RET-0002", "customer": "C-2", "segment": "Retail", "stage": 2, "outstanding": "50000.000000", "eir": "0.220000", "discountedCollateral": "0.000000", "coverage": "0.00000000", "band": "none" }
+  ], "next": "eyJpZCI6IlJFVC0wMDAyIn0", "total": 3, "counts": { "none": 1, "partial": 1, "full": 1 } }
+}
