@@ -1,0 +1,36 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "runId": "01M8CBGWMJA4Y0N9SPN2GAQPDV",
+    "state": "signed-off",
+    "lockedAt": "2026-10-02T17:02:00.000Z",
+    "signedOffAt": "2026-10-02T17:02:00.000Z",
+    "preparedBy": "Aline Mugisha",
+    "preparedById": "u_aline",
+    "reviewer": "Jean Habimana",
+    "reviewerId": "u_jean",
+    "canSignOff": false,
+    "events": [
+      {
+        "id": "01M8CBGWMMFSZ1KRP3G298WG40",
+        "action": "submitted",
+        "comment": null,
+        "by": "Aline Mugisha",
+        "byId": "u_aline",
+        "initials": "AM",
+        "at": "2026-10-02T01:07:00.000Z"
+      },
+      {
+        "id": "01M8CBGWMMPJ8N5PG755GK88MB",
+        "action": "signed_off",
+        "comment": null,
+        "by": "Jean Habimana",
+        "byId": "u_jean",
+        "initials": "JH",
+        "at": "2026-10-02T02:07:00.000Z"
+      }
+    ]
+  }
+}
