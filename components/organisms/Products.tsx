@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { ExternalLink, FileText, LayoutGrid, LineChart, Settings, BarChart3 } from "lucide-react";
 import { Section, SectionHead } from "@/components/atoms/Section";
@@ -37,6 +38,7 @@ function Panel({ active }: { active: number }) {
           {soon ? "Coming soon" : "Approved"}
         </span>
       </div>
+      {soon ? (
       <div className="flex flex-1">
         <ul className="hidden w-28 shrink-0 flex-col gap-1 border-r border-line py-4 text-[0.72rem] sm:flex">
           {[["ECL", LineChart], ["Leases", FileText], ["Reports", BarChart3], ["Settings", Settings]].map(([l, I]) => {
@@ -91,8 +93,22 @@ function Panel({ active }: { active: number }) {
           </div>
         </div>
       </div>
+      ) : (
+        // Live modules show the real app (captured from the seeded demo workspace), not a mock.
+        <div className="relative min-h-[340px] flex-1 overflow-hidden bg-white">
+          <Image
+            key={p.slug}
+            src={isLease ? "/images/product/leases.webp" : "/images/product/ecl-results.webp"}
+            alt={isLease ? "Komputy lease overview: liability, ROU assets, liability rundown and the October close checklist" : "Komputy ECL results for RUN-0008: total ECL, ECL by segment and stage split"}
+            fill
+            sizes="(min-width: 1024px) 680px, 100vw"
+            className="object-cover object-top"
+          />
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-white" />
+        </div>
+      )}
       <div className="flex items-center justify-between border-t border-line px-5 py-3.5 text-[0.9rem]">
-        Run, compare and explain every quarter
+        {isLease ? "Register, schedules and month-end close in one place" : soon ? "Preview · in development" : "Run, compare and explain every quarter"}
         <span className="inline-flex size-7 items-center justify-center bg-blue text-white">
           <ExternalLink className="size-3.5" strokeWidth={2} aria-hidden />
         </span>
@@ -136,6 +152,7 @@ export function Products() {
                     className={cn(
                       "relative flex w-full items-start gap-5 px-5 py-5 text-left transition-colors duration-300",
                       on ? "bg-wash" : "hover:bg-gutter",
+                      p.status === "soon" && !on && "opacity-60 grayscale",
                     )}
                   >
                     <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px] origin-top bg-blue transition-transform duration-500 ease-out-expo", on ? "scale-y-100" : "scale-y-0")} />
