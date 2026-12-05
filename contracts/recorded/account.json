@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "name": "Aline Mugisha",
+    "title": "Head of Credit Risk",
+    "email": "a.mugisha@kivubank.rw",
+    "emailVerified": true,
+    "phone": "+250 788 412 903",
+    "locale": "en",
+    "timeZone": "Africa/Kigali",
+    "numberFormat": "1,234.56",
+    "photo": null,
+    "mfa": false,
+    "passwordChanged": "9 days ago",
+    "appearance": {}
+  }
+}
