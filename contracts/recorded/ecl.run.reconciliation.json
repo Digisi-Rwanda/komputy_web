@@ -1,0 +1,120 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "name": "Loan count",
+      "passed": true,
+      "expected": null,
+      "actual": null,
+      "difference": null,
+      "detail": null,
+      "formula": "Input 48,330 = included 48,312 + excluded 18",
+      "rows": [
+        [
+          "Input rows",
+          "48,330"
+        ],
+        [
+          "Included",
+          "48,312"
+        ],
+        [
+          "Excluded",
+          "18"
+        ]
+      ]
+    },
+    {
+      "name": "Outstanding balance",
+      "passed": true,
+      "expected": null,
+      "actual": null,
+      "difference": null,
+      "detail": null,
+      "formula": "USD 556,104,882.40 = 556,104,882.40",
+      "rows": []
+    },
+    {
+      "name": "Row coverage",
+      "passed": true,
+      "expected": null,
+      "actual": null,
+      "difference": null,
+      "detail": null,
+      "formula": "1,148,920 projection rows, every included loan has ≥ 1",
+      "rows": [
+        [
+          "Total projection rows",
+          "1,148,920"
+        ],
+        [
+          "Included loans",
+          "48,312"
+        ],
+        [
+          "Loans with ≥ 1 row",
+          "48,312"
+        ],
+        [
+          "Coverage",
+          "100.00 %"
+        ]
+      ]
+    },
+    {
+      "name": "Collateral allocation",
+      "passed": true,
+      "expected": null,
+      "actual": null,
+      "difference": null,
+      "detail": null,
+      "formula": "Allocated 313,302,118.10 = customer collateral 313,302,118.10",
+      "rows": []
+    },
+    {
+      "name": "ECL buildup",
+      "passed": true,
+      "expected": null,
+      "actual": null,
+      "difference": null,
+      "detail": null,
+      "formula": "Σ row losses 12,861,414.73 − cap adjustments 15,204.18 = 12,846,210.55",
+      "rows": [
+        [
+          "Σ row losses",
+          "12,861,414.73"
+        ],
+        [
+          "Cap adjustments",
+          "(15,204.18)"
+        ],
+        [
+          "Total ECL",
+          "12,846,210.55"
+        ]
+      ]
+    },
+    {
+      "name": "Summary totals",
+      "passed": true,
+      "expected": null,
+      "actual": null,
+      "difference": null,
+      "detail": null,
+      "formula": "Stage + segment summaries equal loan total",
+      "rows": []
+    },
+    {
+      "name": "ECL limits",
+      "passed": true,
+      "expected": null,
+      "actual": null,
+      "difference": null,
+      "detail": null,
+      "formula": "No loan ECL above outstanding after cap (tolerance 0.01)",
+      "rows": []
+    }
+  ]
+}
