@@ -1,0 +1,59 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "rq_kivu_1",
+      "service": "workspace",
+      "title": "Jean Habimana asked for Lease Accounting access",
+      "meta": "Lease Accounting · Reviewer",
+      "status": [
+        "info",
+        "Request"
+      ],
+      "age": "9 days",
+      "href": "/admin/requests",
+      "action": "Review"
+    },
+    {
+      "id": "rq_kivu_2",
+      "service": "workspace",
+      "title": "Eric Uwase asked for the Reviewer role in ECL",
+      "meta": "ECL · Reviewer",
+      "status": [
+        "info",
+        "Request"
+      ],
+      "age": "10 days",
+      "href": "/admin/requests",
+      "action": "Review"
+    },
+    {
+      "id": "rq_kivu_3",
+      "service": "workspace",
+      "title": "Grace Ineza asked for Credit Score Modeling",
+      "meta": "Credit Score Modeling",
+      "status": [
+        "info",
+        "Request"
+      ],
+      "age": "12 days",
+      "href": "/admin/requests",
+      "action": "Review"
+    },
+    {
+      "id": "mfa",
+      "service": "workspace",
+      "title": "Turn on two factor authentication",
+      "meta": "Protect your account with an authenticator app",
+      "status": [
+        "neutral",
+        "Security"
+      ],
+      "age": "",
+      "href": "/account/security",
+      "action": "Set up"
+    }
+  ]
+}
