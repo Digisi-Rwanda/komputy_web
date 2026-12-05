@@ -17,7 +17,7 @@ function Items() {
 export function TrustStrip() {
   return (
     <section aria-label="Built for regulated finance teams" className="relative border-b border-line">
-      <div className="flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:gap-0 lg:px-16 lg:py-10">
+      <div className="flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:gap-0 lg:px-sheet lg:py-10">
         <p className="flex items-start gap-3 px-5 font-mono text-[0.9rem] leading-snug uppercase sm:px-10 lg:shrink-0 lg:px-0 lg:pr-10">
           <span aria-hidden className="mt-1 size-2.5 shrink-0 bg-blue" />
           Built for regulated
