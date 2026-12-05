@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "queued": true,
+    "email": "a.mugisha@kivubank.rw"
+  }
+}
