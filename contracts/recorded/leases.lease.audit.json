@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "at": "2026-11-26T16:45:52.561Z",
+      "actorId": "u_jean",
+      "actor": "Jean Habimana",
+      "initials": "JH",
+      "action": "Approved",
+      "object": "“OK”",
+      "service": "Leases"
+    },
+    {
+      "at": "2026-11-26T16:45:51.671Z",
+      "actorId": "u_aline",
+      "actor": "Aline Mugisha",
+      "initials": "AM",
+      "action": "Submitted for approval",
+      "object": "L-0143",
+      "service": "Leases"
+    },
+    {
+      "at": "2026-11-26T16:45:51.320Z",
+      "actorId": "u_aline",
+      "actor": "Aline Mugisha",
+      "initials": "AM",
+      "action": "Requested a calculation",
+      "object": "L-0143",
+      "service": "Leases"
+    },
+    {
+      "at": "2026-11-26T16:45:50.286Z",
+      "actorId": "u_aline",
+      "actor": "Aline Mugisha",
+      "initials": "AM",
+      "action": "Created draft",
+      "object": "L-0143",
+      "service": "Leases"
+    }
+  ]
+}
