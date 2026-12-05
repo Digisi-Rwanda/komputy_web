@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "01M92PFT7TK7PT27654Q6TDMRB",
+      "fileName": "leases-close-checklist-2026-10.pdf",
+      "kind": "close_checklist",
+      "period": "2026-10",
+      "size": 1659,
+      "createdBy": "u_aline",
+      "createdAt": "2026-12-05T08:52:47.480Z"
+    },
+    {
+      "id": "01M92NT2Y3JPBETXZKHB1253G3",
+      "fileName": "leases-close-checklist-2026-10.csv",
+      "kind": "close_checklist",
+      "period": "2026-10",
+      "size": 428,
+      "createdBy": "u_aline",
+      "createdAt": "2026-12-05T08:40:55.485Z"
+    }
+  ]
+}
