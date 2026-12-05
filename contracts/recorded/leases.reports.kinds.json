@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "kind": "roll_forward",
+      "label": "Roll forward",
+      "description": "Opening to closing liability and ROU asset with additions, interest, payments and modifications."
+    },
+    {
+      "kind": "maturity",
+      "label": "Maturity analysis",
+      "description": "Undiscounted payments by time band (IFRS 16.58)."
+    },
+    {
+      "kind": "current_split",
+      "label": "Current / non current",
+      "description": "Liability split due within and after 12 months."
+    },
+    {
+      "kind": "disclosure",
+      "label": "Disclosure pack",
+      "description": "IFRS 16 paragraphs 53 to 58 for the financial year to date."
+    },
+    {
+      "kind": "close_checklist",
+      "label": "Close checklist",
+      "description": "The period's close steps with who completed each, when, and their notes."
+    }
+  ]
+}
