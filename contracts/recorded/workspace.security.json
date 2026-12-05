@@ -1,0 +1,38 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "policy": {
+      "requireMfa": false,
+      "timeoutHours": 8,
+      "idleSignout": true,
+      "domains": [
+        "kivubank.rw"
+      ],
+      "supportPolicy": "ask",
+      "withoutMfa": 3
+    },
+    "pending": null,
+    "sessions": [
+      {
+        "id": "ss_kivu_1",
+        "who": "J. Kamau",
+        "time": "10 Nov, 13:47 to 15:47",
+        "status": "Ended",
+        "actions": 4,
+        "live": false,
+        "until": null
+      },
+      {
+        "id": "sup_01",
+        "who": "J. Kamau",
+        "time": "12 Oct, 10:02 to 11:40",
+        "status": "Ended by Aline Mugisha",
+        "actions": 14,
+        "live": false,
+        "until": null
+      }
+    ]
+  }
+}
