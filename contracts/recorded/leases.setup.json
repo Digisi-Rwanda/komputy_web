@@ -1,0 +1,292 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "status": {
+      "entity": true,
+      "periods": true,
+      "policy": true,
+      "rates": true,
+      "gl": true
+    },
+    "steps": [
+      {
+        "id": "entity",
+        "label": "Entity",
+        "status": "approved"
+      },
+      {
+        "id": "gl",
+        "label": "GL mapping",
+        "status": "approved"
+      },
+      {
+        "id": "periods",
+        "label": "Periods",
+        "status": "approved"
+      },
+      {
+        "id": "policies",
+        "label": "Policies",
+        "status": "pending"
+      },
+      {
+        "id": "rates",
+        "label": "Rate curves",
+        "status": "pending"
+      }
+    ],
+    "entity": {
+      "id": "01M8CBH2DCHW0VT6QN27V6DP71",
+      "name": "Kivu Commercial Bank Plc",
+      "currency": "USD",
+      "country": "Rwanda",
+      "fyStartMonth": 1
+    },
+    "book": {
+      "id": "01M8CBH2DCHW0VT6QN27V6DP71",
+      "entityId": "01M8CBH2DCHW0VT6QN27V6DP71",
+      "name": "IFRS 16 book",
+      "framework": "IFRS16",
+      "standardVersion": "IFRS 16 (2016, as amended)"
+    },
+    "periods": [
+      {
+        "key": "2026-05",
+        "status": "locked",
+        "lockedBy": "u_aline",
+        "lockedAt": "2026-05-28T17:00:00.000Z",
+        "reopenLog": []
+      },
+      {
+        "key": "2026-06",
+        "status": "locked",
+        "lockedBy": "u_aline",
+        "lockedAt": "2026-06-28T17:00:00.000Z",
+        "reopenLog": []
+      },
+      {
+        "key": "2026-07",
+        "status": "locked",
+        "lockedBy": "u_aline",
+        "lockedAt": "2026-07-28T17:00:00.000Z",
+        "reopenLog": []
+      },
+      {
+        "key": "2026-08",
+        "status": "locked",
+        "lockedBy": "u_aline",
+        "lockedAt": "2026-08-28T17:00:00.000Z",
+        "reopenLog": []
+      },
+      {
+        "key": "2026-09",
+        "status": "locked",
+        "lockedBy": "u_aline",
+        "lockedAt": "2026-09-28T17:00:00.000Z",
+        "reopenLog": []
+      },
+      {
+        "key": "2026-10",
+        "status": "closing",
+        "lockedBy": null,
+        "lockedAt": null,
+        "reopenLog": []
+      }
+    ],
+    "policies": [
+      {
+        "kind": "policies",
+        "version": 1,
+        "effectiveFrom": "2020-01-01",
+        "status": "approved",
+        "reason": "Initial setup",
+        "createdBy": "u_aline",
+        "createdAt": "2026-03-02T09:10:00.000Z",
+        "approvedBy": "u_aline",
+        "approvedAt": "2026-03-02T09:10:00.000Z",
+        "dayCount": "periodic",
+        "lowValueElection": true,
+        "shortTermClasses": [
+          "equipment"
+        ],
+        "lowValueThreshold": "5000",
+        "capitalisationThreshold": "0",
+        "separateNonLeaseClasses": [
+          "property"
+        ]
+      },
+      {
+        "kind": "policies",
+        "version": 2,
+        "effectiveFrom": "2026-11-01",
+        "status": "in_review",
+        "reason": "Short term exemption extended to vehicles",
+        "createdBy": "u_aline",
+        "createdAt": "2026-11-26T16:17:56.785Z",
+        "approvedBy": null,
+        "approvedAt": null,
+        "dayCount": "periodic",
+        "lowValueElection": true,
+        "shortTermClasses": [
+          "equipment",
+          "vehicles"
+        ],
+        "lowValueThreshold": "5000",
+        "capitalisationThreshold": "0",
+        "separateNonLeaseClasses": [
+          "property"
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "kind": "curves",
+        "version": 1,
+        "effectiveFrom": "2020-01-01",
+        "status": "approved",
+        "reason": "Initial setup",
+        "createdBy": "u_aline",
+        "createdAt": "2026-03-02T09:20:00.000Z",
+        "approvedBy": "u_aline",
+        "approvedAt": "2026-03-02T09:20:00.000Z",
+        "points": [
+          {
+            "rate": "0.0825",
+            "currency": "USD",
+            "termYears": 1
+          },
+          {
+            "rate": "0.089",
+            "currency": "USD",
+            "termYears": 2
+          },
+          {
+            "rate": "0.095",
+            "currency": "USD",
+            "termYears": 3
+          },
+          {
+            "rate": "0.1",
+            "currency": "USD",
+            "termYears": 5
+          },
+          {
+            "rate": "0.104",
+            "currency": "USD",
+            "termYears": 7
+          },
+          {
+            "rate": "0.1075",
+            "currency": "USD",
+            "termYears": 10
+          }
+        ],
+        "source": "Treasury IBR memo TM 2026 04"
+      },
+      {
+        "kind": "curves",
+        "version": 2,
+        "effectiveFrom": "2026-10-01",
+        "status": "in_review",
+        "reason": "Rate curve Oct 2026: 6 tenors changed",
+        "createdBy": "u_eric",
+        "createdAt": "2026-11-25T16:37:56.785Z",
+        "approvedBy": null,
+        "approvedAt": null,
+        "points": [
+          {
+            "rate": "0.085",
+            "currency": "USD",
+            "termYears": 1
+          },
+          {
+            "rate": "0.0915",
+            "currency": "USD",
+            "termYears": 2
+          },
+          {
+            "rate": "0.0975",
+            "currency": "USD",
+            "termYears": 3
+          },
+          {
+            "rate": "0.1025",
+            "currency": "USD",
+            "termYears": 5
+          },
+          {
+            "rate": "0.1065",
+            "currency": "USD",
+            "termYears": 7
+          },
+          {
+            "rate": "0.11",
+            "currency": "USD",
+            "termYears": 10
+          }
+        ],
+        "source": "Treasury IBR memo TM 2026 31"
+      }
+    ],
+    "gl": [
+      {
+        "kind": "gl",
+        "version": 1,
+        "effectiveFrom": "2020-01-01",
+        "status": "approved",
+        "reason": "Initial setup",
+        "createdBy": "u_aline",
+        "createdAt": "2026-03-02T09:00:00.000Z",
+        "approvedBy": "u_aline",
+        "approvedAt": "2026-03-02T09:00:00.000Z",
+        "accounts": {
+          "rou_cost": "1610-100",
+          "rou_accdep": "1610-900",
+          "cash_payable": "2010-500",
+          "idc_clearing": "1990-100",
+          "lease_expense": "6430-100",
+          "lease_liability": "2410-200",
+          "interest_expense": "7110-300",
+          "depreciation_expense": "6420-100",
+          "incentive_receivable": "1350-200",
+          "restoration_provision": "2450-100",
+          "modification_gain_loss": "7190-100"
+        }
+      }
+    ],
+    "members": [
+      {
+        "id": "u_eric",
+        "name": "Eric Uwase",
+        "initials": "EU",
+        "role": "viewer",
+        "title": "Viewer"
+      },
+      {
+        "id": "u_grace",
+        "name": "Grace Ineza",
+        "initials": "GI",
+        "role": "analyst",
+        "title": "Preparer"
+      },
+      {
+        "id": "u_jean",
+        "name": "Jean Habimana",
+        "initials": "JH",
+        "role": "administrator",
+        "title": "Administrator"
+      },
+      {
+        "id": "u_aline",
+        "name": "Aline Mugisha",
+        "initials": "AM",
+        "role": "administrator",
+        "title": "Administrator"
+      }
+    ],
+    "meId": "u_aline",
+    "role": "administrator"
+  }
+}
