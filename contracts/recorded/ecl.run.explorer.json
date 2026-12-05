@@ -1,0 +1,146 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "loans": 48312,
+    "ecl": "12846210.550000",
+    "exposure": "556104882.400000",
+    "cureRate": "0.038800",
+    "avgLgd": "0.436575",
+    "stages": [
+      {
+        "stage": 1,
+        "ecl": "2104880.120000",
+        "exposure": "397058434.000000",
+        "share": "0.713999"
+      },
+      {
+        "stage": 2,
+        "ecl": "3912004.900000",
+        "exposure": "116782025.300000",
+        "share": "0.210000"
+      },
+      {
+        "stage": 3,
+        "ecl": "6829325.530000",
+        "exposure": "42264423.100000",
+        "share": "0.076001"
+      }
+    ],
+    "sizes": [
+      {
+        "bucket": "< 10k",
+        "ecl": "5415232.650000"
+      },
+      {
+        "bucket": "10k to 50k",
+        "ecl": "4451493.440000"
+      },
+      {
+        "bucket": "50k to 250k",
+        "ecl": "1658057.180000"
+      },
+      {
+        "bucket": "250k to 1M",
+        "ecl": "1321427.280000"
+      },
+      {
+        "bucket": "> 1M",
+        "ecl": "0"
+      }
+    ],
+    "top": [
+      {
+        "id": "LN-048291",
+        "customer": "CU-90011",
+        "segment": "Corporate",
+        "stage": 3,
+        "outstanding": "812000.000000",
+        "ecl": "512430.120000",
+        "capped": false
+      },
+      {
+        "id": "LN-048276",
+        "customer": "CU-90044",
+        "segment": "SME",
+        "stage": 3,
+        "outstanding": "640000.000000",
+        "ecl": "421775.360000",
+        "capped": false
+      },
+      {
+        "id": "LN-048273",
+        "customer": "CU-90102",
+        "segment": "Retail",
+        "stage": 3,
+        "outstanding": "560000.000000",
+        "ecl": "387221.800000",
+        "capped": false
+      },
+      {
+        "id": "LN-007702",
+        "customer": "CU-31008",
+        "segment": "Retail",
+        "stage": 3,
+        "outstanding": "14300.000000",
+        "ecl": "9781.200000",
+        "capped": true
+      },
+      {
+        "id": "LN-100941",
+        "customer": "CU-50941",
+        "segment": "Corporate",
+        "stage": 3,
+        "outstanding": "121918.370000",
+        "ecl": "8373.080000",
+        "capped": false
+      },
+      {
+        "id": "LN-100942",
+        "customer": "CU-50942",
+        "segment": "Corporate",
+        "stage": 3,
+        "outstanding": "121918.370000",
+        "ecl": "8373.080000",
+        "capped": false
+      },
+      {
+        "id": "LN-100943",
+        "customer": "CU-50943",
+        "segment": "Corporate",
+        "stage": 3,
+        "outstanding": "121918.370000",
+        "ecl": "8373.080000",
+        "capped": false
+      },
+      {
+        "id": "LN-100938",
+        "customer": "CU-50938",
+        "segment": "Corporate",
+        "stage": 3,
+        "outstanding": "121918.370000",
+        "ecl": "8373.080000",
+        "capped": false
+      },
+      {
+        "id": "LN-100939",
+        "customer": "CU-50939",
+        "segment": "Corporate",
+        "stage": 3,
+        "outstanding": "121918.370000",
+        "ecl": "8373.080000",
+        "capped": false
+      },
+      {
+        "id": "LN-100936",
+        "customer": "CU-50936",
+        "segment": "Corporate",
+        "stage": 3,
+        "outstanding": "121918.370000",
+        "ecl": "8373.080000",
+        "capped": false
+      }
+    ]
+  }
+}
