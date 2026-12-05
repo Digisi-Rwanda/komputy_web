@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "segment": "Corporate",
+    "available": true,
+    "total": 3,
+    "counts": {
+      "EC-16": 1,
+      "EC-17": 0
+    },
+    "rows": [
+      {
+        "id": "L-1001",
+        "month": "Jul 2026",
+        "monthKey": "2026-07",
+        "from": 1,
+        "to": 2,
+        "final": false,
+        "flag": null
+      },
+      {
+        "id": "L-1001",
+        "month": "Aug 2026",
+        "monthKey": "2026-08",
+        "from": 2,
+        "to": "Offbooks",
+        "final": false,
+        "flag": "EC-16"
+      },
+      {
+        "id": "L-1002",
+        "month": "Sep 2026",
+        "monthKey": "2026-09",
+        "from": 1,
+        "to": 1,
+        "final": true,
+        "flag": null
+      }
+    ]
+  }
+}
