@@ -1,0 +1,34 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "service": "ecl",
+      "state": "active",
+      "quota": {
+        "used": 11,
+        "limit": 20,
+        "unit": "runs / month"
+      }
+    },
+    {
+      "service": "leases",
+      "state": "trial-expired",
+      "trialEndsAt": "2026-11-30",
+      "quota": {
+        "used": 9,
+        "limit": 10,
+        "unit": "leases"
+      }
+    },
+    {
+      "service": "credit-score",
+      "state": "coming-soon"
+    },
+    {
+      "service": "ifrs17",
+      "state": "coming-soon"
+    }
+  ]
+}
