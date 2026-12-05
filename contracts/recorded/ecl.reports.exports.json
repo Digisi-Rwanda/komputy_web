@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "items": [
+      {
+        "id": "01M92MXB411KTM2M4RBXE2PGQW",
+        "fileId": "01M92MXB411KTM2M4RBXE2PGQW",
+        "name": "Q3 2026 provisioning - stage.xlsx",
+        "purpose": "ecl-report",
+        "by": "Aline Mugisha",
+        "at": "2026-12-05T08:25:13.600Z",
+        "status": "ready",
+        "size": 5446,
+        "error": null,
+        "kind": null,
+        "run": null
+      }
+    ],
+    "nextCursor": null
+  }
+}
