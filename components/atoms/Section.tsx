@@ -39,7 +39,7 @@ export function Section({ id, className, inner, tone = "paper", marks = true, la
         </>
       )}
       {/* `inner` adds to the horizontal padding and replaces the default vertical padding (cn doesn't merge conflicts) */}
-      <div className={cn("px-5 sm:px-10 lg:px-16", inner ?? "py-[90px] lg:py-[130px]")}>{children}</div>
+      <div className={cn("px-5 sm:px-10 lg:px-sheet", inner ?? "py-[90px] lg:py-[130px]")}>{children}</div>
     </section>
   );
 }
