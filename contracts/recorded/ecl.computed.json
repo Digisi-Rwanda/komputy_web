@@ -1,0 +1,711 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "01M92MWFYH95P9JJ6WEWWC47HV",
+      "ref": "RUN-0014",
+      "name": "E2E wizard 2026-12-05T08:24",
+      "reportingDate": "2025-03-31",
+      "status": "needs-review",
+      "dbStatus": "needs_review",
+      "engine": "v1.3.0",
+      "currency": "USD",
+      "totalEcl": "59151501.514998",
+      "exposure": "88063017.710000",
+      "coverage": "0.671695",
+      "deltaVsPrior": "3.581125",
+      "stages": [
+        {
+          "stage": 1,
+          "ecl": "35655820.899312",
+          "exposure": "62130737.120000",
+          "share": "0.705526",
+          "loans": 42
+        },
+        {
+          "stage": 2,
+          "ecl": "8870882.349720",
+          "exposure": "9673993.410000",
+          "share": "0.109853",
+          "loans": 6
+        },
+        {
+          "stage": 3,
+          "ecl": "14624798.265973",
+          "exposure": "16258287.180000",
+          "share": "0.184621",
+          "loans": 12
+        }
+      ],
+      "loans": 60,
+      "exceptions": 7,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "createdBy": "Aline Mugisha",
+      "createdById": "u_aline",
+      "reviewer": null,
+      "reviewerId": null,
+      "signedOffAt": null,
+      "createdAt": "2026-12-05T08:24:45.766Z",
+      "updatedAt": "2026-12-05T08:37:21.307Z",
+      "failure": null,
+      "progress": {
+        "pd": {
+          "status": "complete",
+          "elapsed_ms": 414088,
+          "started_at": "2026-12-05T08:29:48.168247+00:00",
+          "finished_at": "2026-12-05T08:36:42.256364+00:00"
+        },
+        "ead": {
+          "status": "complete",
+          "elapsed_ms": 4308,
+          "started_at": "2026-12-05T08:36:46.452685+00:00",
+          "finished_at": "2026-12-05T08:36:50.761087+00:00"
+        },
+        "ecl": {
+          "status": "complete",
+          "elapsed_ms": 836,
+          "started_at": "2026-12-05T08:36:51.081971+00:00",
+          "finished_at": "2026-12-05T08:36:51.918033+00:00"
+        },
+        "lgd": {
+          "status": "complete",
+          "elapsed_ms": 2024,
+          "started_at": "2026-12-05T08:36:43.553650+00:00",
+          "finished_at": "2026-12-05T08:36:45.578169+00:00"
+        },
+        "prepare": {
+          "status": "complete",
+          "elapsed_ms": 54860,
+          "started_at": "2026-12-05T08:28:53.092528+00:00",
+          "finished_at": "2026-12-05T08:29:47.953297+00:00"
+        },
+        "reconcile": {
+          "status": "complete",
+          "elapsed_ms": 687,
+          "started_at": "2026-12-05T08:36:52.357878+00:00",
+          "finished_at": "2026-12-05T08:36:53.045602+00:00"
+        },
+        "workbooks": {
+          "status": "complete",
+          "started_at": "2026-12-05T08:37:11.820436+00:00",
+          "finished_at": "2026-12-05T08:37:22.481913+00:00"
+        }
+      },
+      "locked": false,
+      "supersedes": null,
+      "sample": false,
+      "warnings": [
+        "Input Validation · Collateral Parameters · Collateral column has no matching parameters row → Treated as 0",
+        "Input Validation · Collateral Parameters · Collateral column has no matching parameters row → Treated as 0",
+        "Input Validation · Collateral Parameters · Collateral column has no matching parameters row → Treated as 0",
+        "Input Validation · Collateral Parameters · Collateral column has no matching parameters row → Treated as 0",
+        "ECL Cap · LN-2025-COR-002 · ECL Before Cap exceeds the Outstanding Amount → ECL capped",
+        "ECL Cap · LN-2025-RET-003 · ECL Before Cap exceeds the Outstanding Amount → ECL capped",
+        "ECL Cap · LN-2025-RET-005 · ECL Before Cap exceeds the Outstanding Amount → ECL capped"
+      ]
+    },
+    {
+      "id": "01M8CBH1NBD939W0YAJZHQ51DN",
+      "ref": "RUN-0009",
+      "name": "Q3 2026: rerun with new LGD",
+      "reportingDate": "2026-09-30",
+      "status": "needs-review",
+      "dbStatus": "needs_review",
+      "engine": "v1.3.0",
+      "currency": "USD",
+      "totalEcl": "12912004.100000",
+      "exposure": "556104882.400000",
+      "coverage": "0.023219",
+      "deltaVsPrior": "0.005122",
+      "stages": [
+        {
+          "stage": 1,
+          "ecl": "2115660.540000",
+          "exposure": "397058434.000000",
+          "share": "0.713999",
+          "loans": 4
+        },
+        {
+          "stage": 2,
+          "ecl": "3932040.750000",
+          "exposure": "116782025.300000",
+          "share": "0.210000",
+          "loans": 4
+        },
+        {
+          "stage": 3,
+          "ecl": "6864302.820000",
+          "exposure": "42264423.100000",
+          "share": "0.076001",
+          "loans": 4
+        }
+      ],
+      "loans": 12,
+      "exceptions": 0,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "createdBy": "Jean Habimana",
+      "createdById": "u_jean",
+      "reviewer": "Aline Mugisha",
+      "reviewerId": "u_aline",
+      "signedOffAt": null,
+      "createdAt": "2026-10-02T00:08:00.000Z",
+      "updatedAt": "2026-11-12T08:00:00.000Z",
+      "failure": null,
+      "progress": {
+        "pd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ead": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ecl": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "lgd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "workbooks": {
+          "pct": 100,
+          "status": "complete"
+        }
+      },
+      "locked": false,
+      "supersedes": null,
+      "sample": false,
+      "warnings": []
+    },
+    {
+      "id": "01M8CBGWMJA4Y0N9SPN2GAQPDV",
+      "ref": "RUN-0008",
+      "name": "Q3 2026 provisioning",
+      "reportingDate": "2026-09-30",
+      "status": "signed-off",
+      "dbStatus": "signed_off",
+      "engine": "v1.3.0",
+      "currency": "USD",
+      "totalEcl": "12846210.550000",
+      "exposure": "556104882.400000",
+      "coverage": "0.023100",
+      "deltaVsPrior": "-0.001891",
+      "stages": [
+        {
+          "stage": 1,
+          "ecl": "2104880.120000",
+          "exposure": "397058434.000000",
+          "share": "0.713999",
+          "loans": 34495
+        },
+        {
+          "stage": 2,
+          "ecl": "3912004.900000",
+          "exposure": "116782025.300000",
+          "share": "0.210000",
+          "loans": 10146
+        },
+        {
+          "stage": 3,
+          "ecl": "6829325.530000",
+          "exposure": "42264423.100000",
+          "share": "0.076001",
+          "loans": 3671
+        }
+      ],
+      "loans": 48312,
+      "exceptions": 64,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "createdBy": "Aline Mugisha",
+      "createdById": "u_aline",
+      "reviewer": "Jean Habimana",
+      "reviewerId": "u_jean",
+      "signedOffAt": "2026-10-02T17:02:00.000Z",
+      "createdAt": "2026-10-02T00:07:00.000Z",
+      "updatedAt": "2026-10-02T17:02:00.000Z",
+      "failure": null,
+      "progress": {
+        "pd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ead": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ecl": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "lgd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "workbooks": {
+          "pct": 100,
+          "status": "complete"
+        }
+      },
+      "locked": true,
+      "supersedes": null,
+      "sample": false,
+      "warnings": []
+    },
+    {
+      "id": "01M8CBGWM7G91ESBJM7TDCMCNG",
+      "ref": "RUN-0007",
+      "name": "Q3 2026: collateral fix",
+      "reportingDate": "2026-09-30",
+      "status": "signed-off",
+      "dbStatus": "signed_off",
+      "engine": "v1.3.0",
+      "currency": "USD",
+      "totalEcl": "12870552.810000",
+      "exposure": "556104882.400000",
+      "coverage": "0.023144",
+      "deltaVsPrior": "0.043682",
+      "stages": [
+        {
+          "stage": 1,
+          "ecl": "2108868.650000",
+          "exposure": "397058434.000000",
+          "share": "0.713999",
+          "loans": 4
+        },
+        {
+          "stage": 2,
+          "ecl": "3919417.750000",
+          "exposure": "116782025.300000",
+          "share": "0.210000",
+          "loans": 4
+        },
+        {
+          "stage": 3,
+          "ecl": "6842266.410000",
+          "exposure": "42264423.100000",
+          "share": "0.076001",
+          "loans": 4
+        }
+      ],
+      "loans": 12,
+      "exceptions": 0,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "createdBy": "Eric Uwase",
+      "createdById": "u_eric",
+      "reviewer": "Jean Habimana",
+      "reviewerId": "u_jean",
+      "signedOffAt": "2026-10-01T15:00:00.000Z",
+      "createdAt": "2026-10-02T00:06:00.000Z",
+      "updatedAt": "2026-10-01T15:00:00.000Z",
+      "failure": null,
+      "progress": {
+        "pd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ead": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ecl": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "lgd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "workbooks": {
+          "pct": 100,
+          "status": "complete"
+        }
+      },
+      "locked": true,
+      "supersedes": null,
+      "sample": false,
+      "warnings": []
+    },
+    {
+      "id": "01M8CBGWKRJ6E42X9JCFNCPD0E",
+      "ref": "RUN-0005",
+      "name": "Aug 2026 month end",
+      "reportingDate": "2026-08-31",
+      "status": "signed-off",
+      "dbStatus": "signed_off",
+      "engine": "v1.2.4",
+      "currency": "USD",
+      "totalEcl": "12331870.440000",
+      "exposure": "548900000.000000",
+      "coverage": "0.022467",
+      "deltaVsPrior": "0.018798",
+      "stages": [
+        {
+          "stage": 1,
+          "ecl": "2020604.350000",
+          "exposure": "397058434.000000",
+          "share": "0.713999",
+          "loans": 4
+        },
+        {
+          "stage": 2,
+          "ecl": "3755374.970000",
+          "exposure": "116782025.300000",
+          "share": "0.210000",
+          "loans": 4
+        },
+        {
+          "stage": 3,
+          "ecl": "6555891.120000",
+          "exposure": "42264423.100000",
+          "share": "0.076001",
+          "loans": 4
+        }
+      ],
+      "loans": 12,
+      "exceptions": 0,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "createdBy": "Aline Mugisha",
+      "createdById": "u_aline",
+      "reviewer": "Jean Habimana",
+      "reviewerId": "u_jean",
+      "signedOffAt": "2026-09-03T10:00:00.000Z",
+      "createdAt": "2026-09-02T00:04:00.000Z",
+      "updatedAt": "2026-09-03T10:00:00.000Z",
+      "failure": null,
+      "progress": {
+        "pd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ead": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ecl": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "lgd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "workbooks": {
+          "pct": 100,
+          "status": "complete"
+        }
+      },
+      "locked": true,
+      "supersedes": null,
+      "sample": false,
+      "warnings": []
+    },
+    {
+      "id": "01M8CBGWKGNSEB36JBN5XGVG4W",
+      "ref": "RUN-0004",
+      "name": "Jul 2026 month end",
+      "reportingDate": "2026-07-31",
+      "status": "signed-off",
+      "dbStatus": "signed_off",
+      "engine": "v1.2.4",
+      "currency": "USD",
+      "totalEcl": "12104330.020000",
+      "exposure": "556104882.400000",
+      "coverage": "0.021766",
+      "deltaVsPrior": "0.009525",
+      "stages": [
+        {
+          "stage": 1,
+          "ecl": "1983321.350000",
+          "exposure": "397058434.000000",
+          "share": "0.713999",
+          "loans": 4
+        },
+        {
+          "stage": 2,
+          "ecl": "3686083.000000",
+          "exposure": "116782025.300000",
+          "share": "0.210000",
+          "loans": 4
+        },
+        {
+          "stage": 3,
+          "ecl": "6434925.670000",
+          "exposure": "42264423.100000",
+          "share": "0.076001",
+          "loans": 4
+        }
+      ],
+      "loans": 12,
+      "exceptions": 0,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "createdBy": "Aline Mugisha",
+      "createdById": "u_aline",
+      "reviewer": "Jean Habimana",
+      "reviewerId": "u_jean",
+      "signedOffAt": "2026-08-04T10:00:00.000Z",
+      "createdAt": "2026-08-02T00:03:00.000Z",
+      "updatedAt": "2026-08-04T10:00:00.000Z",
+      "failure": null,
+      "progress": {
+        "pd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ead": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ecl": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "lgd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "workbooks": {
+          "pct": 100,
+          "status": "complete"
+        }
+      },
+      "locked": true,
+      "supersedes": null,
+      "sample": false,
+      "warnings": []
+    },
+    {
+      "id": "01M8CBGWK6FT6JP4NX08DNJWWA",
+      "ref": "RUN-0003",
+      "name": "Q2 2026: reviewer edits",
+      "reportingDate": "2026-06-30",
+      "status": "needs-review",
+      "dbStatus": "needs_review",
+      "engine": "v1.2.4",
+      "currency": "USD",
+      "totalEcl": "11990120.330000",
+      "exposure": "556104882.400000",
+      "coverage": "0.021561",
+      "deltaVsPrior": "0.008128",
+      "stages": [
+        {
+          "stage": 1,
+          "ecl": "1964607.840000",
+          "exposure": "397058434.000000",
+          "share": "0.713999",
+          "loans": 4
+        },
+        {
+          "stage": 2,
+          "ecl": "3651303.180000",
+          "exposure": "116782025.300000",
+          "share": "0.210000",
+          "loans": 4
+        },
+        {
+          "stage": 3,
+          "ecl": "6374209.310000",
+          "exposure": "42264423.100000",
+          "share": "0.076001",
+          "loans": 4
+        }
+      ],
+      "loans": 12,
+      "exceptions": 0,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "createdBy": "Jean Habimana",
+      "createdById": "u_jean",
+      "reviewer": "Aline Mugisha",
+      "reviewerId": "u_aline",
+      "signedOffAt": null,
+      "createdAt": "2026-07-02T00:02:00.000Z",
+      "updatedAt": "2026-07-07T10:00:00.000Z",
+      "failure": null,
+      "progress": {
+        "pd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ead": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ecl": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "lgd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "workbooks": {
+          "pct": 100,
+          "status": "complete"
+        }
+      },
+      "locked": false,
+      "supersedes": null,
+      "sample": false,
+      "warnings": []
+    },
+    {
+      "id": "01M8CBGWJW64NJQDT43RACX1J5",
+      "ref": "RUN-0002",
+      "name": "Q2 2026 provisioning",
+      "reportingDate": "2026-06-30",
+      "status": "signed-off",
+      "dbStatus": "signed_off",
+      "engine": "v1.2.4",
+      "currency": "USD",
+      "totalEcl": "11893450.120000",
+      "exposure": "556104882.400000",
+      "coverage": "0.021387",
+      "deltaVsPrior": null,
+      "stages": [
+        {
+          "stage": 1,
+          "ecl": "1948768.210000",
+          "exposure": "397058434.000000",
+          "share": "0.713999",
+          "loans": 4
+        },
+        {
+          "stage": 2,
+          "ecl": "3621864.590000",
+          "exposure": "116782025.300000",
+          "share": "0.210000",
+          "loans": 4
+        },
+        {
+          "stage": 3,
+          "ecl": "6322817.320000",
+          "exposure": "42264423.100000",
+          "share": "0.076001",
+          "loans": 4
+        }
+      ],
+      "loans": 12,
+      "exceptions": 0,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "createdBy": "Aline Mugisha",
+      "createdById": "u_aline",
+      "reviewer": "Jean Habimana",
+      "reviewerId": "u_jean",
+      "signedOffAt": "2026-07-03T10:00:00.000Z",
+      "createdAt": "2026-07-02T00:01:00.000Z",
+      "updatedAt": "2026-07-03T10:00:00.000Z",
+      "failure": null,
+      "progress": {
+        "pd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ead": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ecl": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "lgd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "workbooks": {
+          "pct": 100,
+          "status": "complete"
+        }
+      },
+      "locked": true,
+      "supersedes": null,
+      "sample": false,
+      "warnings": []
+    },
+    {
+      "id": "01M8CBGWJEYS9BE50YFT2165T2",
+      "ref": "RUN-0001",
+      "name": "Q1 2026 provisioning",
+      "reportingDate": "2026-03-31",
+      "status": "archived",
+      "dbStatus": "archived",
+      "engine": "v1.2.0",
+      "currency": "USD",
+      "totalEcl": "11520330.400000",
+      "exposure": "556104882.400000",
+      "coverage": "0.020716",
+      "deltaVsPrior": null,
+      "stages": [
+        {
+          "stage": 1,
+          "ecl": "1887631.710000",
+          "exposure": "397058434.000000",
+          "share": "0.713999",
+          "loans": 4
+        },
+        {
+          "stage": 2,
+          "ecl": "3508239.940000",
+          "exposure": "116782025.300000",
+          "share": "0.210000",
+          "loans": 4
+        },
+        {
+          "stage": 3,
+          "ecl": "6124458.740000",
+          "exposure": "42264423.100000",
+          "share": "0.076001",
+          "loans": 4
+        }
+      ],
+      "loans": 12,
+      "exceptions": 0,
+      "checksPassed": 7,
+      "checksTotal": 7,
+      "createdBy": "Aline Mugisha",
+      "createdById": "u_aline",
+      "reviewer": "Jean Habimana",
+      "reviewerId": "u_jean",
+      "signedOffAt": "2026-04-04T10:00:00.000Z",
+      "createdAt": "2026-04-02T00:00:00.000Z",
+      "updatedAt": "2026-04-04T10:00:00.000Z",
+      "failure": null,
+      "progress": {
+        "pd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ead": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "ecl": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "lgd": {
+          "pct": 100,
+          "status": "complete"
+        },
+        "workbooks": {
+          "pct": 100,
+          "status": "complete"
+        }
+      },
+      "locked": true,
+      "supersedes": null,
+      "sample": false,
+      "warnings": []
+    }
+  ]
+}
