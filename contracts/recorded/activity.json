@@ -1,0 +1,432 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "items": [
+      {
+        "id": "01M92PFV5JS0S9GVEZAD6ZFG9Q",
+        "at": "2026-12-05T08:52:48.435Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Report request",
+        "object": "01M8CBH2DS8B6N5RART16N9KE2",
+        "service": "Leases",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "f0668fa3-362b-44ae-af04-6f5ed7067f66",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "kind": "close_checklist",
+          "period": "2026-10"
+        }
+      },
+      {
+        "id": "01M92P15F7V1BF774GRK8PTJQ7",
+        "at": "2026-12-05T08:44:47.463Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Workspace export requested",
+        "object": "ws_kivu",
+        "service": "Workspace",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "3a86f71e-f2e8-41bd-be01-43fa563d60f5",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": null
+      },
+      {
+        "id": "01M92P140BWYJJM9TMJ82FC8P5",
+        "at": "2026-12-05T08:44:45.963Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Setup thresholds change",
+        "object": "01M8CBGWJDND0QNHT02CQ0DSCE",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "886739fc-4bf5-4b85-938a-ad0a7b96c679",
+        "ip": null,
+        "userAgent": null,
+        "before": {
+          "cureRateMax": "0.9000",
+          "cureRateMin": "0.0200",
+          "maxMonthGap": "2",
+          "minTransitions": "500",
+          "stage3ShareMax": "0.4000",
+          "stage3ShareMin": "0.0000",
+          "offbooksAbsBand": "0.1500"
+        },
+        "after": {
+          "cureRateMax": "0.9",
+          "cureRateMin": "0.02",
+          "maxMonthGap": 2,
+          "minTransitions": 500,
+          "stage3ShareMax": "0.4",
+          "stage3ShareMin": "0",
+          "offbooksAbsBand": "0.15"
+        }
+      },
+      {
+        "id": "01M92NT4529KPD7048CGP9H8XX",
+        "at": "2026-12-05T08:40:56.738Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Report request",
+        "object": "01M8CBH2DS8B6N5RART16N9KE2",
+        "service": "Leases",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "deae2318-d4bc-4b8b-b5ec-428c41935aa9",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "kind": "close_checklist",
+          "period": "2026-10"
+        }
+      },
+      {
+        "id": "01M92NN6EEMWV90JA12T0QF8DZ",
+        "at": "2026-12-05T08:38:15.246Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Lease submit",
+        "object": "01M92NB3H007TW8TYXWGVK7D9G",
+        "service": "Leases",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "b7b1ec8a-637c-479f-bf35-40224b605c10",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "n": 1,
+          "code": "L-0144",
+          "approverId": "u_jean"
+        }
+      },
+      {
+        "id": "01M92NMQNM9H1XTMT3JNZ05XPW",
+        "at": "2026-12-05T08:38:00.120Z",
+        "actor": "System",
+        "initials": "SY",
+        "action": "Run computed",
+        "object": "01M92MWFYH95P9JJ6WEWWC47HV",
+        "service": "ECL",
+        "staff": false,
+        "actorId": null,
+        "requestId": "repeat:ecl.audit_finished_runs:1796459880000",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "totalEcl": "59151501.514998",
+          "description": "7/7 reconciliation"
+        }
+      },
+      {
+        "id": "01M92NC7GNZ51BWG3B74PJY41B",
+        "at": "2026-12-05T08:33:21.429Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Lease calculate",
+        "object": "01M92NB3H007TW8TYXWGVK7D9G",
+        "service": "Leases",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "780cba5f-54b6-4648-af17-a95117a40b71",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "n": 1,
+          "rou": "231510.23",
+          "checksOk": true,
+          "liability": "231510.23"
+        }
+      },
+      {
+        "id": "01M92NBJCNP992BTMSNJTKWJHC",
+        "at": "2026-12-05T08:32:59.797Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Lease rate override",
+        "object": "01M92NB3H007TW8TYXWGVK7D9G",
+        "service": "Leases",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "d9ef9d23-d2d2-4a52-bd4b-98aebdb267a9",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "n": 1,
+          "rate": {
+            "value": "0.1125",
+            "reason": "Lessor quote premium for fixed term",
+            "source": "override"
+          }
+        }
+      },
+      {
+        "id": "01M92NB4PZ8JPYQB2RKF3PTKHQ",
+        "at": "2026-12-05T08:32:45.792Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Lease create",
+        "object": "01M92NB3H007TW8TYXWGVK7D9G",
+        "service": "Leases",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "56101ae8-af78-4bba-b13f-33124e741c40",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "code": "L-0144"
+        }
+      },
+      {
+        "id": "01M92MXSV41JM6WHAYQCHSPMYE",
+        "at": "2026-12-05T08:25:28.676Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Run create",
+        "object": "01M92MXSTS4PEJY8S1YQ1ZM8T2",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "66f3e7c3-c64c-4df6-8825-da3690a422c5",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "name": "Sample run · Mar 2025",
+          "sample": true,
+          "description": "Sample data"
+        }
+      },
+      {
+        "id": "01M92MXSJN4AXW026SAZHHSYVY",
+        "at": "2026-12-05T08:25:28.406Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Setup segment delete",
+        "object": "01M92MXJRYZZJJQTFYYNY0X4QT",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "61f21766-bf63-40d0-8aff-f9d244948073",
+        "ip": null,
+        "userAgent": null,
+        "before": {
+          "name": "Agent D renamed"
+        },
+        "after": null
+      },
+      {
+        "id": "01M92MXMZ407GV8J3NHQ0ENSKQ",
+        "at": "2026-12-05T08:25:23.684Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Run compute",
+        "object": "01M92MWFYH95P9JJ6WEWWC47HV",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "041ecaf6-d090-455f-89aa-aa012d98047b",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "description": "Engine v1.3.0"
+        }
+      },
+      {
+        "id": "01M92MXMRNZHEMMA92X3ZHM7M3",
+        "at": "2026-12-05T08:25:23.477Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Run accept warnings",
+        "object": "01M92MWFYH95P9JJ6WEWWC47HV",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "4c47e1fa-ded0-445c-895e-ec606d1b5989",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "kind": "EAD",
+          "comment": "ok",
+          "accepted": 1,
+          "description": "EAD review items accepted: “ok”"
+        }
+      },
+      {
+        "id": "01M92MXK7PFMPHDA6V7XZYTE9P",
+        "at": "2026-12-05T08:25:21.910Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Setup thresholds change",
+        "object": "01M8CBGWJDND0QNHT02CQ0DSCE",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "d2f0fa4b-7ab7-438e-969f-fc83e4d4e692",
+        "ip": null,
+        "userAgent": null,
+        "before": {
+          "cureRateMax": "0.9000",
+          "cureRateMin": "0.0200",
+          "maxMonthGap": "2",
+          "minTransitions": "500",
+          "stage3ShareMax": "0.4000",
+          "stage3ShareMin": "0.0000",
+          "offbooksAbsBand": "0.1500"
+        },
+        "after": {
+          "cureRateMax": "0.9",
+          "cureRateMin": "0.02",
+          "maxMonthGap": 2,
+          "minTransitions": 500,
+          "stage3ShareMax": "0.4",
+          "stage3ShareMin": "0",
+          "offbooksAbsBand": "0.15"
+        }
+      },
+      {
+        "id": "01M92MXJZC4VNTBC8FGME1VRMN",
+        "at": "2026-12-05T08:25:21.644Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Setup segment update",
+        "object": "01M92MXJRYZZJJQTFYYNY0X4QT",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "5c6a0452-a274-4f61-92a4-e804b75e4e71",
+        "ip": null,
+        "userAgent": null,
+        "before": {
+          "code": "AGENT_D_TEST_SEGMENT",
+          "name": "Agent D test segment with a very long name for layout",
+          "isActive": true
+        },
+        "after": {
+          "name": "Agent D renamed"
+        }
+      },
+      {
+        "id": "01M92MXJS2E2905185ABZHSCRH",
+        "at": "2026-12-05T08:25:21.442Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Setup segment create",
+        "object": "01M92MXJRYZZJJQTFYYNY0X4QT",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "7c835e34-58a2-4257-8656-380e744bbd2d",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "names": [
+            "Agent D test segment with a very long name for layout"
+          ]
+        }
+      },
+      {
+        "id": "01M92MXJ25NB7SPEDBMD91FE1T",
+        "at": "2026-12-05T08:25:20.709Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Run upload",
+        "object": "01M92MWFYH95P9JJ6WEWWC47HV",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "3fee93a8-d2bf-4c7b-8231-f309891b1f61",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "kind": "EAD",
+          "size": 8913,
+          "filename": "EAD_2025_03.xlsx",
+          "description": "EAD_2025_03.xlsx"
+        }
+      },
+      {
+        "id": "01M92MXJ227DT199CEX1A2JXRM",
+        "at": "2026-12-05T08:25:20.706Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Run validate",
+        "object": "01M92MWFYH95P9JJ6WEWWC47HV",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "3fee93a8-d2bf-4c7b-8231-f309891b1f61",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "kind": "EAD",
+          "jobId": "01M92MXJ1Y5QC6NCJVJ27GX45X",
+          "description": "EAD validation started"
+        }
+      },
+      {
+        "id": "01M92MXHEATXRHV2FGWJ3J8XZ6",
+        "at": "2026-12-05T08:25:20.075Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Run accept warnings",
+        "object": "01M92MWFYH95P9JJ6WEWWC47HV",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "41157f81-c938-4037-9915-87be98fab8d2",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "kind": "LGD",
+          "comment": "ok",
+          "accepted": 1,
+          "description": "LGD review items accepted: “ok”"
+        }
+      },
+      {
+        "id": "01M92MXEHPZPMBRX8T07G55KEE",
+        "at": "2026-12-05T08:25:17.110Z",
+        "actor": "Aline Mugisha",
+        "initials": "AM",
+        "action": "Run upload",
+        "object": "01M92MWFYH95P9JJ6WEWWC47HV",
+        "service": "ECL",
+        "staff": false,
+        "actorId": "u_aline",
+        "requestId": "b7beb0bf-64c3-46a3-8ccf-c2a8c80d7435",
+        "ip": null,
+        "userAgent": null,
+        "before": null,
+        "after": {
+          "kind": "LGD",
+          "size": 8923,
+          "filename": "LGD_2025_03.xlsx",
+          "description": "LGD_2025_03.xlsx"
+        }
+      }
+    ],
+    "nextCursor": "01M92MXEHPZPMBRX8T07G55KEE",
+    "total": 56
+  }
+}
