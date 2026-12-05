@@ -1,0 +1,68 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "user": {
+      "id": "u_aline",
+      "name": "Aline Mugisha",
+      "email": "a.mugisha@kivubank.rw",
+      "initials": "AM",
+      "title": "Head of Credit Risk",
+      "image": null,
+      "emailVerified": true,
+      "mfa": false,
+      "staff": null
+    },
+    "workspace": {
+      "id": "ws_kivu",
+      "name": "Kivu Commercial Bank",
+      "legalName": "Kivu Commercial Bank PLC",
+      "initial": "K",
+      "country": "Rwanda",
+      "currency": "USD",
+      "entitlements": [
+        {
+          "service": "ecl",
+          "state": "active",
+          "quota": {
+            "used": 11,
+            "limit": 20,
+            "unit": "runs / month"
+          }
+        },
+        {
+          "service": "leases",
+          "state": "trial-expired",
+          "trialEndsAt": "2026-11-30",
+          "quota": {
+            "used": 9,
+            "limit": 10,
+            "unit": "leases"
+          }
+        },
+        {
+          "service": "credit-score",
+          "state": "coming-soon"
+        },
+        {
+          "service": "ifrs17",
+          "state": "coming-soon"
+        }
+      ],
+      "status": "active"
+    },
+    "workspaceRole": "owner",
+    "services": {
+      "ecl": "analyst",
+      "leases": "preparer"
+    },
+    "mfaPending": false,
+    "suspended": false,
+    "idleSignout": true,
+    "supportSession": null,
+    "policy": {
+      "requireMfa": false
+    }
+  }
+}
