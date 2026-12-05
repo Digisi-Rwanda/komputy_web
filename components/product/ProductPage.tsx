@@ -91,7 +91,7 @@ export function ProductPage({
       <section
         id="overview"
         aria-label="Outcomes"
-        className={`border-b border-line px-5 py-14 sm:px-10 lg:px-16 lg:py-16 ${ANCHOR}`}
+        className={`border-b border-line px-5 py-14 sm:px-10 lg:px-sheet lg:py-16 ${ANCHOR}`}
       >
         <StatsBand stats={p.stats} />
       </section>
@@ -210,7 +210,7 @@ export function ProductPage({
 
       <Link
         href={p.next.href}
-        className="group flex items-center gap-6 border-b border-line px-5 py-7 transition-colors hover:bg-wash sm:px-10 lg:px-16"
+        className="group flex items-center gap-6 border-b border-line px-5 py-7 transition-colors hover:bg-wash sm:px-10 lg:px-sheet"
       >
         <span className="hidden font-mono text-tag uppercase text-muted sm:block">
           Next product
