@@ -1,0 +1,68 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "m_kivu_o",
+      "name": "Aline Mugisha",
+      "initials": "AM",
+      "email": "a.mugisha@kivubank.rw",
+      "title": "Head of Credit Risk",
+      "workspaceRole": "owner",
+      "ecl": "analyst",
+      "leases": "preparer",
+      "mfa": false,
+      "status": "active",
+      "lastActive": "Now"
+    },
+    {
+      "id": "m_kivu_c",
+      "name": "Jean Habimana",
+      "initials": "JH",
+      "email": "j.habimana@kivubank.rw",
+      "workspaceRole": "admin",
+      "ecl": "reviewer",
+      "leases": "reviewer",
+      "mfa": true,
+      "status": "active",
+      "lastActive": "9 days ago"
+    },
+    {
+      "id": "m_kivu_b",
+      "name": "Divine Mukamana",
+      "initials": "DM",
+      "email": "d.mukamana@kivubank.rw",
+      "workspaceRole": "member",
+      "ecl": "viewer",
+      "leases": "poster",
+      "mfa": true,
+      "status": "disabled",
+      "lastActive": "12 Oct"
+    },
+    {
+      "id": "m_kivu_a",
+      "name": "Eric Uwase",
+      "initials": "EU",
+      "email": "e.uwase@kivubank.rw",
+      "workspaceRole": "member",
+      "ecl": "analyst",
+      "leases": "none",
+      "mfa": false,
+      "status": "active",
+      "lastActive": "10 days ago"
+    },
+    {
+      "id": "m_kivu_grace",
+      "name": "Grace Ineza",
+      "initials": "GI",
+      "email": "g.ineza@kivubank.rw",
+      "workspaceRole": "member",
+      "ecl": "viewer",
+      "leases": "preparer",
+      "mfa": false,
+      "status": "active",
+      "lastActive": "12 days ago"
+    }
+  ]
+}
