@@ -61,17 +61,17 @@ export function SecurityHero() {
 
 export function Principles() {
   return (
-    <Section tone="navy" label="Principles">
-      <Eyebrow className="text-blue-soft">Principles</Eyebrow>
-      <RiseOnView className="mt-6 font-display text-h2 text-blue-soft">
-        Secure by design, <span className="text-white">not by promise.</span>
+    <Section label="Principles">
+      <Eyebrow>Principles</Eyebrow>
+      <RiseOnView className="mt-6 font-display text-h2">
+        Secure by design, <Hl>not by promise.</Hl>
       </RiseOnView>
-      <Reveal as="ol" stagger={0.1} className="mt-14 border-t border-white/20">
+      <Reveal as="ol" stagger={0.1} className="mt-14 border-t border-line">
         {principles.map((p, i) => (
-          <li key={p.title} className="grid gap-3 border-b border-white/20 py-8 md:grid-cols-12 md:items-baseline md:gap-8">
-            <span className="font-display text-[2.4rem] leading-none tracking-[-0.04em] text-blue-soft md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
+          <li key={p.title} className="grid gap-3 border-b border-line py-8 md:grid-cols-12 md:items-baseline md:gap-8">
+            <span className="font-display text-[2.4rem] leading-none tracking-[-0.04em] text-blue md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
             <h3 className="font-display text-h3 md:col-span-4">{p.title}</h3>
-            <p className="max-w-[52ch] text-white/75 md:col-span-7">{p.text}</p>
+            <p className="max-w-[52ch] text-ink-2 md:col-span-7">{p.text}</p>
           </li>
         ))}
       </Reveal>
@@ -231,7 +231,7 @@ export function ComplianceDisclosure() {
             ))}
           </Reveal>
         </div>
-        <div className="-mx-5 border-t border-line-blue bg-wash px-5 py-[90px] sm:-mx-10 sm:px-10 lg:col-span-5 lg:mx-0 lg:-mr-16 lg:border-t-0 lg:border-l lg:px-12 lg:py-[110px]">
+        <div className="-mx-5 border-t border-line-blue bg-wash px-5 py-[90px] sm:-mx-10 sm:px-10 lg:col-span-5 lg:mx-0 lg:-mr-[var(--gx)] lg:border-t-0 lg:border-l lg:px-12 lg:py-[110px]">
           <Eyebrow>Responsible disclosure</Eyebrow>
           <RiseOnView className="mt-6 font-display text-h2">Found a vulnerability?</RiseOnView>
           <p className="mt-6 max-w-[40ch] text-ink-2">
