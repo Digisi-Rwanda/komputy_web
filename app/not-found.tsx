@@ -18,8 +18,8 @@ const links = [
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[repeating-linear-gradient(0deg,transparent_0_5px,rgb(228_231_236/0.7)_5px_6px)]">
-      <div className="mx-auto max-w-[1320px] overflow-x-clip border-x border-line bg-paper">
+    <div className="min-h-screen md:px-6 bg-[repeating-linear-gradient(0deg,transparent_0_5px,rgb(228_231_236/0.7)_5px_6px)]">
+      <div className="@container overflow-x-clip bg-paper md:border-x md:border-line">
         <Header />
         <main id="main" className="relative overflow-hidden border-b border-line">
           <RegMark className="-bottom-1.5 -left-1.5" />
@@ -28,7 +28,7 @@ export default function NotFound() {
             <Image src="/images/hero/terrain.webp" alt="" fill sizes="60vw" className="object-cover object-bottom" />
             <span className="absolute inset-0 bg-gradient-to-r from-white via-white/40 to-transparent" />
           </div>
-          <div className="relative px-5 py-20 sm:px-10 lg:px-16 lg:py-28">
+          <div className="relative px-5 py-20 sm:px-10 lg:px-sheet lg:py-28">
             <p className="font-mono text-[1.1rem] uppercase text-ink-2">Error 404</p>
             <p aria-hidden className="mt-4 font-display text-[clamp(7rem,22vw,17rem)] leading-[0.85] tracking-[-0.06em]">404</p>
             <RiseLines className="mt-10 max-w-[16ch] font-display text-h2">
