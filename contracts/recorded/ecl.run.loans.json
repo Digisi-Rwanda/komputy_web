@@ -1,0 +1,71 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "rows": [
+      {
+        "id": "LN-000184",
+        "customer": "CU-22817",
+        "segment": "Retail",
+        "stage": 1,
+        "outstanding": "25412.100000",
+        "ead": "25412.100000",
+        "pd": "0.02540947",
+        "lgd": "0.41200000",
+        "ecl": "204.550000",
+        "capped": false
+      },
+      {
+        "id": "LN-003311",
+        "customer": "CU-10442",
+        "segment": "SME",
+        "stage": 2,
+        "outstanding": "88120.000000",
+        "ead": "91804.330000",
+        "pd": "0.14020000",
+        "lgd": "0.52000000",
+        "ecl": "6690.120000",
+        "capped": false
+      },
+      {
+        "id": "LN-007702",
+        "customer": "CU-31008",
+        "segment": "Retail",
+        "stage": 3,
+        "outstanding": "14300.000000",
+        "ead": "14300.000000",
+        "pd": "1",
+        "lgd": "0.68400000",
+        "ecl": "9781.200000",
+        "capped": true
+      },
+      {
+        "id": "LN-009221",
+        "customer": "CU-77100",
+        "segment": "Corporate",
+        "stage": 1,
+        "outstanding": "72500.000000",
+        "ead": "72500.000000",
+        "pd": "0.01270000",
+        "lgd": "0.38700000",
+        "ecl": "310.900000",
+        "capped": false
+      },
+      {
+        "id": "LN-010443",
+        "customer": "CU-66221",
+        "segment": "SME",
+        "stage": 2,
+        "outstanding": "61200.000000",
+        "ead": "64800.000000",
+        "pd": "0.08140000",
+        "lgd": "0.49500000",
+        "ecl": "2696.320000",
+        "capped": false
+      }
+    ],
+    "next": "WyJMTi0wMTA0NDMiXQ",
+    "total": 48312
+  }
+}
