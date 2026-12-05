@@ -1,0 +1,240 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": {
+    "id": "01M8CBGWMJA4Y0N9SPN2GAQPDV",
+    "ref": "RUN-0008",
+    "name": "Q3 2026 provisioning",
+    "reportingDate": "2026-09-30",
+    "status": "signed-off",
+    "dbStatus": "signed_off",
+    "engine": "v1.3.0",
+    "currency": "USD",
+    "totalEcl": "12846210.550000",
+    "exposure": "556104882.400000",
+    "coverage": "0.023100",
+    "deltaVsPrior": "-0.001891",
+    "stages": [
+      {
+        "stage": 1,
+        "ecl": "2104880.120000",
+        "exposure": "397058434.000000",
+        "share": "0.713999",
+        "loans": 34495
+      },
+      {
+        "stage": 2,
+        "ecl": "3912004.900000",
+        "exposure": "116782025.300000",
+        "share": "0.210000",
+        "loans": 10146
+      },
+      {
+        "stage": 3,
+        "ecl": "6829325.530000",
+        "exposure": "42264423.100000",
+        "share": "0.076001",
+        "loans": 3671
+      }
+    ],
+    "loans": 48312,
+    "exceptions": 64,
+    "checksPassed": 7,
+    "checksTotal": 7,
+    "createdBy": "Aline Mugisha",
+    "createdById": "u_aline",
+    "reviewer": "Jean Habimana",
+    "reviewerId": "u_jean",
+    "signedOffAt": "2026-10-02T17:02:00.000Z",
+    "createdAt": "2026-10-02T00:07:00.000Z",
+    "updatedAt": "2026-10-02T17:02:00.000Z",
+    "failure": null,
+    "progress": {
+      "pd": {
+        "pct": 100,
+        "status": "complete"
+      },
+      "ead": {
+        "pct": 100,
+        "status": "complete"
+      },
+      "ecl": {
+        "pct": 100,
+        "status": "complete"
+      },
+      "lgd": {
+        "pct": 100,
+        "status": "complete"
+      },
+      "workbooks": {
+        "pct": 100,
+        "status": "complete"
+      }
+    },
+    "locked": true,
+    "supersedes": null,
+    "sample": false,
+    "warnings": [],
+    "inputs": [
+      {
+        "id": "01M8CBGWMKCF9RYYEJEMZVT46A",
+        "kind": "EAD",
+        "filename": "EAD_loan_book_30Sep.xlsx",
+        "size": 6904112,
+        "sha256": "4d0c88e12b9e0000000000000000000000000000000000000000000000000000",
+        "rows": 48330,
+        "sheets": 1,
+        "status": "ok",
+        "warningsAccepted": false,
+        "at": "2026-10-02T00:07:00.000Z",
+        "jobId": null
+      },
+      {
+        "id": "01M8CBGWMKKMX9ESSVJSAEGDCW",
+        "kind": "LGD",
+        "filename": "LGD_collateral_Sep.xlsx",
+        "size": 1180420,
+        "sha256": "b71e09aa3c2f4000000000000000000000000000000000000000000000000000",
+        "rows": 21904,
+        "sheets": 2,
+        "status": "ok",
+        "warningsAccepted": false,
+        "at": "2026-10-02T00:07:00.000Z",
+        "jobId": null
+      },
+      {
+        "id": "01M8CBGWMK8JMNF3CD04XY8PW4",
+        "kind": "PD",
+        "filename": "PD_Jan-Sep_2026.xlsx",
+        "size": 2412880,
+        "sha256": "9f2c41d0e7a71000000000000000000000000000000000000000000000000000",
+        "rows": 431200,
+        "sheets": 9,
+        "status": "warn",
+        "warningsAccepted": true,
+        "at": "2026-10-02T00:07:00.000Z",
+        "jobId": null
+      }
+    ],
+    "validation": [],
+    "reconciliation": [
+      {
+        "name": "Loan count",
+        "passed": true,
+        "expected": null,
+        "actual": null,
+        "difference": null,
+        "detail": null,
+        "formula": "Input 48,330 = included 48,312 + excluded 18",
+        "rows": [
+          [
+            "Input rows",
+            "48,330"
+          ],
+          [
+            "Included",
+            "48,312"
+          ],
+          [
+            "Excluded",
+            "18"
+          ]
+        ]
+      },
+      {
+        "name": "Outstanding balance",
+        "passed": true,
+        "expected": null,
+        "actual": null,
+        "difference": null,
+        "detail": null,
+        "formula": "USD 556,104,882.40 = 556,104,882.40",
+        "rows": []
+      },
+      {
+        "name": "Row coverage",
+        "passed": true,
+        "expected": null,
+        "actual": null,
+        "difference": null,
+        "detail": null,
+        "formula": "1,148,920 projection rows, every included loan has ≥ 1",
+        "rows": [
+          [
+            "Total projection rows",
+            "1,148,920"
+          ],
+          [
+            "Included loans",
+            "48,312"
+          ],
+          [
+            "Loans with ≥ 1 row",
+            "48,312"
+          ],
+          [
+            "Coverage",
+            "100.00 %"
+          ]
+        ]
+      },
+      {
+        "name": "Collateral allocation",
+        "passed": true,
+        "expected": null,
+        "actual": null,
+        "difference": null,
+        "detail": null,
+        "formula": "Allocated 313,302,118.10 = customer collateral 313,302,118.10",
+        "rows": []
+      },
+      {
+        "name": "ECL buildup",
+        "passed": true,
+        "expected": null,
+        "actual": null,
+        "difference": null,
+        "detail": null,
+        "formula": "Σ row losses 12,861,414.73 − cap adjustments 15,204.18 = 12,846,210.55",
+        "rows": [
+          [
+            "Σ row losses",
+            "12,861,414.73"
+          ],
+          [
+            "Cap adjustments",
+            "(15,204.18)"
+          ],
+          [
+            "Total ECL",
+            "12,846,210.55"
+          ]
+        ]
+      },
+      {
+        "name": "Summary totals",
+        "passed": true,
+        "expected": null,
+        "actual": null,
+        "difference": null,
+        "detail": null,
+        "formula": "Stage + segment summaries equal loan total",
+        "rows": []
+      },
+      {
+        "name": "ECL limits",
+        "passed": true,
+        "expected": null,
+        "actual": null,
+        "difference": null,
+        "detail": null,
+        "formula": "No loan ECL above outstanding after cap (tolerance 0.01)",
+        "rows": []
+      }
+    ],
+    "reportingPeriod": "2026-09",
+    "description": null,
+    "combinePdFiles": true
+  }
+}
