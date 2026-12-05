@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorType": null,
+  "data": [
+    {
+      "id": "u_jean",
+      "name": "Jean Habimana",
+      "initials": "JH"
+    }
+  ]
+}
