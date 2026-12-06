@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Verify email · Komputy", robots: { 
 
 export default function Page({ searchParams }: PageProps<"/verify-email">) {
   return (
-    <AuthShell eyebrow="Verify your email" title={["Confirming your", "email address."]} panel={panels.verify} alt="signIn">
+    <AuthShell title={["Confirming your", "email address."]} panel={panels.verify} alt="signIn">
       <Suspense>
         <VerifyEmail searchParams={searchParams} />
       </Suspense>
