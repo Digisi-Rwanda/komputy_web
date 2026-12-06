@@ -8,7 +8,7 @@ import { Floating } from "../atoms/Frame";
 import { Button } from "../atoms/Button";
 
 /** Hatched dim layer (not blur) behind modals, sheets and the palette. */
-export const Overlay = () => <D.Overlay className="fixed inset-0 z-50 bg-frame/35 bg-[repeating-linear-gradient(135deg,rgb(11_12_14/0.1)_0_1px,transparent_1px_6px)] motion-safe:animate-fade-in" />;
+export const Overlay = () => <D.Overlay className="fixed inset-0 z-50 bg-navy/30 backdrop-blur-[3px] motion-safe:animate-fade-in" />;
 
 export function Popover({ trigger, children, align = "start", className }: { trigger: React.ReactNode; children: React.ReactNode; align?: "start" | "center" | "end"; className?: string }) {
   return (
@@ -53,7 +53,7 @@ export function Menu({ trigger, items, align = "end", className }: { trigger: Re
 
 type DialogBase = { open?: boolean; onOpenChange?: (o: boolean) => void; trigger?: React.ReactNode };
 
-/** Centered modal shell (hatched overlay, hatch shadow). Title is required for a11y. */
+/** Centered modal shell (blurred navy overlay, soft offset shade). Title is required for a11y. */
 export function Modal({ open, onOpenChange, trigger, title, description, children, width = 440, className }: DialogBase & { title: React.ReactNode; description?: React.ReactNode; children?: React.ReactNode; width?: number; className?: string }) {
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
