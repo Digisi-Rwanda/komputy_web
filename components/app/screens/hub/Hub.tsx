@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {
+  ChevronDown,
   AlertTriangle,
   ArrowRight,
   ArrowUpRight,
@@ -21,7 +22,7 @@ import { Delta, Money } from "@/components/app/atoms/Numbers";
 import { StatusChip } from "@/components/app/atoms/StatusChip";
 import { Halftone } from "@/components/app/molecules/Halftone";
 import { StageMix } from "@/components/app/charts";
-import { Cell, Grid } from "./Cell";
+
 
 const MONO =
   "font-mono text-[0.7rem] tracking-[0.05em] text-ink uppercase tabular-nums";
@@ -30,6 +31,16 @@ const greeting = () => {
   const h = Number(new Date().toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Africa/Kigali" }));
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
+
+const CARD = "group/card relative flex gap-4 border p-5 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-blue hover:shadow-[0_14px_30px_-18px_rgb(11_45_77/0.35)] lg:p-6";
+const CARD_TONE = {
+  ecl: "border-line-blue bg-[linear-gradient(140deg,#ffffff_35%,var(--color-wash))]",
+  leases: "border-ochre/40 bg-[linear-gradient(140deg,#ffffff_35%,var(--color-ochre-wash))]",
+  "credit-score": "border-coral/30 bg-[linear-gradient(140deg,#ffffff_35%,var(--color-coral-wash))]",
+  ifrs17: "border-navy/15 bg-[linear-gradient(140deg,#ffffff_35%,#e6edf4)]",
+};
+const FOLD = "group border border-line bg-white open:pb-4";
+const SUMMARY = "flex cursor-pointer list-none items-center gap-3 px-5 py-3.5 hover:bg-fill focus-visible:outline-2 focus-visible:outline-blue [&::-webkit-details-marker]:hidden";
 
 export function Hub() {
   const session = useSession();
@@ -101,9 +112,11 @@ export function Hub() {
         </div>
       </header>
 
-      <Grid className="lg:grid-cols-2">
-        <Cell aria-labelledby="p-ecl" className="flex gap-4">
-          <div className="min-w-0 flex-1">
+      {/* products: separate clickable cards, each tinted from the palette */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <article aria-labelledby="p-ecl" className={cn(CARD, CARD_TONE.ecl)}>
+          <Link href={ecl.href} tabIndex={-1} aria-hidden className="absolute inset-0" />
+          <div className="pointer-events-none relative min-w-0 flex-1 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
             <div className="flex items-center justify-between gap-2">
               <Label>{ecl.eyebrow}</Label>
               <StatusChip status={ecl.state} />
@@ -169,13 +182,14 @@ export function Hub() {
           </div>
           <Halftone
             variant="bars"
-            className="hidden w-32 self-end sm:block xl:w-40"
+            className="pointer-events-none hidden w-32 self-end sm:block xl:w-40"
           />
-        </Cell>
+        </article>
 
         {more.map((p) => (
-          <Cell key={p.id} aria-labelledby={`p-${p.id}`} className="flex gap-4">
-            <div className="flex min-w-0 flex-1 flex-col">
+          <article key={p.id} aria-labelledby={`p-${p.id}`} className={cn(CARD, CARD_TONE[p.id as keyof typeof CARD_TONE])}>
+            <Link href={p.href} tabIndex={-1} aria-hidden className="absolute inset-0" />
+            <div className="pointer-events-none relative flex min-w-0 flex-1 flex-col [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
               <div className="flex items-center justify-between gap-2">
                 <Label>{p.eyebrow}</Label>
                 <StatusChip status={p.state} />
@@ -201,20 +215,26 @@ export function Hub() {
             </div>
             <Halftone
               variant={p.art as "building"}
-              className="hidden w-32 self-end sm:block xl:w-40"
+              className="pointer-events-none hidden w-32 self-end sm:block xl:w-40"
             />
-          </Cell>
+          </article>
         ))}
+      </div>
 
-        <Cell aria-labelledby="h-setup">
-          <div className="flex items-center justify-between">
+      {/* setup + attention: quiet, collapsible rows so the product cards lead */}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+
+        <details aria-labelledby="h-setup" className={FOLD}>
+          <summary className={SUMMARY}>
             <Label as="h2">
               <span id="h-setup">Setup checklist</span>
             </Label>
-            <span className={MONO}>
-              {done} / {checklist?.length ?? 0}
+            <span className="ml-auto flex items-center gap-3">
+              <span className={MONO}>{done} / {checklist?.length ?? 0}</span>
+              <ChevronDown aria-hidden className="size-4 text-subtle transition-transform group-open:rotate-180" />
             </span>
-          </div>
+          </summary>
+          <div className="border-t border-line px-5 pt-1">
           <ProgressBar
             value={checklist?.length ? (done / checklist.length) * 100 : 0}
             label="Setup progress"
@@ -259,12 +279,20 @@ export function Hub() {
               </li>
             ))}
           </ul>
-        </Cell>
+          </div>
+        </details>
 
-        <Cell aria-labelledby="h-attn">
-          <Label as="h2">
-            <span id="h-attn">Needs your attention</span>
-          </Label>
+        <details aria-labelledby="h-attn" className={FOLD}>
+          <summary className={SUMMARY}>
+            <Label as="h2">
+              <span id="h-attn">Needs your attention</span>
+            </Label>
+            <span className="ml-auto flex items-center gap-3">
+              {attention.length > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center bg-coral-ink px-1.5 font-mono text-[0.66rem] text-white">{attention.length}</span>}
+              <ChevronDown aria-hidden className="size-4 text-subtle transition-transform group-open:rotate-180" />
+            </span>
+          </summary>
+          <div className="border-t border-line px-5 pt-1">
           {attentionQ.isPending && <Skeleton className="mt-3 h-32" />}
           {attentionQ.isSuccess && !attention.length && (
             <p className="mt-3 font-ui text-sm text-body">Nothing needs you right now.</p>
@@ -310,8 +338,9 @@ export function Hub() {
               );
             })}
           </ul>
-        </Cell>
-      </Grid>
+          </div>
+        </details>
+      </div>
     </div>
   );
 }
