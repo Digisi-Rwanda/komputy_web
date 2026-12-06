@@ -35,7 +35,7 @@ export const Input = forwardRef<HTMLInputElement, ComponentProps<"input">>(funct
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, ComponentProps<"textarea">>(function Textarea({ className, ...p }, ref) {
-  return <textarea ref={ref} className={cn("mt-2 min-h-28 w-full resize-y border border-ink/25 bg-white p-3 text-[0.98rem] placeholder:font-mono placeholder:text-[0.85rem] placeholder:text-mark focus:border-blue focus:outline-none aria-[invalid=true]:border-bad", className)} {...p} />;
+  return <textarea ref={ref} className={cn("mt-2 min-h-28 w-full resize-y border border-ink/25 bg-paper p-3 text-[0.98rem] placeholder:font-mono placeholder:text-[0.85rem] placeholder:text-mark focus:border-blue focus:outline-none aria-[invalid=true]:border-bad", className)} {...p} />;
 });
 
 export const Select = forwardRef<HTMLSelectElement, ComponentProps<"select">>(function Select({ className, children, ...p }, ref) {
@@ -51,7 +51,7 @@ export const Select = forwardRef<HTMLSelectElement, ComponentProps<"select">>(fu
 export function Checkbox({ label, className, ...p }: { label: ReactNode } & ComponentProps<"input">) {
   return (
     <label className={cn("inline-flex cursor-pointer items-start gap-2.5 text-[0.92rem] text-ink-2", className)}>
-      <input type="checkbox" className="peer mt-0.5 size-[18px] shrink-0 cursor-pointer appearance-none border border-ink/40 bg-white bg-center bg-no-repeat checked:border-blue checked:bg-blue checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20d=%22M3.5%208.5l3%203%206-7%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%222%22/%3E%3C/svg%3E')] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue" {...p} />
+      <input type="checkbox" className="peer mt-0.5 size-[18px] shrink-0 cursor-pointer appearance-none border border-ink/40 bg-paper bg-center bg-no-repeat checked:border-blue checked:bg-blue checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20d=%22M3.5%208.5l3%203%206-7%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%222%22/%3E%3C/svg%3E')] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue" {...p} />
       <span>{label}</span>
     </label>
   );
@@ -64,7 +64,7 @@ export function Segmented<T extends string>({ name, options, value, onChange, cl
   return (
     <div role="radiogroup" className={cn("inline-flex flex-wrap border border-ink/70", className)}>
       {options.map((o) => (
-        <label key={o.value} className={cn("relative cursor-pointer border-r border-ink/70 font-mono uppercase transition-colors last:border-r-0 has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue hover:bg-wash has-[:checked]:hover:bg-ink", size === "md" ? "px-4 py-2.5 text-[0.75rem]" : "px-3 py-1.5 text-[0.7rem]")}>
+        <label key={o.value} className={cn("relative cursor-pointer border-r border-ink/70 font-mono uppercase transition-colors last:border-r-0 has-[:checked]:bg-ink has-[:checked]:text-on-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue hover:bg-wash has-[:checked]:hover:bg-ink", size === "md" ? "px-4 py-2.5 text-[0.75rem]" : "px-3 py-1.5 text-[0.7rem]")}>
           <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
           {o.label}
         </label>
