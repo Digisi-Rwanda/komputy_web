@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Choose a new password · Komputy", r
 
 export default function Page({ searchParams }: PageProps<"/reset-password">) {
   return (
-    <AuthShell eyebrow="Reset password" title={["Choose a new", "password."]} panel={panels.reset} alt="signIn">
+    <AuthShell title={["Choose a new", "password."]} panel={panels.reset} alt="signIn">
       <Suspense>
         <ResetForm searchParams={searchParams} />
       </Suspense>
