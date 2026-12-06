@@ -3,18 +3,19 @@ import type { ComponentProps, ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "outline" | "dark" | "light" | "outline-light";
+type Variant = "primary" | "outline" | "dark" | "light" | "outline-light" | "coral";
 const base =
   "group/btn relative isolate inline-flex h-12 shrink-0 items-center justify-center gap-2.5 overflow-hidden border px-6 font-mono text-tag uppercase whitespace-nowrap transition-colors duration-300 ease-out-expo " +
   // bottom-up fill wipe (Brik button)
   "before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:transition-transform before:duration-300 before:ease-out-expo hover:before:scale-y-100 focus-visible:before:scale-y-100 " +
   "disabled:pointer-events-none disabled:opacity-40 motion-reduce:before:transition-none";
 const variants: Record<Variant, string> = {
-  primary: "border-blue bg-blue text-white before:bg-ink hover:border-ink",
-  outline: "border-ink bg-transparent text-ink before:bg-ink hover:text-white",
-  dark: "border-ink bg-ink text-white before:bg-blue hover:border-blue",
-  light: "border-white bg-white text-ink before:bg-ink hover:border-ink hover:text-white",
-  "outline-light": "border-white/80 bg-transparent text-white before:bg-white hover:text-ink",
+  primary: "border-blue bg-blue text-on-brand before:bg-ink hover:border-ink hover:text-on-ink",
+  outline: "border-ink bg-transparent text-ink before:bg-coral-ink hover:border-coral-ink hover:text-white",
+  dark: "border-ink bg-ink text-on-ink before:bg-blue hover:border-blue hover:text-on-brand",
+  light: "border-paper bg-paper text-ink before:bg-ink hover:border-ink hover:text-on-ink",
+  "outline-light": "border-on-brand/80 bg-transparent text-on-brand before:bg-coral-ink hover:border-coral-ink hover:text-white",
+  coral: "border-coral-ink bg-coral-ink text-white before:bg-ink hover:border-ink hover:text-on-ink",
 };
 
 /** Arrow that slides out to the right and re-enters from the left on hover. */
@@ -49,7 +50,7 @@ export function ButtonLink({ variant = "primary", arrow, className, children, ..
 export function ArrowLink({ className, children, ...rest }: ComponentProps<typeof Link>) {
   return (
     <Link
-      className={cn("group/link inline-flex items-center gap-2 font-mono text-tag uppercase text-blue underline-offset-4 hover:underline", className)}
+      className={cn("group/link inline-flex items-center gap-2 font-mono text-tag uppercase text-blue underline-offset-4 transition-colors hover:text-coral-ink hover:underline", className)}
       {...rest}
     >
       {children}
