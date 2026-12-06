@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AboutHero, Mission, Story, Values, Team, BuiltBy } from "@/components/about/AboutSections";
+import { AboutHero, Story, Values, Team } from "@/components/about/AboutSections";
 import { CtaBand } from "@/components/organisms/CtaBand";
 
 export const metadata: Metadata = {
@@ -11,11 +11,9 @@ export default function AboutPage() {
   return (
     <>
       <AboutHero />
-      <Mission />
       <Story />
       <Values />
       <Team />
-      <BuiltBy />
       <CtaBand title="Let's close the next quarter together." />
     </>
   );
