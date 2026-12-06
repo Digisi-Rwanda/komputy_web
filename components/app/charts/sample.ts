@@ -89,11 +89,11 @@ export const eclDecomposition: EquationTile[] = [
 ];
 
 export const flowLeft: SankeyNode[] = [
-  { label: "S1", color: C.s1, wash: "#7FDBAE" },
-  { label: "S2", color: C.s2, wash: "#F9C875" },
-  { label: "S3", color: C.s3, wash: "#F19396" },
+  { label: "S1", color: C.s1, wash: "#8FD4B3" },
+  { label: "S2", color: C.s2, wash: "#EDCB73" },
+  { label: "S3", color: C.s3, wash: "#E99A98" },
 ];
-export const flowRight: SankeyNode[] = [...flowLeft.slice(0, 2), { label: "OFF", color: C.off, wash: "#C9CDD3" }];
+export const flowRight: SankeyNode[] = [...flowLeft.slice(0, 2), { label: "OFF", color: C.off, wash: "#C5D0D3" }];
 export const stageFlows: SankeyFlow[] = [
   { from: 0, to: 0, value: 25 }, { from: 0, to: 1, value: 4 }, { from: 0, to: 2, value: 2 },
   { from: 1, to: 0, value: 2 }, { from: 1, to: 1, value: 2 }, { from: 1, to: 2, value: 2 },
