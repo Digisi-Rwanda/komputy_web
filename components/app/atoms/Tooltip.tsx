@@ -2,7 +2,7 @@
 import * as T from "@radix-ui/react-tooltip";
 import { Floating } from "./Frame";
 
-/** Sharp tooltip with hatched shadow. Children must be a focusable element (or a span with tabIndex). */
+/** Sharp tooltip with a soft offset shade. Children must be a focusable element (or a span with tabIndex). */
 export function Tooltip({ content, children, side = "bottom" }: { content: React.ReactNode; children: React.ReactNode; side?: "top" | "bottom" | "left" | "right" }) {
   if (!content) return children;
   return (
