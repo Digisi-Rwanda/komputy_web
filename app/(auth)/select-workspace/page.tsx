@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Choose a workspace · Komputy", robo
 
 export default function Page({ searchParams }: PageProps<"/select-workspace">) {
   return (
-    <AuthShell eyebrow="Workspaces" title={["Choose a", "workspace."]} panel={panels.workspace}>
+    <AuthShell title={["Choose a", "workspace."]} panel={panels.workspace}>
       <Suspense>
         <WorkspacePicker searchParams={searchParams} />
       </Suspense>
