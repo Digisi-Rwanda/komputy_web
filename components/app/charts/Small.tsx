@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 
 export type Segment = { label: string; value: number; color?: string };
 export type SegmentBarProps = { data: Segment[]; format?: (v: number) => string; title: string };
-const SEG = [C.blue, C.s2, "#9AA3AF", "#D0D5DD"];
+const SEG = [C.blue, C.s2, "#9AAAB0", "#D3DFDD"];
 
 export function SegmentBar({ data, format = fmtInt, title }: SegmentBarProps) {
   const { ref } = useChart();
