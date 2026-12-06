@@ -27,7 +27,7 @@ export function LaptopDashboard({ className }: { className?: string }) {
   return (
     <div className={cn("relative w-full", className)} aria-label="Komputy ECL dashboard preview" role="img">
       <div className="rounded-t-[14px] border border-[#1b1d22] bg-[#0e0f12] p-[1.6%] pb-[2.2%] shadow-[0_30px_60px_-30px_rgb(10_20_51/0.45)]">
-        <div className="flex aspect-[16/10] overflow-hidden rounded-[3px] bg-white text-[clamp(7px,0.72vw,11px)] text-ink">
+        <div className="flex aspect-[16/10] overflow-hidden rounded-[3px] bg-paper text-[clamp(7px,0.72vw,11px)] text-ink">
           <aside className="flex w-[15%] flex-col gap-[0.3em] border-r border-line bg-gutter px-[0.8em] py-[1em]">
             {side.map(({ icon: I, label, active }) => (
               <span key={label} className={cn("flex items-center gap-[0.6em] px-[0.5em] py-[0.55em]", active && "border-l-2 border-blue bg-wash text-blue")}>
@@ -39,7 +39,7 @@ export function LaptopDashboard({ className }: { className?: string }) {
           <div className="flex flex-1 flex-col gap-[0.9em] p-[1.2em]">
             <div className="flex items-center gap-[0.7em] text-[1.15em]">
               ECL · Q3 2026 run
-              <span className="bg-blue px-[0.5em] py-[0.15em] font-mono text-[0.68em] uppercase text-white">Approved</span>
+              <span className="bg-blue px-[0.5em] py-[0.15em] font-mono text-[0.68em] uppercase text-on-brand">Approved</span>
             </div>
             <div className="grid grid-cols-4 gap-[0.6em]">
               {kpis.map((x) => (
