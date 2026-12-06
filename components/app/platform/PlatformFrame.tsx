@@ -21,8 +21,8 @@ export function PlatformFrame({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const active = NAV.filter(([, h]) => path === h || path.startsWith(h + "/")).at(-1)?.[1];
   return (
-    <div className="min-h-dvh bg-frame font-ui text-ink md:p-3">
-      <div className="min-h-[calc(100dvh-1.5rem)] border-line-2 bg-white md:border">
+    <div className="min-h-dvh bg-white font-ui text-ink">
+      <div className="min-h-dvh bg-white">
         <header className="flex h-14 items-center gap-3 border-b border-line px-4">
           <Link href="/platform" aria-label="Platform console" className="flex items-center gap-2">
             <LogoMark className="size-6" />
