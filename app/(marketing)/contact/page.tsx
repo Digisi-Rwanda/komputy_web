@@ -25,7 +25,7 @@ export default function ContactPage() {
     <>
       <PageIntro eyebrow="Contact" title={<>Talk to <Hl>us.</Hl></>} intro="A demo, pricing or help with your data. We reply within one business day." />
 
-      <Section marks label="How to reach us" inner="p-0!">
+      <Section label="How to reach us" inner="p-0!">
         <Reveal stagger={0.08} className="grid md:grid-cols-3">
           <div className={`${cell} border-b md:border-r md:border-b-0`}>
             <IconBox icon={Mail} />
@@ -42,14 +42,14 @@ export default function ContactPage() {
             </div>
           </div>
           <div className={`${cell} border-b md:border-r md:border-b-0`}>
-            <IconBox icon={Clock} />
+            <IconBox icon={Clock} tone="coral" />
             <div>
               <p className={label}>Hours</p>
               <p className="mt-3 text-ink-2">{contactInfo.hours[0]}<br />{contactInfo.hours[1]}</p>
             </div>
           </div>
           <div className={cell}>
-            <IconBox icon={MapPin} />
+            <IconBox icon={MapPin} tone="ochre" />
             <div className="flex-1">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className={label}>Office</p>
