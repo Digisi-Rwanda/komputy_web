@@ -33,7 +33,7 @@ function UpdatePageBody({ slug }: { slug: string }) {
 
   return (
     <>
-      <Section marks={false} label="Update" inner="pt-14 pb-16 lg:pt-20 lg:pb-24">
+      <Section label="Update" inner="pt-14 pb-16 lg:pt-20 lg:pb-24">
         <Breadcrumb items={[{ label: "Updates", href: "/updates" }, { label: u.category, href: `/updates?category=${u.category.toLowerCase()}` }, { label: u.title }]} />
         <RiseLines className="mt-8 max-w-[22ch] font-display text-h2">{u.title}</RiseLines>
         <p className="mt-6 flex flex-wrap items-center gap-3 font-mono text-[0.75rem] uppercase">
