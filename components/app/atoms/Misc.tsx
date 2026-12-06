@@ -32,7 +32,7 @@ export function Avatar({ name, size = 32, tone = "ink", className }: { name: str
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <span aria-hidden className={cn("block h-3 bg-off-wash motion-safe:animate-pulse", className)} />;
+  return <span aria-hidden className={cn("block h-3 bg-skeleton motion-safe:animate-pulse", className)} />;
 }
 
 /** Thin progress bar. value 0-100. */
