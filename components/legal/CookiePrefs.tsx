@@ -26,7 +26,7 @@ export function CookiePrefs() {
       <dialog
         ref={ref}
         aria-labelledby="cookie-title"
-        className="m-auto w-[min(32rem,calc(100vw-2.5rem))] border border-ink bg-white p-0 text-ink backdrop:bg-navy/60"
+        className="m-auto w-[min(32rem,calc(100vw-2.5rem))] border border-ink bg-paper p-0 text-ink backdrop:bg-navy/60"
         onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
       >
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
@@ -49,9 +49,9 @@ export function CookiePrefs() {
                 aria-labelledby={`ck-${c.id}`}
                 disabled={c.locked}
                 onClick={() => setPrefs((p) => ({ ...p, [c.id]: !p[c.id] }))}
-                className="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center border border-ink/40 bg-white transition-colors aria-checked:border-blue aria-checked:bg-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:opacity-50"
+                className="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center border border-ink/40 bg-paper transition-colors aria-checked:border-blue aria-checked:bg-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:opacity-50"
               >
-                <span aria-hidden className={`absolute size-4 transition-transform motion-reduce:transition-none ${prefs[c.id] ? "translate-x-6 bg-white" : "translate-x-1 bg-ink/50"}`} />
+                <span aria-hidden className={`absolute size-4 transition-transform motion-reduce:transition-none ${prefs[c.id] ? "translate-x-6 bg-paper" : "translate-x-1 bg-ink/50"}`} />
               </button>
             </li>
           ))}
