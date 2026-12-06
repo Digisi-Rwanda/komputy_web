@@ -9,7 +9,7 @@ import { useSession } from "@/lib/auth/session";
 import { useCurrentWorkspace, useLockedServices, useUnreadCount } from "@/lib/hooks/shell";
 import { Avatar } from "../atoms/Misc";
 import { LogoMark } from "@/components/atoms/Logo";
-import { GUTTER, Floating, PlusMarks } from "../atoms/Frame";
+import { GUTTER, Floating } from "../atoms/Frame";
 import { Kbd } from "../atoms/Numbers";
 import { Tooltip } from "../atoms/Tooltip";
 import { Banner } from "../molecules/Cards";
@@ -26,19 +26,21 @@ const ShellCtx = createContext<Shell>({ openPalette: () => {}, toggleShortcuts: 
 export const useShell = () => use(ShellCtx);
 
 const ICON_BTN = "relative grid size-9 place-items-center text-body hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:outline-blue";
+/** Same button on the navy rail: light-teal icons, white on hover. */
+const RAIL_BTN = "relative grid size-9 place-items-center text-rail-icon hover:bg-navy-2 hover:text-white focus-visible:outline-2 focus-visible:outline-brand-light";
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
-function BellLink({ className }: { className?: string }) {
+function BellLink({ className, rail }: { className?: string; rail?: boolean }) {
   const unreadCount = useUnreadCount();
   return (
-    <Link href="/notifications" aria-label={`Notifications, ${unreadCount} unread`} className={cn(ICON_BTN, className)}>
+    <Link href="/notifications" aria-label={`Notifications, ${unreadCount} unread`} className={cn(rail ? RAIL_BTN : ICON_BTN, className)}>
       <Bell strokeWidth={1.5} className="size-[18px]" />
-      {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 grid size-4 place-items-center bg-blue font-mono text-[0.58rem] text-white tabular-nums">{unreadCount > 99 ? "99" : unreadCount}</span>}
+      {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 grid size-4 place-items-center bg-coral-ink font-mono text-[0.58rem] text-white tabular-nums">{unreadCount > 99 ? "99" : unreadCount}</span>}
     </Link>
   );
 }
 
-/** The signed-in frame: 60px rail, 232px context panel, 56px top bar, banner stack, hatched gutters. */
+/** The signed-in frame: 60px rail, 232px context panel, 56px top bar, banner stack, tinted gutters. */
 export function AppShell({ children, banners }: { children: React.ReactNode; banners?: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
@@ -87,16 +89,16 @@ export function AppShell({ children, banners }: { children: React.ReactNode; ban
 
   return (
     <ShellCtx value={{ openPalette: () => setPalette(true), toggleShortcuts: () => setKeys((o) => !o) }}>
-      <div className="flex h-dvh bg-frame font-ui text-ink md:p-2 lg:p-3">
-        <div className="flex min-w-0 flex-1 overflow-hidden border-line-2 bg-white md:border">
+      <div className="flex h-dvh bg-white font-ui text-ink">
+        <div className="flex min-w-0 flex-1 overflow-hidden bg-white">
           {/* rail */}
-          <nav aria-label="Products" className="hidden w-[60px] md:flex shrink-0 flex-col items-center gap-1 border-r border-line py-3">
+          <nav aria-label="Products" className="hidden w-[60px] md:flex shrink-0 flex-col items-center gap-1 border-r border-navy bg-navy py-3">
             <Link href="/hub" aria-label="Komputy home" className="mb-3 grid size-10 place-items-center bg-blue text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue">
               <LogoMark className="h-3.5" />
             </Link>
             {RAIL.map((r) => {
               const on = r.href === railActive;
-              const cls = cn("relative grid size-11 place-items-center focus-visible:outline-2 focus-visible:outline-blue", on ? "bg-wash text-blue before:absolute before:inset-y-0 before:-left-2 before:w-0.5 before:bg-blue" : "text-body hover:bg-fill hover:text-ink", r.locked && "text-subtle");
+              const cls = cn("relative grid size-11 place-items-center focus-visible:outline-2 focus-visible:outline-brand-light", on ? "bg-blue text-white before:absolute before:inset-y-0 before:-left-2 before:w-0.5 before:bg-brand-light" : "text-rail-icon hover:bg-navy-2 hover:text-white", r.locked && "text-rail-icon/40 hover:bg-transparent hover:text-rail-icon/40");
               const icon = <r.icon strokeWidth={1.5} className="size-[22px]" />;
               return (
                 <Tooltip key={r.href} side="right" content={r.locked ? `${r.label} · soon` : r.label}>
@@ -106,18 +108,18 @@ export function AppShell({ children, banners }: { children: React.ReactNode; ban
             })}
             <span className="mt-auto" />
             <Tooltip side="right" content={collapsed ? "Expand panel" : "Collapse panel"}>
-              <button type="button" onClick={toggle} aria-label={collapsed ? "Expand panel" : "Collapse panel"} aria-expanded={!collapsed} className={cn(ICON_BTN, "hidden lg:grid")}>
+              <button type="button" onClick={toggle} aria-label={collapsed ? "Expand panel" : "Collapse panel"} aria-expanded={!collapsed} className={cn(RAIL_BTN, "hidden lg:grid")}>
                 {collapsed ? <ChevronsRight strokeWidth={1.5} className="size-[18px]" /> : <ChevronsLeft strokeWidth={1.5} className="size-[18px]" />}
               </button>
             </Tooltip>
             <Tooltip side="right" content="Docs">
-              <Link href="/updates" aria-label="Docs" className={ICON_BTN}><FileText strokeWidth={1.5} className="size-[18px]" /></Link>
+              <Link href="/updates" aria-label="Docs" className={RAIL_BTN}><FileText strokeWidth={1.5} className="size-[18px]" /></Link>
             </Tooltip>
             <Tooltip side="right" content="Keyboard shortcuts (?)">
-              <button type="button" aria-label="Help and shortcuts" onClick={() => setKeys((o) => !o)} className={ICON_BTN}><CircleHelp strokeWidth={1.5} className="size-[18px]" /></button>
+              <button type="button" aria-label="Help and shortcuts" onClick={() => setKeys((o) => !o)} className={RAIL_BTN}><CircleHelp strokeWidth={1.5} className="size-[18px]" /></button>
             </Tooltip>
-            <BellLink />
-            <UserMenu side="right" onShortcuts={() => setKeys(true)} className="mt-1" />
+            <BellLink rail />
+            <UserMenu side="right" onShortcuts={() => setKeys(true)} className="mt-1 outline-brand-light" />
           </nav>
 
           {/* context panel: inline ≥1024, drawer below */}
@@ -204,7 +206,6 @@ export function AppShell({ children, banners }: { children: React.ReactNode; ban
       {keys && (
         <div role="dialog" aria-label="Keyboard shortcuts" className="fixed bottom-6 left-20 z-[60] motion-safe:animate-pop-in">
           <Floating className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm">
-            <PlusMarks />
             <span className="flex items-center gap-2 font-mono text-[0.66rem] font-medium tracking-[0.08em] uppercase"><span aria-hidden className="size-1.5 bg-blue" />Keyboard</span>
             {[["⌘K", "Command"], ["/", "Search"], ["G H", "Hub"], ["G R", "Runs"], ["N", "New run"], ["?", "This panel"]].map(([k, l]) => (
               <span key={k} className="flex items-center gap-2">
