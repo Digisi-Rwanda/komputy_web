@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Calculator, Copy, FileText, Inbox, MoreVertical, Plus, Download, X, CheckCircle2, Filter, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/app/atoms/Button";
 import { Checkbox, DateField, Field, Input, NumberStepper, Radio, SearchInput, Select, Switch, Textarea } from "@/components/app/atoms/Field";
-import { PlusMarks } from "@/components/app/atoms/Frame";
 import { Avatar, IconBox, Label, ProgressBar, QuotaMeter, Skeleton } from "@/components/app/atoms/Misc";
 import { Compact, Delta, EngineTag, Kbd, Money, MonoId } from "@/components/app/atoms/Numbers";
 import { Spinner } from "@/components/app/atoms/Spinner";
@@ -22,7 +21,6 @@ import { runs } from "@/lib/app/fixtures";
 function Cell({ n, title, children, className = "" }: { n: number; title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`relative min-w-0 border-r border-b border-line p-5 ${className}`}>
-      <PlusMarks />
       <Label as="h2" className="mb-4">{n} {title}</Label>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3">{children}</div>
     </section>
@@ -46,7 +44,6 @@ export default function AppKit() {
   return (
     <div className="mx-auto max-w-[1360px]">
       <header className="relative flex flex-wrap items-end justify-between gap-4 border border-line px-5 py-5">
-        <PlusMarks />
         <Label>Design system · Components · v1</Label>
         <h1 className="font-display text-[2rem] leading-none tracking-[-0.04em]">Dashboard building blocks</h1>
       </header>
