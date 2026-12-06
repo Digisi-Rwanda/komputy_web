@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/app/atoms/Button";
-import { Floating, PlusMarks } from "@/components/app/atoms/Frame";
+import { Floating } from "@/components/app/atoms/Frame";
 import { StatusChip } from "@/components/app/atoms/StatusChip";
 import {
   MacroStepper,
@@ -184,7 +184,7 @@ export function WizardHeader({
 
 /* ---------- Section frame + footer ---------- */
 
-/** Bordered white sheet section with + marks at its corners. */
+/** Bordered white sheet section. */
 export function Section({
   className,
   children,
@@ -195,7 +195,6 @@ export function Section({
       {...rest}
       className={cn("relative border border-line bg-white", className)}
     >
-      <PlusMarks />
       {children}
     </section>
   );
