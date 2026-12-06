@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { Badge } from "@/components/atoms/Badge";
 import { ButtonLink } from "@/components/atoms/Button";
 import { Eyebrow } from "@/components/atoms/Eyebrow";
-import { RegMark } from "@/components/atoms/Section";
 import { Breadcrumb } from "@/components/molecules/Breadcrumb";
 import { FloatingTag } from "@/components/molecules/FloatingTag";
 import { RiseLines } from "@/components/motion/RiseLines";
@@ -79,8 +78,6 @@ export function ProductHero({
       aria-label="Introduction"
       className="relative overflow-hidden border-b border-line"
     >
-      <RegMark className="-bottom-1.5 -left-1.5" />
-      <RegMark className="-right-1.5 -bottom-1.5" />
       <div
         data-terrain
         aria-hidden
@@ -94,8 +91,8 @@ export function ProductHero({
           sizes="100vw"
           className="object-cover object-bottom"
         />
-        <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white to-transparent" />
-        <span className="absolute inset-y-0 left-0 hidden w-1/2 bg-gradient-to-r from-white/85 to-transparent lg:block" />
+        <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-paper to-transparent" />
+        <span className="absolute inset-y-0 left-0 hidden w-1/2 bg-gradient-to-r from-paper/85 to-transparent lg:block" />
       </div>
 
       <div className="relative grid gap-16 px-5 pt-10 pb-24 sm:px-10 lg:grid-cols-12 lg:gap-6 lg:px-sheet lg:pt-14 lg:pb-32">
@@ -109,7 +106,7 @@ export function ProductHero({
             />
           </div>
           <div data-follow className="mt-12 flex items-center gap-3">
-            <Eyebrow hollow>{p.eyebrow}</Eyebrow>
+            <Eyebrow hollow tone={p.slug === "leases" ? "ochre" : "coral"}>{p.eyebrow}</Eyebrow>
             <Badge status="live" />
           </div>
           <RiseLines className="mt-7 max-w-[14ch] font-display text-display lg:text-[clamp(3.2rem,4.6vw,4.9rem)]">
@@ -122,7 +119,7 @@ export function ProductHero({
             <ButtonLink href={cta.trial(p.slug)} arrow>
               {p.trialLabel}
             </ButtonLink>
-            <ButtonLink href={cta.demo} variant="outline" className="bg-white">
+            <ButtonLink href={cta.demo} variant="outline" className="bg-paper">
               Book a demo
             </ButtonLink>
           </div>
