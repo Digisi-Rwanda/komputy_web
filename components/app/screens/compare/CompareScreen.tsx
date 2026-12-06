@@ -99,7 +99,7 @@ export function CompareScreen({ qa, qb }: { qa?: string; qb?: string }) {
       {cmp.isError ? (
         <CompareError msg={cmp.error.message} retry={() => cmp.refetch()} inline />
       ) : !c ? (
-        <Cell className="mt-3"><div className="h-64 animate-pulse bg-fill" aria-label="Loading comparison" /></Cell>
+        <Cell className="mt-3"><div className="h-64 animate-pulse bg-skeleton" aria-label="Loading comparison" /></Cell>
       ) : (
         <>
           <Cell className="mt-3" title={<>ECL movement A → B</>} sub={`${b.currency} · ${a.ref} → ${b.ref} · steps sum to ${fmtSigned(c.closing - c.opening)}`}>
