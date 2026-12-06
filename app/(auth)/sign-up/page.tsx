@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Start free trial · Komputy", robots
 
 export default function Page({ searchParams }: PageProps<"/sign-up">) {
   return (
-    <AuthShell eyebrow="Start free trial" title={["14 days free.", "No card needed."]} panel={panels.signUp} alt="signIn">
+    <AuthShell title={["14 days free.", "No card needed."]} panel={panels.signUp} alt="signIn">
       <Suspense>
         <SignUpForm searchParams={searchParams} />
       </Suspense>
