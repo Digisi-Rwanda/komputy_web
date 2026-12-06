@@ -1,4 +1,3 @@
-import { RegMark } from "@/components/atoms/Section";
 import { Hl } from "@/components/atoms/Hl";
 import type { Head } from "@/lib/content/products/types";
 import { cn } from "@/lib/cn";
@@ -25,7 +24,7 @@ export function Laptop({
   return (
     <div className="relative w-full" role="img" aria-label={label}>
       <div className="rounded-t-[14px] border border-[#1b1d22] bg-[#0e0f12] p-[1.6%] pb-[2.2%] shadow-[0_30px_60px_-30px_rgb(10_20_51/0.45)]">
-        <div className="flex aspect-[16/10] overflow-hidden rounded-[3px] bg-white text-[clamp(6px,0.68vw,10.5px)] text-ink">
+        <div className="flex aspect-[16/10] overflow-hidden rounded-[3px] bg-paper text-[clamp(6px,0.68vw,10.5px)] text-ink">
           {children}
         </div>
       </div>
@@ -61,7 +60,7 @@ export function AppSide({
   );
 }
 
-/** White UI panel with + marks on its corners (feature panels, report thumbnails). */
+/** White UI panel (feature panels, report thumbnails). */
 export function Panel({
   title,
   aside,
@@ -76,14 +75,10 @@ export function Panel({
   return (
     <div
       className={cn(
-        "relative flex flex-col border border-line bg-white",
+        "relative flex flex-col border border-line bg-paper",
         className,
       )}
     >
-      <RegMark className="-top-1.5 -left-1.5" />
-      <RegMark className="-top-1.5 -right-1.5" />
-      <RegMark className="-bottom-1.5 -left-1.5" />
-      <RegMark className="-right-1.5 -bottom-1.5" />
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
         <p className="font-display text-[1.05rem] tracking-tight">{title}</p>
         {aside}
