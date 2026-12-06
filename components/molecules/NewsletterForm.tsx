@@ -43,7 +43,7 @@ export function NewsletterForm({ tone = "dark", className }: { tone?: "dark" | "
         <button
           type="submit"
           disabled={state !== "idle"}
-          className={cn("h-12 shrink-0 border border-blue bg-blue px-5 font-mono text-[0.72rem] uppercase text-white transition-colors disabled:cursor-default", dark ? "hover:border-white hover:bg-white hover:text-ink" : "hover:border-ink hover:bg-ink", state === "done" && "border-ok bg-ok")}
+          className={cn("h-12 shrink-0 border border-coral-ink bg-coral-ink px-5 font-mono text-[0.72rem] uppercase text-white transition-colors disabled:cursor-default", dark ? "hover:border-white hover:bg-paper hover:text-ink" : "hover:border-ink hover:bg-ink", state === "done" && "border-ok bg-ok")}
         >
           {state === "done" ? "Subscribed" : state === "busy" ? "Sending…" : "Subscribe"}
         </button>
