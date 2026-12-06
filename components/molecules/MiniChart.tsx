@@ -9,16 +9,16 @@ export function MiniChart({ series, className, dots }: { series: number[][]; cla
       const [px, py] = a[i - 1], cx = (px + x) / 2;
       return `${d} C${cx},${py} ${cx},${y} ${x},${y}`;
     }, "");
-  const tones = ["#2F5BEA", "#7D9CF0", "#C9D6FA"];
+  const tones = ["#0F766E", "#14B8A6", "#BFE3DD"];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={className} preserveAspectRatio="none" aria-hidden>
       {[0.25, 0.5, 0.75].map((g) => (
-        <line key={g} x1="0" x2={W} y1={H * g} y2={H * g} stroke="#E4E7EC" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <line key={g} x1="0" x2={W} y1={H * g} y2={H * g} stroke="#DCE6E4" strokeWidth="1" vectorEffect="non-scaling-stroke" />
       ))}
       {series.map((s, i) => (
         <g key={i}>
           <path d={path(pts(s))} fill="none" stroke={tones[i]} strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" data-draw />
-          {dots && i === 0 && pts(s).map(([x, y], j) => <circle key={j} cx={x} cy={y} r="2.6" fill="#2F5BEA" />)}
+          {dots && i === 0 && pts(s).map(([x, y], j) => <circle key={j} cx={x} cy={y} r="2.6" fill="#0F766E" />)}
         </g>
       ))}
     </svg>
