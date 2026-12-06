@@ -11,7 +11,7 @@ if (crop) {
 }
 const { data: rgb, info } = await img.resize({ width: W }).normalise().sharpen({ sigma: 2 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const H = info.height, out = Buffer.alloc(W * H * 4);
-const BLUE = [47, 91, 234];
+const BLUE = [15, 118, 110]; // brand teal
 // seeded PRNG so re-runs are identical
 let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
 const cell = mode === "portrait" ? 3 : 4;
