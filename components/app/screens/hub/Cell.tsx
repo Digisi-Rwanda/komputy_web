@@ -1,7 +1,6 @@
 import { cn } from "@/lib/cn";
-import { PlusMarks } from "@/components/app/atoms/Frame";
 
-/** Sharp grid cell with + marks at its corners. Put cells in a `border-t border-l border-line` grid. */
+/** Sharp grid cell (plain hairlines, no corner marks). Put cells in a `border-t border-l border-line` grid. */
 export function Cell({
   className,
   children,
@@ -16,7 +15,6 @@ export function Cell({
         className,
       )}
     >
-      <PlusMarks />
       {children}
     </As>
   );
