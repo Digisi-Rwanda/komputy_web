@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { CheckSquare, Download, FileText, Upload, X } from "lucide-react";
-import { HATCH } from "../atoms/Frame";
+import { SHADE } from "../atoms/Frame";
 import { cn } from "@/lib/cn";
 import { ProgressBar } from "../atoms/Misc";
 
@@ -33,7 +33,7 @@ export function Dropzone({ onFiles, accept = ".xlsx,.csv", hint, label, ghost, c
       {h && <p className="mt-1 font-mono text-[0.66rem] tracking-[0.05em] text-body uppercase">{h}</p>}
       {drag && ghost && (
         <span aria-hidden className="absolute top-1/2 right-[12%] hidden -translate-y-1/2 rotate-[-2deg] md:block">
-          <span className={cn("absolute top-1 left-1 size-full border border-ink/20", HATCH)} />
+          <span className={cn("absolute top-1 left-1 size-full border border-ink/15", SHADE)} />
           <span className="relative flex h-11 w-56 items-center gap-2.5 border border-line-2 bg-white px-3 text-sm text-ink"><FileText strokeWidth={1.5} className="size-4 text-body" />{ghost}</span>
         </span>
       )}
