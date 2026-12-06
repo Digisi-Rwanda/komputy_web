@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { Logo } from "@/components/atoms/Logo";
-import { RegMark } from "@/components/atoms/Section";
 import { NewsletterForm } from "@/components/molecules/NewsletterForm";
 import { footer } from "@/lib/content";
 
 export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-navy text-white">
-      <RegMark className="-top-1.5 -left-1.5" />
-      <RegMark className="-top-1.5 -right-1.5" />
       <div className="grid gap-14 px-5 pt-20 pb-14 sm:px-10 lg:grid-cols-12 lg:px-sheet">
         <div className="lg:col-span-4">
           <Logo tone="white" />
