@@ -26,7 +26,7 @@ const mono = "font-mono text-[0.68rem] tracking-[0.05em] text-body uppercase";
 const COLOR: Record<string, string> = {
   s1: C.s1,
   blue: C.blue,
-  off: "#C9CED6",
+  off: "#C5D3D1",
 };
 
 /** P18-P19 · LGD step: collateral register → engine checks → parameters, loans walk-through, exceptions → accept. */
