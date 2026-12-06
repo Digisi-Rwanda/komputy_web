@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Create a workspace · Komputy", robo
 
 export default function Page() {
   return (
-    <AuthShell eyebrow="New workspace" title={["Create a", "workspace."]} panel={panels.workspace} lead="You'll be its owner. Each workspace keeps its own data, roles and billing.">
+    <AuthShell title={["Create a", "workspace."]} panel={panels.workspace} lead="You'll be its owner. Each workspace keeps its own data, roles and billing.">
       <NewWorkspaceForm />
     </AuthShell>
   );
