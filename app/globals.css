@@ -1,43 +1,61 @@
 @import "tailwindcss";
 
 @theme {
-  /* Komputy palette */
-  --color-ink: #0b0c0e;
-  --color-ink-2: #3a3f47;
-  --color-muted: #6b7280;
-  --color-blue: #2f5bea;
-  --color-blue-deep: #1f47d1;
-  --color-blue-soft: #7d9cf0;
-  --color-wash: #f4f7fe;
-  --color-navy: #0a1433;
-  --color-navy-2: #14204a;
-  --color-line: #e4e7ec;
-  --color-line-blue: #c9d6fa;
-  --color-mark: #9aa3af;
-  --color-paper: #ffffff;
-  --color-gutter: #f6f7f9;
-  --color-ok: #12b76a;
-  --color-bad: #e5484d;
+  /* Komputy palette: teal brand ("blue" names kept so the 590+ usages stay put), navy anchor,
+     coral pop (one per section), ochre for "not yet"/warnings, brick red only for errors.
+     shortcut: brand tokens still named blue*, rename in one sweep when nothing else is moving */
+  --color-brand-light: #14b8a6;
+  --color-coral: #c4553d; /* ≥3:1 on the tint for large text/marks; body text uses coral-ink */
+  --color-coral-ink: #9a3a24;
+  --color-coral-wash: #fce9e1;
+  --color-ochre: #b8922e;
+  --color-ochre-ink: #7d5f10;
+  --color-ochre-wash: #f8f0da;
+  --color-rail: #e3f7f4;
+  --color-rail-icon: #9fd8cf;
+  --color-skeleton: #e3f7f4;
+  /* Base surface = CTA teal #14b8a6 at 8.5% on white; the full teal stays for CTA/emphasis. */
+  /* text on brand / on ink fills: white */
+  --color-on-brand: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-glow: #f3fbfa;
+  --color-hatch: rgb(124 201 190 / 0.3);
+  --color-ink: #0b2d4d;
+  --color-ink-2: #3a4f5e;
+  --color-muted: #4f6070;
+  --color-blue: #0b5f59;
+  --color-blue-deep: #084a45;
+  --color-blue-soft: #0d9488;
+  --color-wash: #f3fbfa;
+  --color-navy: #0b2d4d;
+  --color-navy-2: #12395e;
+  --color-line: #cff1ed;
+  --color-line-blue: #bfece7;
+  --color-mark: #5fa79d;
+  --color-paper: #ebf9f7;
+  --color-gutter: #e3f7f4;
+  --color-ok: #22a06b;
+  --color-bad: #d14343;
 
   /* App (dashboard), DASHBOARD_PLAN.md §1.1 */
-  --color-frame: #d6dce5;
-  --color-body: #3b414b;
-  --color-subtle: #8a919c;
-  --color-line-2: #c9ced6;
-  --color-fill: #f7f8fa;
-  --color-tile: #111214;
-  --color-blue-hover: #2248c7;
-  --color-s1: #12b76a;
-  --color-s1-wash: #e7f8ef;
-  --color-s1-ink: #067647;
-  --color-s2: #f5a524;
-  --color-s2-wash: #fef4e2;
-  --color-s2-ink: #a15c07;
-  --color-s3: #e5484d;
-  --color-s3-wash: #fdecec;
-  --color-s3-ink: #b42318;
-  --color-off: #8a919c;
-  --color-off-wash: #f0f1f3;
+  --color-frame: #cff1ed;
+  --color-body: #3a4f5e;
+  --color-subtle: #56697a;
+  --color-line-2: #bfece7;
+  --color-fill: #effaf9;
+  --color-tile: #0b2d4d;
+  --color-blue-hover: #084a45;
+  --color-s1: #22a06b;
+  --color-s1-wash: #e3f5ec;
+  --color-s1-ink: #146c43;
+  --color-s2: #d9a21b;
+  --color-s2-wash: #fbf1d9;
+  --color-s2-ink: #8a6205;
+  --color-s3: #d14343;
+  --color-s3-wash: #fcebea;
+  --color-s3-ink: #a02a2a;
+  --color-off: #8a9aa6;
+  --color-off-wash: #eef2f3;
   --font-ui: var(--font-geist-sans), system-ui, sans-serif;
 
   /* Type: HAL Matex (display/body), Geist Mono (labels), loaded in app/layout.tsx */
@@ -48,6 +66,10 @@
   --text-display: clamp(3.1rem, 6.4vw, 6rem);
   --text-display--line-height: 0.95;
   --text-display--letter-spacing: -0.055em;
+  /* compact inner-page hero title (pricing, about, security, updates, contact, legal) */
+  --text-intro: clamp(2.4rem, 4.2vw, 3.7rem);
+  --text-intro--line-height: 1;
+  --text-intro--letter-spacing: -0.05em;
   --text-h2: clamp(2.1rem, 3.9vw, 3.6rem);
   --text-h2--line-height: 1;
   --text-h2--letter-spacing: -0.045em;
@@ -126,3 +148,33 @@
    cqw resolves against the sheet (@container), so bands and negative-margin columns agree. */
 :root { --gx: max(4rem, calc((100cqw - 1192px) / 2)); }
 @utility px-sheet { padding-inline: var(--gx); }
+
+/* Public site dark mode: same token names, navy-dominant values. The app (dashboard) and auth stay light. */
+
+/* Full-strength teal band (CTA): navy text, navy "light" button, teal hover accents. */
+.tone-teal {
+  --color-blue: #14b8a6;
+  --color-brand-light: #2dd4bf;
+  --color-on-brand: #062033;
+  --color-on-ink: #062033;
+  --color-paper: #071e33;
+  --color-ink: #eef6f5;
+}
+
+/* Navy accent surface (a card or panel): re-points the tokens so its contents stay readable. */
+.tone-navy {
+  --color-paper: #0b2d4d;
+  --color-wash: #12395e;
+  --color-line: #1e4565;
+  --color-line-blue: #1f5b66;
+  --color-ink: #eef6f5;
+  --color-ink-2: #b6c8d0;
+  --color-muted: #8fa6b2;
+  --color-blue: #2dd4bf;
+  --color-blue-soft: #2dd4bf;
+  --color-on-brand: #062033;
+  --color-coral: #f08a73;
+  --color-coral-ink: #f08a73;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
