@@ -22,9 +22,9 @@ export function CtaBand({ title = "Run your next provision on Komputy.", product
     <Section tone="blue" label="Get started" inner="py-[90px] lg:py-[110px]">
       <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          {eyebrow && <Eyebrow className="mb-5 text-white">{eyebrow}</Eyebrow>}
-          <RiseOnView className="max-w-[18ch] font-display text-h2 text-white">{title}</RiseOnView>
-          {sub && <p className="mt-5 max-w-[46ch] text-lead text-white/80">{sub}</p>}
+          {eyebrow && <Eyebrow className="mb-5 text-on-brand">{eyebrow}</Eyebrow>}
+          <RiseOnView className="max-w-[18ch] font-display text-h2 text-on-brand">{title}</RiseOnView>
+          {sub && <p className="mt-5 max-w-[46ch] text-lead text-on-brand/80">{sub}</p>}
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
           <ButtonLink href={p.href} variant="light" arrow>{p.label}</ButtonLink>
