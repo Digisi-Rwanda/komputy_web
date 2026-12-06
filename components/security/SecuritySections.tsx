@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { Section, SectionHead, RegMark } from "@/components/atoms/Section";
+import { Section, SectionHead } from "@/components/atoms/Section";
 import { Eyebrow } from "@/components/atoms/Eyebrow";
 import { Hl } from "@/components/atoms/Hl";
 import { ArrowLink, ButtonLink } from "@/components/atoms/Button";
@@ -15,81 +15,61 @@ import { securityHero, principles, controls, aiPoints, compliance, disclosureEma
 import { subprocessors, subprocessorNotice } from "@/lib/content/subprocessors";
 import { cn } from "@/lib/cn";
 
-const Marks = () => (
-  <>
-    <RegMark className="-top-1.5 -left-1.5" />
-    <RegMark className="-top-1.5 -right-1.5" />
-    <RegMark className="-bottom-1.5 -left-1.5" />
-    <RegMark className="-right-1.5 -bottom-1.5" />
-  </>
-);
-
 export function SecurityHero() {
   return (
-    <Section marks={false} label="Security and trust" inner="pt-16 pb-20 lg:pt-24 lg:pb-28">
-      <div className="grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-10">
-        <div className="lg:col-span-6">
+    <Section label="Security and trust" inner="pt-12 pb-12 lg:pt-16 lg:pb-14">
+      <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div className="lg:col-span-7">
           <Eyebrow hollow>Security &amp; trust</Eyebrow>
-          <RiseLines className="mt-6 font-display text-display">
+          <RiseLines className="mt-6 font-display text-intro">
             Your numbers never leave your <Hl>workspace.</Hl>
           </RiseLines>
           <Reveal delay={0.6}>
-            <p className="mt-8 max-w-[44ch] text-lead text-ink-2">
+            <p className="mt-6 max-w-[48ch] text-lead text-ink-2">
               Isolation, encryption and a complete audit log, by design. Everything your IT and compliance teams need to say yes.
             </p>
-            <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
               <a
                 href={securityHero.pdf}
                 download
-                className="inline-flex h-12 items-center justify-center gap-2.5 whitespace-nowrap border border-ink px-4 sm:px-6 font-mono text-tag uppercase transition-colors hover:bg-ink hover:text-white"
+                className="inline-flex h-12 items-center justify-center gap-2.5 whitespace-nowrap border border-ink px-4 sm:px-6 font-mono text-tag uppercase transition-colors hover:bg-ink hover:text-on-ink"
               >
                 Download security overview (PDF) <Download className="size-4" strokeWidth={1.75} aria-hidden />
               </a>
               <ArrowLink href="/contact?topic=security" className="whitespace-nowrap">Talk to our security team</ArrowLink>
             </div>
-            <p className="mt-8 font-mono text-[0.72rem] uppercase text-muted">{securityHero.reviewed}</p>
+            <p className="mt-6 font-mono text-[0.72rem] uppercase text-muted">{securityHero.reviewed}</p>
           </Reveal>
         </div>
-        <Reveal className="relative flex items-center justify-center border border-line-blue bg-wash/40 p-8 sm:p-12 lg:col-span-6">
-          <Marks />
-          <SecurityArt className="w-full max-w-[520px]" />
+        <Reveal className="relative flex items-center justify-center border border-line-blue bg-wash/40 p-6 sm:p-8 lg:col-span-5">
+          <SecurityArt className="w-full max-w-[340px]" />
         </Reveal>
       </div>
     </Section>
   );
 }
 
-export function Principles() {
-  return (
-    <Section label="Principles">
-      <Eyebrow>Principles</Eyebrow>
-      <RiseOnView className="mt-6 font-display text-h2">
-        Secure by design, <Hl>not by promise.</Hl>
-      </RiseOnView>
-      <Reveal as="ol" stagger={0.1} className="mt-14 border-t border-line">
-        {principles.map((p, i) => (
-          <li key={p.title} className="grid gap-3 border-b border-line py-8 md:grid-cols-12 md:items-baseline md:gap-8">
-            <span className="font-display text-[2.4rem] leading-none tracking-[-0.04em] text-blue md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
-            <h3 className="font-display text-h3 md:col-span-4">{p.title}</h3>
-            <p className="max-w-[52ch] text-ink-2 md:col-span-7">{p.text}</p>
-          </li>
-        ))}
-      </Reveal>
-    </Section>
-  );
-}
-
 export function Controls() {
   return (
-    <Section label="Controls">
+    <Section label="Principles and controls">
       <SectionHead
         title={
           <ScrubWords className="font-display text-h2">
-            The controls, <Hl>in detail.</Hl>
+            Secure by design, <Hl>not by promise.</Hl>
           </ScrubWords>
         }
-        intro="The technical facts behind the principles. Ask us for the full questionnaire answers."
+        intro="The principles, and the technical facts behind them. Ask us for the full questionnaire answers."
       />
+      {/* principles, folded in from their own section */}
+      <Reveal as="ol" stagger={0.08} className="mt-14 grid gap-px border border-line bg-line md:grid-cols-2 lg:grid-cols-4">
+        {principles.map((p, i) => (
+          <li key={p.title} className="bg-paper p-6">
+            <span className={`font-mono text-[1.4rem] leading-none ${i % 2 ? "text-navy" : "text-blue"}`}>{String(i + 1).padStart(2, "0")}</span>
+            <h3 className="mt-4 font-display text-h3">{p.title}</h3>
+            <p className="mt-2 text-[0.92rem] text-ink-2">{p.text}</p>
+          </li>
+        ))}
+      </Reveal>
       <Reveal stagger={0.08} className="mt-16 grid border-t border-l border-line sm:grid-cols-2 lg:grid-cols-3">
         {controls.map((c) => (
           <div key={c.title} className="flex flex-col border-r border-b border-line p-8 lg:p-10">
@@ -100,10 +80,38 @@ export function Controls() {
             <ul className="mt-8 flex-1 space-y-2 font-mono text-[0.8rem] uppercase text-ink-2">
               {c.facts.map((f) => <li key={f}>{f}</li>)}
             </ul>
-            <span className="mt-8 self-start bg-wash px-2 py-1 font-mono text-[0.7rem] uppercase text-blue">{c.tag}</span>
+            <span className={`mt-8 self-start px-2 py-1 font-mono text-[0.7rem] uppercase ${c.tag === "Configurable" ? "bg-ochre-wash text-ochre-ink" : c.tag === "Process" ? "bg-navy text-white" : "bg-wash text-blue"}`}>{c.tag}</span>
           </div>
         ))}
       </Reveal>
+      {/* data residency, folded in from its own section */}
+      <div className="mt-20">
+        <h3 className="font-display text-[clamp(1.6rem,2.4vw,2.1rem)] tracking-[-0.035em]">Where your data <Hl>lives.</Hl></h3>
+        <p className="mt-3 max-w-[70ch] text-ink-2">The providers that process data on our behalf, what they do and where. {subprocessorNotice}</p>
+      </div>
+      <Reveal className="mt-8 overflow-x-auto">
+        <table className="w-full min-w-[640px] border-collapse border border-line text-left">
+          <thead className="bg-gutter font-mono text-tag uppercase text-ink-2">
+            <tr>{["Provider", "Purpose", "Data", "Region"].map((h) => <th key={h} scope="col" className="border-b border-line px-5 py-4 font-normal">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {subprocessors.map((s) => (
+              <tr key={s.provider} className="border-b border-line">
+                <th scope="row" className="px-5 py-4 font-normal">
+                  {s.provider}
+                  {s.optional && <span className="ml-2 font-mono text-[0.68rem] uppercase text-muted">(optional)</span>}
+                </th>
+                <td className="px-5 py-4 text-ink-2">{s.purpose}</td>
+                <td className="px-5 py-4 text-ink-2">{s.data}</td>
+                <td className="px-5 py-4"><span className="bg-wash px-2 py-1 font-mono text-[0.75rem] text-blue">{s.region}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Reveal>
+      <p className="mt-4 font-mono text-[0.72rem] uppercase text-muted">
+        Anthropic only when AI extraction is switched on. In-region hosting available on Enterprise. {/* TODO confirm */}
+      </p>
     </Section>
   );
 }
@@ -131,11 +139,10 @@ export function AiContracts() {
         </div>
         {/* Static illustration of the owner-only toggle and extracted terms (not live UI). */}
         <Reveal className="relative self-start border border-line-blue lg:col-span-6" aria-hidden>
-          <Marks />
           <div className="flex items-center justify-between gap-4 border-b border-line-blue bg-wash px-6 py-5">
             <span className="font-display text-[1.05rem] tracking-[-0.03em]">AI contract extraction</span>
             <span className="flex items-center gap-3 font-mono text-[0.7rem] uppercase text-muted">
-              <span className="relative h-6 w-11 border border-line bg-white"><span className="absolute top-0.5 left-0.5 size-[18px] bg-mark" /></span>
+              <span className="relative h-6 w-11 border border-line bg-paper"><span className="absolute top-0.5 left-0.5 size-[18px] bg-mark" /></span>
               Owner only
             </span>
           </div>
@@ -171,44 +178,6 @@ export function AiContracts() {
   );
 }
 
-export function DataResidency() {
-  return (
-    <Section label="Data residency and subprocessors">
-      <SectionHead
-        title={
-          <ScrubWords className="font-display text-h2">
-            Where your data <Hl>lives.</Hl>
-          </ScrubWords>
-        }
-        intro={`The providers that process data on our behalf, what they do and where. ${subprocessorNotice}`}
-      />
-      <Reveal className="mt-14 overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse border border-line text-left">
-          <thead className="bg-gutter font-mono text-tag uppercase text-ink-2">
-            <tr>{["Provider", "Purpose", "Data", "Region"].map((h) => <th key={h} scope="col" className="border-b border-line px-5 py-4 font-normal">{h}</th>)}</tr>
-          </thead>
-          <tbody>
-            {subprocessors.map((s) => (
-              <tr key={s.provider} className="border-b border-line">
-                <th scope="row" className="px-5 py-4 font-normal">
-                  {s.provider}
-                  {s.optional && <span className="ml-2 font-mono text-[0.68rem] uppercase text-muted">(optional)</span>}
-                </th>
-                <td className="px-5 py-4 text-ink-2">{s.purpose}</td>
-                <td className="px-5 py-4 text-ink-2">{s.data}</td>
-                <td className="px-5 py-4"><span className="bg-wash px-2 py-1 font-mono text-[0.75rem] text-blue">{s.region}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Reveal>
-      <p className="mt-4 font-mono text-[0.72rem] uppercase text-muted">
-        Anthropic only when AI extraction is switched on. In-region hosting available on Enterprise. {/* TODO confirm */}
-      </p>
-    </Section>
-  );
-}
-
 export function ComplianceDisclosure() {
   return (
     <Section label="Compliance and disclosure" inner="py-0">
@@ -222,7 +191,7 @@ export function ComplianceDisclosure() {
                 <p className="text-ink-2 sm:col-span-4">{c.text}</p>
                 <div className="flex flex-col gap-1 sm:col-span-3">
                   <span className="inline-flex items-center gap-2 font-mono text-[0.72rem] uppercase">
-                    <span aria-hidden className={cn("size-2", c.status === "done" ? "bg-ok" : "border-[1.5px] border-blue")} />
+                    <span aria-hidden className={cn("size-2", c.status === "done" ? "bg-ok" : "border-[1.5px] border-ochre bg-ochre-wash")} />
                     {c.status === "done" ? "In place" : "In progress"}
                   </span>
                   {c.href && <ArrowLink href={c.href} className="text-[0.7rem]">Read the DPA</ArrowLink>}
@@ -231,8 +200,8 @@ export function ComplianceDisclosure() {
             ))}
           </Reveal>
         </div>
-        <div className="-mx-5 border-t border-line-blue bg-wash px-5 py-[90px] sm:-mx-10 sm:px-10 lg:col-span-5 lg:mx-0 lg:-mr-[var(--gx)] lg:border-t-0 lg:border-l lg:px-12 lg:py-[110px]">
-          <Eyebrow>Responsible disclosure</Eyebrow>
+        <div className="-mx-5 border-t border-coral/40 bg-coral-wash px-5 py-[90px] sm:-mx-10 sm:px-10 lg:col-span-5 lg:mx-0 lg:-mr-[var(--gx)] lg:border-t-0 lg:border-l lg:border-l-coral/40 lg:px-12 lg:py-[110px]">
+          <Eyebrow tone="coral">Responsible disclosure</Eyebrow>
           <RiseOnView className="mt-6 font-display text-h2">Found a vulnerability?</RiseOnView>
           <p className="mt-6 max-w-[40ch] text-ink-2">
             Tell us privately. We reply within two business days and credit researchers who report responsibly. {/* TODO confirm SLA */}
@@ -249,20 +218,20 @@ export function SecurityCta() {
     <Section tone="blue" label="Talk to security" inner="py-[90px] lg:py-[110px]">
       <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-6">
-          <Eyebrow className="text-white">Security</Eyebrow>
-          <RiseOnView className="mt-6 max-w-[16ch] font-display text-h2 text-white">Questions from your IT team?</RiseOnView>
+          <Eyebrow className="text-on-brand">Security</Eyebrow>
+          <RiseOnView className="mt-6 max-w-[16ch] font-display text-h2 text-on-brand">Questions from your IT team?</RiseOnView>
         </div>
-        <div className="lg:col-span-6 lg:border-l lg:border-white/30 lg:pl-10">
-          <p className="max-w-[40ch] text-lead text-white/85">Send us your security questionnaire. We answer within five business days.</p>
+        <div className="lg:col-span-6 lg:border-l lg:border-on-brand/30 lg:pl-10">
+          <p className="max-w-[40ch] text-lead text-on-brand/85">Send us your security questionnaire. We answer within five business days.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/contact?topic=security" variant="light" arrow>Talk to our security team</ButtonLink>
-            <a href={securityHero.pdf} download className="inline-flex h-12 items-center justify-center border border-white/80 px-6 font-mono text-tag uppercase text-white transition-colors hover:bg-white hover:text-ink">
+            <a href={securityHero.pdf} download className="inline-flex h-12 items-center justify-center border border-on-brand/80 px-6 font-mono text-tag uppercase text-on-brand transition-colors hover:bg-on-brand hover:text-blue">
               Download overview (PDF)
             </a>
           </div>
           <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-tag uppercase">
-            <Link href="/legal/dpa" className="text-white underline underline-offset-4 hover:text-white/75">Data Processing Agreement</Link>
-            <Link href="/legal/privacy" className="text-white underline underline-offset-4 hover:text-white/75">Privacy policy</Link>
+            <Link href="/legal/dpa" className="text-on-brand underline underline-offset-4 hover:text-on-brand/75">Data Processing Agreement</Link>
+            <Link href="/legal/privacy" className="text-on-brand underline underline-offset-4 hover:text-on-brand/75">Privacy policy</Link>
           </p>
         </div>
       </div>
