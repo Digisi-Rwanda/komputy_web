@@ -26,7 +26,7 @@ export function Timeline() {
           <p className="font-mono text-tag text-blue md:text-[0.95rem]">{m.year}</p>
           <span
             aria-hidden
-            className={`absolute top-1 left-0 block md:static md:mx-auto md:mt-4 ${i === last ? "size-[22px] -translate-x-[5px] border-2 border-blue bg-white md:translate-x-0" : "size-3 bg-blue"}`}
+            className={`absolute top-1 left-0 block md:static md:mx-auto md:mt-4 ${i === last ? "size-[22px] -translate-x-[5px] border-2 border-coral bg-coral-wash md:translate-x-0" : "size-3 bg-blue"}`}
           />
           <h3 className="mt-2 font-display text-[1.1rem] tracking-[-0.03em] md:mt-6">{m.title}</h3>
           <p className="mt-1 text-[0.9rem] text-ink-2">{m.text}</p>
