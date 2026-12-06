@@ -43,6 +43,6 @@ layers.forEach(([base, amp, freq, dens, alpha], li) => {
 // fade bottom 10% so it melts into the next section
 for (let y = Math.floor(H * 0.9); y < H; y++) { const k = 1 - (y - H * 0.9) / (H * 0.1); for (let x = 0; x < W; x++) A[y * W + x] *= k; }
 const rgba = Buffer.alloc(W * H * 4);
-for (let i = 0; i < W * H; i++) if (A[i] > 0) { rgba[i * 4] = 47; rgba[i * 4 + 1] = 91; rgba[i * 4 + 2] = 234; rgba[i * 4 + 3] = Math.round(255 * Math.min(1, A[i])); }
+for (let i = 0; i < W * H; i++) if (A[i] > 0) { rgba[i * 4] = 20; rgba[i * 4 + 1] = 184; rgba[i * 4 + 2] = 166; rgba[i * 4 + 3] = Math.round(255 * Math.min(1, A[i])); }
 await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).webp({ quality: 85, alphaQuality: 95 }).toFile(out);
 console.log("wrote", out);
