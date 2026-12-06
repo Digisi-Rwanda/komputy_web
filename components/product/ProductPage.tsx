@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, Quote, ShieldCheck } from "lucide-react";
 import { ArrowLink } from "@/components/atoms/Button";
 import { Badge } from "@/components/atoms/Badge";
 import { Hl } from "@/components/atoms/Hl";
@@ -8,7 +8,6 @@ import { IconBox } from "@/components/atoms/IconBox";
 import { Section, SectionHead } from "@/components/atoms/Section";
 import { Faq } from "@/components/molecules/Faq";
 import { StatsBand } from "@/components/molecules/StatsBand";
-import { TestimonialCard } from "@/components/molecules/TestimonialCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { ScrubWords } from "@/components/motion/ScrubWords";
 import { CtaBand } from "@/components/organisms/CtaBand";
@@ -19,8 +18,8 @@ import { H } from "./ui";
 import { cta } from "@/lib/content";
 import type { ProductCopy } from "@/lib/content/products/types";
 
-/** room for the sticky header (68px) + section bar (56px) when jumping to an anchor */
-const ANCHOR = "scroll-mt-[124px]";
+/** room for the sticky header (78px) + section bar (56px) when jumping to an anchor */
+const ANCHOR = "scroll-mt-[134px]";
 
 type Slots = {
   crumb: string;
@@ -28,28 +27,27 @@ type Slots = {
   screen: React.ReactNode;
   /** the product's special section (methodology / intake), rendered with id from p.nav */
   special: React.ReactNode;
-  /** whether the special section comes before "How it works" */
-  specialFirst?: boolean;
   panels: React.ReactNode[];
   reports: React.ReactNode[];
 };
 
-/** Shared product-page skeleton (SITE_STRUCTURE §5.2): same sections for every live product, different data. */
+/** Shared product-page skeleton: Hero, Overview (steps + outcomes), special, Features (+ reports), FAQ (+ quote), CTA. */
 export function ProductPage({
   p,
   crumb,
   screen,
   special,
-  specialFirst,
   panels,
   reports,
 }: { p: ProductCopy } & Slots) {
-  const steps = (
-    <Section id="how" label={p.steps.eyebrow} className={ANCHOR}>
+  // per-product accent on top of the teal: ECL coral, Leases ochre
+  const accent = p.slug === "leases" ? "ochre" : "coral";
+  const overview = (
+    <Section id="overview" label="Overview" className={ANCHOR}>
       <SectionHead
         title={
           <>
-            <Eyebrow>{p.steps.eyebrow}</Eyebrow>
+            <Eyebrow tone={accent}>{p.steps.eyebrow}</Eyebrow>
             <ScrubWords className="mt-5 font-display text-h2">
               <H h={p.steps.title} />
             </ScrubWords>
@@ -57,56 +55,33 @@ export function ProductPage({
         }
         intro={p.steps.intro}
       />
-      <Reveal
-        as="ol"
-        stagger={0.1}
-        className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-      >
+      {/* steps as one numbered row (was its own section) */}
+      <div id="how" className={`mt-16 ${ANCHOR}`}>
+      <Reveal as="ol" stagger={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
         {p.steps.items.map((s, i) => (
-          <li key={s.title} className="flex flex-col">
-            {/* number tag on a rail that connects the four steps */}
-            <div className="flex items-center">
-              <span className="inline-flex h-7 min-w-9 items-center justify-center bg-blue px-1.5 font-mono text-tag text-white">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span aria-hidden className="h-px flex-1 bg-line-blue lg:-mr-4" />
-            </div>
-            <div className="mt-4 flex flex-1 flex-col border border-line bg-white p-6 transition-colors duration-300 hover:border-blue">
-              <h3 className="font-display text-h3">{s.title}</h3>
-              <p className="mt-3 text-[0.95rem] text-ink-2">{s.text}</p>
-              <IconBox icon={s.icon} className="mt-10" />
-            </div>
+          <li key={s.title} className="flex flex-col gap-3 bg-paper p-6">
+            <span className="flex items-center gap-3">
+              <span className={`inline-flex h-7 min-w-9 items-center justify-center px-1.5 font-mono text-tag ${i === p.steps.items.length - 1 ? (accent === "coral" ? "bg-coral-ink text-white" : "bg-ochre-ink text-white") : i % 2 ? "bg-navy text-white" : "bg-blue text-on-brand"}`}>{String(i + 1).padStart(2, "0")}</span>
+              <s.icon className="size-4 text-blue" strokeWidth={1.75} aria-hidden />
+            </span>
+            <h3 className="font-display text-h3">{s.title}</h3>
+            <p className="text-[0.92rem] text-ink-2">{s.text}</p>
           </li>
         ))}
       </Reveal>
+      </div>
+      <StatsBand stats={p.stats} className="mt-4" />
     </Section>
   );
 
   return (
-    // overflow-x-clip (not hidden) keeps the sticky section bar working while edge + marks never cause sideways scroll
+    // overflow-x-clip (not hidden) keeps the sticky section bar working while edge content never causes sideways scroll
     <div className="overflow-x-clip">
       <ProductHero p={{ slug: p.slug, eyebrow: p.eyebrow, h1: p.h1, intro: p.intro, trialLabel: p.trialLabel, note: p.note, chips: p.chips }} crumb={crumb} screen={screen} />
       <SectionBar items={p.nav} trial={cta.trial(p.slug)} />
 
-      <section
-        id="overview"
-        aria-label="Outcomes"
-        className={`border-b border-line px-5 py-14 sm:px-10 lg:px-sheet lg:py-16 ${ANCHOR}`}
-      >
-        <StatsBand stats={p.stats} />
-      </section>
-
-      {specialFirst ? (
-        <>
-          {special}
-          {steps}
-        </>
-      ) : (
-        <>
-          {steps}
-          {special}
-        </>
-      )}
+      {overview}
+      {special}
 
       <Section id="features" label="Features" className={ANCHOR}>
         <SectionHead
@@ -125,25 +100,17 @@ export function ProductPage({
           panels={panels}
           stat={p.features.stat}
         />
-      </Section>
-
-      <Section id="reports" label={p.reports.eyebrow} className={ANCHOR}>
-        <SectionHead
-          title={
-            <>
-              <Eyebrow>{p.reports.eyebrow}</Eyebrow>
-              <ScrubWords className="mt-5 font-display text-h2">
-                <H h={p.reports.title} />
-              </ScrubWords>
-            </>
-          }
-          intro={p.reports.intro}
-        />
-        <Reveal stagger={0.1} className="mt-16 grid gap-4 lg:grid-cols-3">
+        {/* reports, folded into Features */}
+        <div id="reports" className={`mt-24 ${ANCHOR}`}>
+          <Eyebrow tone={accent}>{p.reports.eyebrow}</Eyebrow>
+          <h3 className="mt-4 max-w-[30ch] font-display text-[clamp(1.6rem,2.4vw,2.1rem)] leading-tight tracking-[-0.035em]"><H h={p.reports.title} /></h3>
+          <p className="mt-3 max-w-[60ch] text-ink-2">{p.reports.intro}</p>
+        </div>
+        <Reveal stagger={0.1} className="mt-10 grid gap-4 lg:grid-cols-3">
           {p.reports.items.map((r, i) => (
             <figure
               key={r.title}
-              className="flex flex-col border border-line bg-white"
+              className="flex flex-col border border-line bg-paper"
             >
               <div className="flex-1 p-5">{reports[i]}</div>
               <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4">
@@ -165,7 +132,7 @@ export function ProductPage({
         {/* Built for audit */}
         <Reveal className="mt-4 flex flex-col gap-5 border border-line-blue bg-wash p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-5">
-            <IconBox icon={ShieldCheck} className="bg-white" />
+            <IconBox icon={ShieldCheck} className="bg-paper" />
             <p className="max-w-[60ch] font-mono text-[0.8rem] leading-relaxed text-ink">
               {p.reports.audit}
             </p>
@@ -173,13 +140,6 @@ export function ProductPage({
           <ArrowLink href="/security" className="shrink-0">
             How we keep data safe
           </ArrowLink>
-        </Reveal>
-      </Section>
-
-      <Section label="Testimonial">
-        {/* shortcut: one quote per product, no carousel; add one when there are more customers (TODO real data) */}
-        <Reveal className="flex min-h-[380px]">
-          <TestimonialCard t={p.testimonial} active onSelect={() => {}} />
         </Reveal>
       </Section>
 
@@ -195,6 +155,12 @@ export function ProductPage({
             <ArrowLink href="/contact" className="mt-5">
               Contact
             </ArrowLink>
+            {/* shortcut: one quote per product (was its own Testimonial section); TODO real customer data */}
+            <blockquote className="tone-navy mt-12 p-6">
+              <Quote className="size-6 fill-brand-light text-brand-light" strokeWidth={0} aria-hidden />
+              <p className="mt-3 text-[1rem] leading-snug">“{p.testimonial.quote}”</p>
+              <footer className="mt-4 font-mono text-[0.7rem] uppercase text-ink-2">{p.testimonial.name} · {p.testimonial.role}, {p.testimonial.org}</footer>
+            </blockquote>
           </div>
           <Faq items={p.faq.items} className="lg:col-span-8" />
         </div>
@@ -220,7 +186,7 @@ export function ProductPage({
           {p.next.label}
           <Badge status="live" />
         </span>
-        <span className="inline-flex size-10 shrink-0 items-center justify-center bg-blue text-white transition-transform duration-300 group-hover:translate-x-1">
+        <span className="inline-flex size-10 shrink-0 items-center justify-center bg-coral-ink text-white transition-transform duration-300 group-hover:translate-x-1">
           <ArrowRight
             className="size-4"
             strokeWidth={1.75}
