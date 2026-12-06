@@ -46,7 +46,7 @@ export function KigaliMap() {
             <rect x={-8} y={-8} width={16} height={16} className="fill-blue stroke-white" strokeWidth={3} />
           </g>
         </svg>
-        <p className="absolute top-[47%] left-[53%] -translate-x-1/2 -translate-y-[170%] border sm:left-[calc(53%+24px)] sm:translate-x-0 sm:-translate-y-1/2 border-line bg-white px-3 py-2 text-[0.85rem] whitespace-nowrap">
+        <p className="absolute top-[47%] left-[53%] -translate-x-1/2 -translate-y-[170%] border sm:left-[calc(53%+24px)] sm:translate-x-0 sm:-translate-y-1/2 border-line bg-paper px-3 py-2 text-[0.85rem] whitespace-nowrap">
           Komputy · Kigali Heights
         </p>
       </div>
