@@ -34,7 +34,7 @@ export function WaitlistForm({ service, product }: { service: string; product: s
   if (state === "done")
     return (
       <div role="status" className="flex flex-col gap-4">
-        <span className="inline-flex size-12 items-center justify-center bg-blue text-white">
+        <span className="inline-flex size-12 items-center justify-center bg-blue text-on-brand">
           <Check className="size-6" strokeWidth={1.75} aria-hidden />
         </span>
         <p className="font-display text-h3">You’re on the list.</p>
