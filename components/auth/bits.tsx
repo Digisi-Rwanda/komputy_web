@@ -1,11 +1,11 @@
 "use client";
 import { useState, type ComponentProps } from "react";
 import { Button } from "@/components/atoms/Button";
-import { Field, FormNotice, Input } from "@/components/atoms/Form";
-import { call, msgOf, strength } from "@/lib/auth/api";
+import { Field, Input } from "@/components/atoms/Form";
+import { strength } from "@/lib/auth/api";
 import { cn } from "@/lib/cn";
 
-const BAR = ["bg-bad", "bg-bad", "bg-[#f5a524]", "bg-blue", "bg-ok"];
+const BAR = ["bg-bad", "bg-bad", "bg-s2", "bg-blue", "bg-ok"];
 
 /** Password field: SHOW toggle in the label row, optional local strength meter. */
 export function PasswordField({ id, label = "Password", name = "password", meter, error, aside, ...p }: {
@@ -35,23 +35,4 @@ export function PasswordField({ id, label = "Password", name = "password", meter
 /** Full-width primary submit with a pending label. */
 export function Submit({ pending, children, pendingText = "Working…", ...p }: { pending?: boolean; pendingText?: string } & ComponentProps<"button">) {
   return <Button type="submit" arrow={!pending} disabled={pending || p.disabled} aria-busy={pending || undefined} className="w-full" {...p}>{pending ? pendingText : children}</Button>;
-}
-
-/** "OR" divider + Continue with SSO (the API answers 501 until SSO is configured; we show its message). */
-export function SsoBlock() {
-  const [state, setState] = useState<{ busy?: boolean; msg?: string }>({});
-  const sso = async () => {
-    setState({ busy: true });
-    try { await call("/api/auth/sso"); setState({}); } catch (e) { setState({ msg: msgOf(e) }); }
-  };
-  return (
-    <div className="mt-6 flex flex-col gap-5">
-      <p aria-hidden className="flex items-center gap-4 font-mono text-[0.72rem] uppercase text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">or</p>
-      {state.msg && <FormNotice tone="info">{state.msg}</FormNotice>}
-      <Button type="button" variant="outline" className="w-full" onClick={sso} disabled={state.busy}>
-        <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path fill="currentColor" d="M1 1h6.5v6.5H1zM8.5 1H15v6.5H8.5zM1 8.5h6.5V15H1zM8.5 8.5H15V15H8.5z" opacity=".9" /></svg>
-        {state.busy ? "Checking…" : "Continue with SSO"}
-      </Button>
-    </div>
-  );
 }
