@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SecurityHero, Principles, Controls, AiContracts, DataResidency, ComplianceDisclosure, SecurityCta } from "@/components/security/SecuritySections";
+import { SecurityHero, Controls, AiContracts, ComplianceDisclosure, SecurityCta } from "@/components/security/SecuritySections";
 
 export const metadata: Metadata = {
   title: "Security · Komputy",
@@ -10,10 +10,8 @@ export default function SecurityPage() {
   return (
     <>
       <SecurityHero />
-      <Principles />
       <Controls />
       <AiContracts />
-      <DataResidency />
       <ComplianceDisclosure />
       <SecurityCta />
     </>
