@@ -21,7 +21,7 @@ type Step = "checks" | "reconciliation" | "loans" | "exceptions";
 type Group = string;
 const STEPS: Step[] = ["checks", "reconciliation", "loans", "exceptions"];
 const mono = "font-mono text-[0.68rem] tracking-[0.05em] text-body uppercase";
-const BAR: Record<string, string> = { blue: C.blue, s2: C.s2, off: "#C9CED6" };
+const BAR: Record<string, string> = { blue: C.blue, s2: C.s2, off: "#C5D3D1" };
 
 /** P20/P21 · EAD step. ?step=checks|reconciliation|loans|exceptions, &loan= for the loan rundown. */
 export function EadScreen() {
