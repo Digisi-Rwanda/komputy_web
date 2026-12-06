@@ -1,20 +1,25 @@
 import { scaleLinear } from "d3-scale";
 
 export const C = {
-  s1: "#12B76A",
-  s2: "#F5A524",
-  s3: "#E5484D",
-  off: "#8A919C",
-  blue: "#2F5BEA",
-  blueSoft: "#7D9CF0",
-  bluePale: "#E3EBFD",
-  wash: "#F4F7FE",
-  ink: "#0B0C0E",
-  navy: "#1B2A86",
-  line: "#E4E7EC",
-  muted: "#8A919C",
-  ghost: "#EEF0F3",
+  s1: "#22A06B",
+  s2: "#D9A21B",
+  s3: "#D14343",
+  off: "#8A9AA6",
+  blue: "#0F766E",
+  blueSoft: "#14B8A6",
+  bluePale: "#D5F0EC",
+  wash: "#EAF6F4",
+  ink: "#0B2D4D",
+  navy: "#0B2D4D",
+  line: "#DCE6E4",
+  muted: "#8A9AA6",
+  ghost: "#EEF3F3",
+  ochre: "#B8922E",
+  coral: "#E0705A",
 } as const;
+
+/** Non-stage series order: teal, light teal, navy, ochre, coral, slate. */
+export const SERIES = [C.blue, C.blueSoft, C.navy, C.ochre, C.coral, C.muted] as const;
 
 /** Stage 1, 2, 3, Offbooks in index order. */
 export const STAGE_COLORS = [C.s1, C.s2, C.s3, C.off] as const;
