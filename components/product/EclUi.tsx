@@ -35,7 +35,7 @@ export function EclScreen() {
       <div className="flex min-w-0 flex-1 flex-col gap-[0.9em] p-[1.2em]">
         <div className="flex items-center gap-[0.7em] text-[1.15em]">
           Run #24 · Q3 2026
-          <span className="bg-blue px-[0.5em] py-[0.15em] font-mono text-[0.68em] uppercase text-white">
+          <span className="bg-blue px-[0.5em] py-[0.15em] font-mono text-[0.68em] uppercase text-on-brand">
             Approved
           </span>
           <span className="font-mono text-[0.8em] text-muted">v3</span>
@@ -118,7 +118,7 @@ export function EclMethodology() {
       <SectionHead
         title={
           <>
-            <Eyebrow>{s.eyebrow}</Eyebrow>
+            <Eyebrow tone="coral">{s.eyebrow}</Eyebrow>
             <ScrubWords className="mt-5 font-display text-h2">
               <H h={s.title} />
             </ScrubWords>
@@ -143,7 +143,7 @@ export function EclMethodology() {
             key={m.title}
             className="group grid gap-3 border-b border-l-2 border-b-line border-l-transparent py-6 transition-colors duration-300 hover:border-l-blue hover:bg-wash sm:grid-cols-[4rem_1fr] lg:grid-cols-[5rem_1.1fr_1.6fr_9rem] lg:items-center lg:gap-8 lg:pr-4"
           >
-            <span className="pl-4 font-mono text-[1.6rem] leading-none text-blue-soft group-hover:text-blue">
+            <span className="pl-4 font-mono text-[1.6rem] leading-none text-coral group-hover:text-coral-ink">
               {String(i + 1).padStart(2, "0")}
             </span>
             <h3 className="font-display text-h3 max-sm:pl-4">{m.title}</h3>
