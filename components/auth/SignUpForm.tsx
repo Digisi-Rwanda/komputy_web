@@ -10,7 +10,7 @@ import { products } from "@/lib/content";
 import { COUNTRIES, CURRENCIES, MONTHS, SIZES } from "@/lib/content/auth";
 import { cn } from "@/lib/cn";
 import { authLink } from "./AuthShell";
-import { PasswordField, SsoBlock, Submit } from "./bits";
+import { PasswordField, Submit } from "./bits";
 
 const LIVE = products.filter((p) => p.status === "live");
 const STEPS = ["Account", "Workspace"];
@@ -128,7 +128,6 @@ export function SignUpForm({ searchParams }: { searchParams: SP }) {
           </div>
         </div>
       </form>
-      {step === 0 && <SsoBlock />}
     </>
   );
 }
