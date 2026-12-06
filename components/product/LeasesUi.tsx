@@ -49,7 +49,7 @@ const register = [
 const dot = {
   Active: "bg-ok",
   Draft: "bg-mark",
-  Review: "bg-[#f5a524]",
+  Review: "bg-s2",
 } as const;
 
 export function LeaseScreen() {
@@ -72,7 +72,7 @@ export function LeaseScreen() {
           Lease register
           <span className="flex items-center gap-[0.6em] text-[0.75em] text-muted">
             148 leases
-            <span className="bg-blue px-[0.6em] py-[0.25em] font-mono uppercase text-white">
+            <span className="bg-blue px-[0.6em] py-[0.25em] font-mono uppercase text-on-brand">
               + New lease
             </span>
           </span>
@@ -136,7 +136,7 @@ function Cell({
     <article
       className={cn(
         "flex flex-col border",
-        blue ? "border-blue bg-blue text-white" : "border-line bg-white",
+        blue ? "border-blue bg-blue text-on-brand" : "border-line bg-paper",
       )}
     >
       <div className="flex items-start justify-between gap-4 p-6">
@@ -144,7 +144,7 @@ function Cell({
           <p
             className={cn(
               "font-mono text-[1.1rem]",
-              blue ? "text-white/70" : "text-blue",
+              blue ? "text-on-brand/70" : "text-blue",
             )}
           >
             {n}
@@ -153,7 +153,7 @@ function Cell({
           <p
             className={cn(
               "mt-2 text-[0.92rem]",
-              blue ? "text-white/80" : "text-ink-2",
+              blue ? "text-on-brand/80" : "text-ink-2",
             )}
           >
             {text}
@@ -162,7 +162,7 @@ function Cell({
         <span
           className={cn(
             "inline-flex size-7 shrink-0 items-center justify-center",
-            blue ? "bg-white/15" : "bg-blue text-white",
+            blue ? "bg-on-brand/15" : "bg-blue text-on-brand",
           )}
         >
           <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden />
@@ -181,7 +181,7 @@ export function LeaseIntake() {
       <SectionHead
         title={
           <>
-            <Eyebrow>{s.eyebrow}</Eyebrow>
+            <Eyebrow tone="ochre">{s.eyebrow}</Eyebrow>
             <ScrubWords className="mt-5 font-display text-h2">
               <H h={s.title} />
             </ScrubWords>
@@ -202,8 +202,8 @@ export function LeaseIntake() {
                   className={cn(
                     "inline-flex size-4 items-center justify-center rounded-full border",
                     i < 2
-                      ? "border-blue bg-blue text-white"
-                      : "border-line-blue bg-white",
+                      ? "border-blue bg-blue text-on-brand"
+                      : "border-line-blue bg-paper",
                   )}
                 >
                   {i < 2 && (
@@ -230,12 +230,12 @@ export function LeaseIntake() {
           title="Upload contracts"
           text="Drop PDFs or scans. Key terms are extracted and shown with the page they came from."
         >
-          <div className="grid grid-cols-[0.8fr_1.2fr] bg-white text-ink">
+          <div className="grid grid-cols-[0.8fr_1.2fr] bg-paper text-ink">
             <div className="flex flex-col gap-2 border-r border-line p-3">
               {[90, 70, 85, 60].map((w, i) => (
                 <span
                   key={i}
-                  className={cn("h-1.5", i === 2 ? "bg-[#f5d76e]" : "bg-line")}
+                  className={cn("h-1.5", i === 2 ? "bg-[#EDCB73]" : "bg-line")}
                   style={{ width: `${w}%` }}
                 />
               ))}
@@ -296,7 +296,7 @@ export function LeaseIntake() {
               ],
               [
                 "Rate",
-                <span key="d" className="text-[#b7791f]">
+                <span key="d" className="text-[#8A6205]">
                   Choose field
                 </span>,
                 "",
