@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Label } from "@/components/app/atoms/Misc";
-import { PlusMarks } from "@/components/app/atoms/Frame";
 
 export function EclHeader({
   title,
@@ -84,7 +83,7 @@ export function EclTabs({
   );
 }
 
-/** A grid cell sharing hairlines with its neighbours, with + marks at the corners. */
+/** A grid cell sharing hairlines with its neighbours. */
 export function Cell({
   title,
   sub,
@@ -107,7 +106,6 @@ export function Cell({
         className,
       )}
     >
-      <PlusMarks />
       {(title || right) && (
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
