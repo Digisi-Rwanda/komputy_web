@@ -24,7 +24,7 @@ export function ContextPanel({ onNavigate, className }: { onNavigate?: () => voi
     .filter((g) => g.items.length);
   const active = activeHref(path, groups.flatMap((g) => g.items.map((i) => i.href)));
   return (
-    <nav aria-label="Section" className={cn("flex w-[232px] shrink-0 flex-col border-r border-line bg-white", className)}>
+    <nav aria-label="Section" className={cn("flex w-[232px] shrink-0 flex-col border-r border-line bg-rail", className)}>
       <div className="p-3 pb-0">
         <Menu
           align="start"
@@ -65,7 +65,7 @@ export function ContextPanel({ onNavigate, className }: { onNavigate?: () => voi
                     {it.count != null && <span className="grid h-5 min-w-5 place-items-center bg-off-wash px-1 font-mono text-[0.64rem] text-body tabular-nums">{it.count}</span>}
                   </>
                 );
-                const cls = cn("relative flex h-9 items-center gap-3 px-2.5 font-ui text-[0.85rem] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue", on ? "bg-wash text-blue before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-blue" : "text-body hover:bg-fill hover:text-ink", it.locked && "text-subtle hover:text-subtle");
+                const cls = cn("relative flex h-9 items-center gap-3 px-2.5 font-ui text-[0.85rem] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue", on ? "bg-wash text-blue before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-blue" : "text-body hover:bg-white hover:text-ink", it.locked && "text-subtle hover:text-subtle");
                 return (
                   <li key={it.href}>
                     {it.locked ? (
