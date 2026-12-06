@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Log in · Komputy", robots: { index:
 
 export default function Page({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <AuthShell eyebrow="Log in" title={["Welcome back.", "Good to see you."]} panel={panels.signIn} alt="signUp">
+    <AuthShell title={["Welcome back.", "Good to see you."]} panel={panels.signIn} alt="signUp">
       <Suspense>
         <SignInForm searchParams={searchParams} />
       </Suspense>
