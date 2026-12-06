@@ -16,6 +16,10 @@ const options: { value: Filter; label: string }[] = [{ value: "all", label: "All
 const count = (f: Filter) => (f === "all" ? updates.length : updates.filter((u) => u.category === f).length);
 
 /** Reads ?category= (must render inside <Suspense>). */
+
+// Category tags rotate through the palette: teal, coral, ochre (navy for company news).
+const BAR: Record<string, string> = { Product: "border-l-blue", Methodology: "border-l-coral", Regulation: "border-l-ochre", Company: "border-l-navy" };
+const CAT_TONE: Record<string, string> = { Product: "bg-wash text-blue", Methodology: "bg-coral-wash text-coral-ink", Regulation: "bg-ochre-wash text-ochre-ink", Company: "bg-navy/5 text-navy" };
 export function UpdatesIndexFromQuery() {
   const q = useSearchParams().get("category")?.toLowerCase();
   const match = updateCategories.find((c) => c.toLowerCase() === q);
@@ -54,7 +58,7 @@ export function UpdatesIndex({ initial = "all" }: { initial?: Filter }) {
                     aria-pressed={on}
                     className={cn("flex w-full items-center gap-4 border-b border-l-2 border-b-line px-6 py-4 text-left transition-colors hover:bg-wash focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue", on ? "border-l-blue bg-wash" : "border-l-transparent")}
                   >
-                    <span className="inline-flex size-10 items-center justify-center border border-line-blue bg-white text-blue">
+                    <span className={cn("inline-flex size-10 items-center justify-center border border-line-blue", o.value === "all" ? "bg-paper text-blue" : CAT_TONE[o.label] ?? "bg-paper text-blue")}>
                       <Icon className="size-[18px]" strokeWidth={1.5} aria-hidden />
                     </span>
                     <span className="flex-1 text-lead">{o.value === "all" ? "All updates" : o.label}</span>
@@ -69,10 +73,10 @@ export function UpdatesIndex({ initial = "all" }: { initial?: Filter }) {
           <ul className="flex flex-col gap-5">
             {list.slice(0, shown).map((u) => (
               <li key={u.slug}>
-                <article className="group/link relative border border-l-[3px] border-line border-l-blue px-6 py-6 transition-colors hover:bg-wash/60 lg:px-8">
+                <article className={cn("group/link relative border border-l-[3px] border-line px-6 py-6 transition-colors hover:bg-wash/60 lg:px-8", BAR[u.category] ?? "border-l-blue")}>
                   <p className="flex flex-wrap items-center gap-3 font-mono text-[0.75rem] uppercase">
                     <time dateTime={u.date} className="text-muted">{formatDate(u.date)}</time>
-                    <span className="bg-wash px-2 py-0.5 text-blue">{u.category}</span>
+                    <span className={cn("px-2 py-0.5", CAT_TONE[u.category] ?? "bg-wash text-blue")}>{u.category}</span>
                     {u.version && <span>{u.version}</span>}
                   </p>
                   <h2 className="mt-3 font-display text-h3">
