@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Reset password · Komputy", robots: 
 
 export default function Page() {
   return (
-    <AuthShell eyebrow="Reset password" title={["Forgot your", "password?"]} panel={panels.reset} alt="signIn" lead="Enter your work email and we'll send you a reset link.">
+    <AuthShell title={["Forgot your", "password?"]} panel={panels.reset} alt="signIn" lead="Enter your work email and we'll send you a reset link.">
       <ForgotForm />
     </AuthShell>
   );
