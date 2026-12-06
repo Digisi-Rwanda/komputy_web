@@ -26,7 +26,7 @@ export function UserMenu({ onShortcuts, side = "bottom", className }: { onShortc
   return (
     <M.Root>
       <M.Trigger aria-label={`Account menu for ${me.name}`} className={cn("outline-blue focus-visible:outline-2 focus-visible:outline-offset-2 data-[state=open]:outline-2 data-[state=open]:outline-offset-2", className)}>
-        <Avatar name={me.name} size={32} />
+        <Avatar name={me.name} size={32} className="ring-1 ring-white/30" />
       </M.Trigger>
       <M.Portal>
         <M.Content side={side} align="end" sideOffset={8} className="z-[60] w-[280px] outline-none motion-safe:animate-pop-in">
