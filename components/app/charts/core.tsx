@@ -64,7 +64,7 @@ export function pt(i: number, set: (i: number | null) => void, label: string, co
   } as const;
 }
 
-/** Sharp white card with the hatched 4px offset shadow. Positioned at (x, y) above the point, clamped to the container. */
+/** Sharp white card with a soft 4px offset shade. Positioned at (x, y) above the point, clamped to the container. */
 export function Tooltip({ x, y, w, children, below, className }: { x: number; y: number; w?: number; children: React.ReactNode; below?: boolean; className?: string }) {
   const left = w ? Math.min(Math.max(x, 80), w - 80) : x;
   return (
@@ -73,7 +73,7 @@ export function Tooltip({ x, y, w, children, below, className }: { x: number; y:
       className={cn("pointer-events-none absolute z-20 -translate-x-1/2", below ? "mt-2.5" : "-translate-y-full -mt-2.5", className)}
       style={{ left, top: y }}
     >
-      <span aria-hidden className="absolute top-1 left-1 size-full border border-ink/40 bg-[repeating-linear-gradient(135deg,rgb(11_12_14/0.3)_0_1px,transparent_1px_5px)]" />
+      <span aria-hidden className="absolute top-1 left-1 size-full border border-ink/15 bg-navy/10" />
       <div className="relative border border-ink bg-white px-2.5 py-1.5 font-mono text-[11px] leading-[1.6] whitespace-nowrap text-ink tabular-nums">{children}</div>
     </div>
   );
