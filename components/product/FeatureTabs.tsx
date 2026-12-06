@@ -85,7 +85,7 @@ export function FeatureTabs({
                   className={cn(
                     "inline-flex size-11 shrink-0 items-center justify-center border",
                     on
-                      ? "border-line-blue bg-white text-blue"
+                      ? "border-line-blue bg-paper text-blue"
                       : "border-transparent text-ink",
                   )}
                 >
