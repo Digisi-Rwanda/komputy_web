@@ -17,7 +17,7 @@ import { Chip } from "./parts";
 
 const mono = "font-mono text-[0.68rem] tracking-[0.05em] text-body uppercase";
 const money = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const BAR: Record<string, string> = { blue: C.blue, s2: C.s2, off: "#C9CED6", s1: C.s1 };
+const BAR: Record<string, string> = { blue: C.blue, s2: C.s2, off: "#C5D3D1", s1: C.s1 };
 
 /** P22 · Review inputs before computing. Confirm unlocks Start computation (POST compute, 202). */
 export function ReviewScreen() {
