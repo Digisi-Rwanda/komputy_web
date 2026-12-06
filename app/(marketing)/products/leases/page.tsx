@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function LeasesPage() {
-  return <ProductPage p={leases} crumb="Lease Accounting · IFRS 16" screen={<LeaseScreen />} special={<LeaseIntake />} specialFirst panels={leasePanels} reports={leaseReports} />;
+  return <ProductPage p={leases} crumb="Lease Accounting · IFRS 16" screen={<LeaseScreen />} special={<LeaseIntake />} panels={leasePanels} reports={leaseReports} />;
 }
