@@ -32,23 +32,23 @@ function LegalPageBody({ doc }: { doc: string }) {
   const d = legal[doc];
   return (
     <>
-      <Section marks={false} label={d.title} inner="pt-14 pb-12 lg:pt-20 lg:pb-14">
+      <Section label={d.title} inner="pt-14 pb-12 lg:pt-20 lg:pb-14">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <Breadcrumb items={[{ label: "Legal" }, { label: d.title }]} />
-            <RiseLines className="mt-6 font-display text-display">{d.title}</RiseLines>
+            <RiseLines className="mt-6 font-display text-intro">{d.title}</RiseLines>
             <p className="mt-6 font-mono text-tag uppercase">Last updated {formatDate(d.updated)} · Version {d.version}</p>
           </div>
           <div className="flex flex-col gap-4 lg:items-end">
             <nav aria-label="Legal documents" className="flex flex-wrap">
               {legalDocs.map((k) => (
-                <Link key={k} href={`/legal/${k}`} aria-current={k === doc ? "page" : undefined} className={cn(btn, "-ml-px first:ml-0", k === doc ? "border-ink bg-ink text-white" : "border-ink/70 hover:bg-wash")}>
+                <Link key={k} href={`/legal/${k}`} aria-current={k === doc ? "page" : undefined} className={cn(btn, "-ml-px first:ml-0", k === doc ? "border-ink bg-ink text-on-ink" : "border-ink/70 hover:border-coral-ink hover:bg-coral-wash hover:text-coral-ink")}>
                   {legal[k].label}
                 </Link>
               ))}
             </nav>
             {/* TODO real file: PDFs are not generated yet */}
-            <a href={`/downloads/${doc}.pdf`} download className={cn(btn, "border-ink/70 hover:bg-wash")}>
+            <a href={`/downloads/${doc}.pdf`} download className={cn(btn, "border-ink/70 hover:border-coral-ink hover:bg-coral-wash hover:text-coral-ink")}>
               Download PDF <ArrowDown className="size-3.5" aria-hidden />
             </a>
           </div>
