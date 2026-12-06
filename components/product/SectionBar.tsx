@@ -34,7 +34,7 @@ export function SectionBar({
     <nav
       ref={ref}
       aria-label="On this page"
-      className="sticky top-[68px] z-40 flex items-center gap-6 border-b border-line bg-white/95 px-5 backdrop-blur-sm sm:px-10 lg:px-sheet"
+      className="sticky top-[78px] z-40 flex items-center gap-6 border-b border-line bg-paper/95 px-5 backdrop-blur-sm sm:px-10 lg:px-sheet"
     >
       <ul className="-mb-px flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
         {items.map((it, i) => (
