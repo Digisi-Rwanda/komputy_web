@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Two-step verification · Komputy", r
 
 export default function Page({ searchParams }: PageProps<"/sign-in/mfa">) {
   return (
-    <AuthShell eyebrow="Two-step verification" title={["One more step.", "Enter your code."]} panel={panels.mfa} lead="Open your authenticator app and enter the 6 digit code for Komputy.">
+    <AuthShell title={["One more step.", "Enter your code."]} panel={panels.mfa} lead="Open your authenticator app and enter the 6 digit code for Komputy.">
       <Suspense>
         <MfaForm searchParams={searchParams} />
       </Suspense>
