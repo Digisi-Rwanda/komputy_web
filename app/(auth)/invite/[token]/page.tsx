@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Join a workspace · Komputy", robots
 
 export default function Page({ params }: PageProps<"/invite/[token]">) {
   return (
-    <AuthShell eyebrow="You're invited" title={["Join your team", "on Komputy."]} panel={panels.invite} alt="signIn">
+    <AuthShell title={["Join your team", "on Komputy."]} panel={panels.invite} alt="signIn">
       <Suspense>
         <InviteForm params={params} />
       </Suspense>
