@@ -5,7 +5,7 @@ import { use, useEffect, useState, type FormEvent } from "react";
 import { Checkbox, Field, FormNotice, Input } from "@/components/atoms/Form";
 import { call, fieldsOf, go, isEmail, lockInfo, MFA_KEY, mmss, msgOf, one, type SP } from "@/lib/auth/api";
 import { authLink } from "./AuthShell";
-import { PasswordField, SsoBlock, Submit } from "./bits";
+import { PasswordField, Submit } from "./bits";
 
 type SignInResult = { next: string; mfaRequired: boolean; challenge?: string };
 
@@ -69,7 +69,6 @@ export function SignInForm({ searchParams }: { searchParams: SP }) {
         <Checkbox name="keep" label="Keep me signed in on this device" />
         <Submit pending={pending} pendingText="Signing in…" disabled={locked}>Log in</Submit>
       </form>
-      <SsoBlock />
     </>
   );
 }
