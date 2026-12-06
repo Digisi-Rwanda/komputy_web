@@ -25,7 +25,7 @@ async function Reason({ searchParams }: { searchParams: PageProps<"/auth/error">
 
 export default function Page({ searchParams }: PageProps<"/auth/error">) {
   return (
-    <AuthShell eyebrow="Sign-in problem" title={["Something", "got in the way."]} panel={panels.error} alt="signIn">
+    <AuthShell title={["Something", "got in the way."]} panel={panels.error} alt="signIn">
       <Suspense><Reason searchParams={searchParams} /></Suspense>
     </AuthShell>
   );
