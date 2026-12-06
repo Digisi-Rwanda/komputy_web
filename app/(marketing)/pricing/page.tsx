@@ -6,8 +6,6 @@ import { Section } from "@/components/atoms/Section";
 import { Faq } from "@/components/molecules/Faq";
 import { RiseOnView } from "@/components/motion/RiseOnView";
 import { CtaBand } from "@/components/organisms/CtaBand";
-import { TrustStrip } from "@/components/organisms/TrustStrip";
-import { Calculator } from "@/components/pricing/Calculator";
 import { CompareTable } from "@/components/pricing/CompareTable";
 import { Plans } from "@/components/pricing/Plans";
 import { cta } from "@/lib/content";
@@ -27,18 +25,17 @@ const strip = [
 export default function PricingPage() {
   return (
     <>
-      <Plans />
-      <section aria-label="Free trial" className="grid border-b border-line bg-wash sm:grid-cols-3">
-        {strip.map(({ icon: Icon, text }) => (
-          <p key={text} className="flex items-center justify-center gap-3 border-line px-5 py-6 font-mono text-tag uppercase not-last:border-b sm:not-last:border-r sm:not-last:border-b-0">
-            <Icon className="size-5 text-blue" strokeWidth={1.5} aria-hidden />
-            {text}
-          </p>
-        ))}
-      </section>
+      <Plans>
+        <ul aria-label="Free trial" className="mt-6 flex flex-wrap justify-center gap-x-10 gap-y-3">
+          {strip.map(({ icon: Icon, text }, i) => (
+            <li key={text} className="flex items-center gap-3 font-mono text-tag uppercase">
+              <Icon className={`size-5 ${["text-blue", "text-coral-ink", "text-ochre-ink"][i]}`} strokeWidth={1.5} aria-hidden />
+              {text}
+            </li>
+          ))}
+        </ul>
+      </Plans>
       <CompareTable />
-      <Calculator />
-      <TrustStrip />
       <Section label="Pricing questions">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
