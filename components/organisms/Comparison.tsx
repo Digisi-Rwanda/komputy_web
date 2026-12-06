@@ -1,14 +1,12 @@
 "use client";
 import { useRef } from "react";
 import { Check, X } from "lucide-react";
-import { Section, SectionHead } from "@/components/atoms/Section";
-import { Hl } from "@/components/atoms/Hl";
 import { LogoMark } from "@/components/atoms/Logo";
-import { ScrubWords } from "@/components/motion/ScrubWords";
 import { comparison } from "@/lib/content";
 import { gsap, useGSAP, REDUCED } from "@/lib/gsap";
 
-export function Comparison() {
+/** Spreadsheets-vs-Komputy checklist card (sits inside the Problem section). */
+export function ComparisonTable({ className }: { className?: string }) {
   const ref = useRef<HTMLTableElement>(null);
   useGSAP(
     () => {
@@ -27,16 +25,7 @@ export function Comparison() {
     { scope: ref },
   );
   return (
-    <Section label="Comparison">
-      <SectionHead
-        title={
-          <ScrubWords className="font-display text-h2">
-            Spreadsheets got you here. They won’t get you <Hl>through audit.</Hl>
-          </ScrubWords>
-        }
-        intro="What changes when your provisions and leases move into one controlled workspace."
-      />
-      <div className="mt-16 overflow-hidden border border-line-blue">
+      <div className={`overflow-hidden border border-line-blue bg-paper ${className ?? ""}`}>
         <table ref={ref} className="w-full border-collapse text-left">
           <caption className="sr-only">Spreadsheets compared with Komputy</caption>
           <thead>
@@ -53,17 +42,17 @@ export function Comparison() {
           <tbody>
             {comparison.map((row) => (
               <tr key={row} className="border-t border-line-blue">
-                <th scope="row" className="px-4 py-4 text-[0.98rem] font-normal sm:px-6">
+                <th scope="row" className="px-4 py-3.5 text-[0.95rem] font-normal sm:px-6">
                   {row}
                   <span className="sr-only">, spreadsheets: no, Komputy: yes</span>
                 </th>
                 <td className="hidden border-l border-line-blue text-center sm:table-cell">
-                  <span className="inline-flex size-6 items-center justify-center border border-bad text-bad" aria-hidden>
+                  <span className="inline-flex size-6 items-center justify-center border border-coral-ink/40 text-coral-ink" aria-hidden>
                     <X className="size-3.5" strokeWidth={2} />
                   </span>
                 </td>
                 <td className="border-l border-line-blue bg-wash text-center">
-                  <span data-tick className="inline-flex size-6 items-center justify-center bg-blue text-white" aria-hidden>
+                  <span data-tick className="inline-flex size-6 items-center justify-center bg-blue text-on-brand" aria-hidden>
                     <Check className="size-4" strokeWidth={2.5} />
                   </span>
                 </td>
@@ -72,6 +61,5 @@ export function Comparison() {
           </tbody>
         </table>
       </div>
-    </Section>
   );
 }
