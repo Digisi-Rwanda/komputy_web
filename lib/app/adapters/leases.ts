@@ -67,7 +67,7 @@ export type IntakeSettings = {
   providers: { cloudflare: boolean; anthropic: boolean }; spend: { month: string; contracts: number; cost: number };
 };
 /** Short name for "Read by …"; falls back to the raw id the server sent. */
-export const intakeModelName = (m: string) => ({ qwen: "Qwen 3.8", llama: "Llama 4 Scout", sonnet: "Claude Sonnet", opus: "Claude Opus" } as Record<string, string>)[m] ?? m;
+export const intakeModelName = (m: string) => Object.entries({ qwen: "Qwen 3.8", llama: "Llama 4 Scout", sonnet: "Claude Sonnet", opus: "Claude Opus" }).filter(([k]) => m.includes(k)).map(([, v]) => v).join(" + ") || m;
 export type InboxItem = {
   id: string; type: "lease" | "setup" | "event" | "journal"; title: string; meta: string; at: string | null; by: string; byId: string; status: string; due?: boolean;
   leaseId?: string; lease?: string; version?: number; rev?: number; liability?: string | null; rou?: string | null; returnComment?: string; setupKind?: string; batchCode?: string; period?: string;
