@@ -23,8 +23,7 @@ import {
 import { Cell, Failed, Loading, SectionTitle, fmt, linkCls } from "./parts";
 import { ScheduleTable } from "./Schedule";
 
-export const STEP_KEYS = ["basics", "payments", "assessment", "rate", "calculate", "submit"] as const;
-export type StepKey = (typeof STEP_KEYS)[number];
+import { STEP_KEYS, type StepKey } from "@/lib/app/routes";
 const LABELS = ["Basics", "Payments", "Assessment", "Rate", "Calculate", "Submit"];
 const CLASSES = [["property", "Property"], ["vehicles", "Vehicles"], ["equipment", "Equipment"], ["it", "IT equipment"], ["land", "Land"]] as const;
 type Rec = Record<string, unknown>;

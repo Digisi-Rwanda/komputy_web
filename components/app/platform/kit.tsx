@@ -19,7 +19,7 @@ import { Sparkline } from "../charts/Small";
 
 export { Skeleton };
 
-export const TABS = { platformWorkspace: ["summary", "services", "members", "usage", "requests", "support-access", "audit"] } as const;
+export { TABS } from "@/lib/app/routes";
 
 export const toast = Object.assign((m: string) => appToast(m), {
   success: (m: string, o?: { description?: string }) => appToast(o?.description ? `${m}. ${o.description}` : m),

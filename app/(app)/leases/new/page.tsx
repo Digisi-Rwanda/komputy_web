@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { NewLease, STEP_KEYS } from "@/components/app/screens/leases/NewLease";
+import { NewLease } from "@/components/app/screens/leases/NewLease";
+import { STEP_KEYS } from "@/lib/app/routes";
 
 export const metadata: Metadata = { title: "New lease · Komputy", robots: { index: false } };
 type SP = Promise<Record<string, string | string[] | undefined>>;

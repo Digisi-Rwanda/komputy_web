@@ -12,7 +12,7 @@ import { inputDownload, useBundle, useRebuildWorkbooks, useRun } from "@/lib/hoo
 import { useAudit, useInputs, useMethodology, useOutputs, useReconciliation } from "@/lib/hooks/ecl-results";
 import { Fact, GRID, RunHeader, downloadCsv, downloadOutput, gate, toastError } from "./parts";
 
-export const AUDIT_TABS = { reconciliation: "Reconciliation", inputs: "Inputs", methodology: "Methodology", outputs: "Outputs", audit: "Audit trail" } as const;
+import { AUDIT_TABS } from "@/lib/app/routes";
 type Tab = keyof typeof AUDIT_TABS;
 const KIND = { PD: "bg-wash text-blue", LGD: "bg-s1-wash text-s1-ink", EAD: "bg-off-wash text-ink" } as const;
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="font-ui text-sm text-body">{children}</p>;

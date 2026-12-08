@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { AuditScreen, AUDIT_TABS } from "@/components/app/screens/run/AuditScreen";
+import { AuditScreen } from "@/components/app/screens/run/AuditScreen";
+import { AUDIT_TABS } from "@/lib/app/routes";
 import RunLoading from "../loading";
 
 type P = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };

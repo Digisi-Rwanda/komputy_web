@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { WorkspaceDetail } from "@/components/app/platform/workspace-detail";
-import { TABS } from "@/components/app/platform/kit";
+import { TABS } from "@/lib/app/routes";
 
 export const metadata = { title: "Workspace" };
 
