@@ -42,7 +42,7 @@ import { cn } from "@/lib/cn";
 const soon = (w: PWorkspace) => Boolean(w.trialEnds && daysUntil(w.trialEnds) <= 7);
 const VIEWS: Record<string, (w: PWorkspace) => boolean> = {
   all: () => true,
-  trials: (w) => w.services.some((s) => s[1] === "trial"),
+  trials: (w) => w.services.some((s) => s[1] === "trial" || s[1] === "trial-expired"),
   paying: (w) => w.paying,
   risk: (w) =>
     w.inactiveDays > 30 ||
@@ -63,8 +63,8 @@ const FILTERS = [
     key: "state",
     icon: Building2,
     label: "State",
-    options: ["active", "trial", "suspended", "expired", "requested"].map(
-      (s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }),
+    options: ["active", "trial", "trial-expired", "suspended", "expired", "requested"].map(
+      (s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1).replace("-", " ") }),
     ),
   },
   {
