@@ -66,12 +66,6 @@ export type IntakeSettings = {
   aiEnabled: boolean; model: IntakeModel; fallback: boolean; configured: boolean;
   providers: { cloudflare: boolean; anthropic: boolean }; spend: { month: string; contracts: number; cost: number };
 };
-export const INTAKE_MODELS: { value: IntakeModel; label: string; provider: "cloudflare" | "anthropic" }[] = [
-  { value: "qwen", label: "Qwen 3.8 (Cloudflare, recommended)", provider: "cloudflare" },
-  { value: "llama", label: "Llama 4 Scout (Cloudflare, cheapest)", provider: "cloudflare" },
-  { value: "sonnet", label: "Claude Sonnet", provider: "anthropic" },
-  { value: "opus", label: "Claude Opus", provider: "anthropic" },
-];
 /** Short name for "Read by …"; falls back to the raw id the server sent. */
 export const intakeModelName = (m: string) => ({ qwen: "Qwen 3.8", llama: "Llama 4 Scout", sonnet: "Claude Sonnet", opus: "Claude Opus" } as Record<string, string>)[m] ?? m;
 export type InboxItem = {

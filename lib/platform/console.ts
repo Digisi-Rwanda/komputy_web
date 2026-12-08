@@ -82,7 +82,7 @@ export type Detail = {
   notes: { body: string; by: string }[];
   sessions: PSession[];
   usageSeries: { m: string; runs: number; leases: number }[];
-  intakeAi?: { contracts: number; cost: number };
+  intakeAi?: { enabled: boolean; contracts: number; cost: number };
   requests: PLead[];
   audit: AuditRow[];
 };
@@ -247,6 +247,10 @@ export const useChangeEntitlement = (id: string) =>
 export const useWorkspaceStatus = (id: string) =>
   useWrite((b: { suspend: boolean; reason: string }) =>
     api.post<{ status: string }>(`${P}/workspaces/${id}/status`, b),
+  );
+export const useIntakeAi = (id: string) =>
+  useWrite((b: { enabled: boolean; reason: string }) =>
+    api.post(`${P}/workspaces/${id}/intake-ai`, b),
   );
 export const useAccountManager = (id: string) =>
   useWrite((userId: string | null) =>

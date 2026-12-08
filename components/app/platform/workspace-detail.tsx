@@ -42,6 +42,7 @@ import {
   useRequestSupport,
   useResetMfa,
   useWorkspaceStatus,
+  useIntakeAi,
   type Detail,
   type PSession,
 } from "@/lib/platform/console";
@@ -97,6 +98,9 @@ function Loaded({ id, tab, detail }: { id: string; tab: string; detail: Detail }
   const setStatus = useWorkspaceStatus(id);
   const isAdmin = useSession().staff === "admin";
   const [suspendOpen, setSuspendOpen] = useState(false);
+  const setAi = useIntakeAi(id);
+  const [aiOpen, setAiOpen] = useState(false);
+  const aiOn = detail.intakeAi?.enabled ?? true;
   const [purgeOpen, setPurgeOpen] = useState(false);
   const suspended = status === "suspended";
   const copy = (v: string, msg: string) => {
@@ -147,6 +151,10 @@ function Loaded({ id, tab, detail }: { id: string; tab: string; detail: Detail }
                 disabled: status === "closing",
                 onSelect: () => setSuspendOpen(true),
               },
+              {
+                label: aiOn ? "Turn off AI contract reading" : "Turn on AI contract reading",
+                onSelect: () => setAiOpen(true),
+              },
               ...(isAdmin ? [{ label: "Purge workspace", danger: true, onSelect: () => setPurgeOpen(true) }] : []),
             ]}
           />
@@ -174,6 +182,27 @@ function Loaded({ id, tab, detail }: { id: string; tab: string; detail: Detail }
             { suspend: !suspended, reason },
             {
               onSuccess: () => toast.success(`${ws.name} ${suspended ? "reactivated" : "suspended"} · logged`),
+              onError: (e) => toast.error(e.message),
+            },
+          )
+        }
+      />
+      <ReasonModal
+        open={aiOpen}
+        onOpenChange={setAiOpen}
+        danger={aiOn}
+        title={aiOn ? `Turn off AI contract reading for ${ws.name}?` : `Turn on AI contract reading for ${ws.name}?`}
+        description={
+          aiOn
+            ? "Uploaded PDF, Word and image contracts will no longer be read by AI. Spreadsheet intake keeps working."
+            : "Uploaded contracts are read by AI again."
+        }
+        confirmText={aiOn ? "Turn off" : "Turn on"}
+        onConfirm={(reason) =>
+          setAi.mutate(
+            { enabled: !aiOn, reason },
+            {
+              onSuccess: () => toast.success(`AI contract reading ${aiOn ? "off" : "on"} for ${ws.name} · logged`),
               onError: (e) => toast.error(e.message),
             },
           )
@@ -493,7 +522,7 @@ function Usage({ ws, detail }: { ws: PWorkspace; detail: Detail }) {
       ([u, , lim]) => [`${u} limit`, String(lim)] as [string, string],
     ),
     ["Last activity", ws.last],
-    ...(detail.intakeAi ? [["AI contract reading this month", `${detail.intakeAi.contracts} contracts · $${detail.intakeAi.cost.toFixed(2)}`] as [string, string]] : []),
+    ...(detail.intakeAi ? [["AI contract reading", detail.intakeAi.enabled ? "On" : "Off"], ["AI contracts this month", `${detail.intakeAi.contracts} · $${detail.intakeAi.cost.toFixed(2)}`]] as [string, string][] : []),
   ];
   return (
     <div className="grid gap-6 lg:grid-cols-2">

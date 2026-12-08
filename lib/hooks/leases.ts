@@ -132,7 +132,6 @@ const B = "/api/leases/intake";
 export const INTAKE_BUSY = new Set<IntakeBatch["status"]>(["uploading", "processing", "committing"]);
 export const useIntakeHistory = () => useQuery({ queryKey: [...qk.leases.intake, "list"], queryFn: () => api.get<IntakeBatch[]>(B) });
 export const useIntakeSettings = () => useQuery({ queryKey: [...qk.leases.intake, "settings"], queryFn: () => api.get<IntakeSettings>(`${B}/settings`), retry: false });
-export const useSaveIntakeSettings = () => useWrite((v: Partial<Pick<IntakeSettings, "aiEnabled" | "model" | "fallback">>) => api.put<IntakeSettings>(`${B}/settings`, v));
 export const useIntakeBatch = (code: string | null) =>
   useQuery({
     queryKey: qk.leases.intakeBatch(code ?? ""), queryFn: () => api.get<IntakeBatch>(`${B}/${code}`), enabled: !!code,
