@@ -68,11 +68,11 @@ const ACTIONS: [EntKind, string][] = [
 ];
 const allowed = (k: EntKind, st: ServiceState) =>
   k === "extend"
-    ? st === "trial"
+    ? st === "trial" || st === "trial-expired"
     : k === "trial"
       ? ["locked", "requested", "trial-expired", "expired"].includes(st)
       : k === "units"
-        ? st === "active"
+        ? st === "active" || st === "trial"
         : k === "activate"
           ? st !== "active"
           : ["active", "trial"].includes(st);
