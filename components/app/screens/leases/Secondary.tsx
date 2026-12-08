@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Download, FileSpreadsheet, FileText, Inbox as InboxIcon, Mail, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/app/atoms/Button";
-import { DateField, Field, Input, Select, Textarea } from "@/components/app/atoms/Field";
+import { DateField, Field, Input, Select, Switch, Textarea } from "@/components/app/atoms/Field";
 import { ProgressBar } from "@/components/app/atoms/Misc";
 import { StatusChip, type Status } from "@/components/app/atoms/StatusChip";
 import { Banner, EmptyState, ListRow } from "@/components/app/molecules/Cards";
@@ -15,11 +15,11 @@ import { Dropzone, FileRow } from "@/components/app/molecules/Upload";
 import { toast } from "@/components/app/molecules/Toast";
 import { cn } from "@/lib/cn";
 import { useStepUp } from "@/lib/auth/step-up";
-import { dateLabel, fileSize, num, pct, pctToRatio, type InboxItem, type SetupVersion } from "@/lib/app/adapters/leases";
+import { INTAKE_MODELS, dateLabel, fileSize, intakeModelName, num, pct, pctToRatio, type InboxItem, type SetupVersion } from "@/lib/app/adapters/leases";
 import {
   errText, exportBatch, importErrors, importTemplate, intakeTemplate, memberNameOf, openUrl, reportUrl, useApproveItem, useBatch, useBatches, useImport, useImportAction, useImportFields, useImports,
   useInbox, useIntakeAction, useIntakeBatch, useIntakeHistory, useIntakeSettings, useItemDraft, useLeaseDecision, useLeasesSetup, useOpenPeriod, usePeriods, usePostBatch, useReportKinds,
-  useReports, useRequestReport, useSaveEntity, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadImport, useUploadIntake, reviewersOf,
+  useReports, useRequestReport, useSaveEntity, useSaveIntakeSettings, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadImport, useUploadIntake, reviewersOf,
 } from "@/lib/hooks/leases";
 import { Cell, Failed, LeasesHeader, LeasesTabs, Loading, NUM, TD, TH, fmt, when } from "./parts";
 import { JournalTable } from "./Close";
@@ -42,7 +42,7 @@ export function LeaseImports() {
   };
   return (
     <Page>
-      <LeasesHeader title="Imports" sub="Bring leases in from Excel. Each import is checked, then committed as drafts." actions={<Button onClick={() => void openUrl(importTemplate()).catch((e) => toast(errText(e)))}>Template <Download aria-hidden className="size-3.5" /></Button>} />
+      <LeasesHeader title="Imports" sub={<>Bring leases in from Excel. Each import is checked, then committed as drafts. Contracts in PDF or Word? <Link href="/leases/intake" className="text-blue underline">Use Intake</Link></>} actions={<Button onClick={() => void openUrl(importTemplate()).catch((e) => toast(errText(e)))}>Template <Download aria-hidden className="size-3.5" /></Button>} />
       {up ? <FileRow name={up.name} state="uploading" progress={up.progress} /> : <Dropzone onFiles={onFiles} multiple={false} hint=".xlsx or .csv, one lease per row · up to 20 MB" />}
       {code && <ImportDetail code={code} onClose={() => setCode(null)} />}
       <Cell title="Recent imports">
@@ -130,12 +130,12 @@ export function LeaseIntake() {
     <Page>
       <LeasesHeader title="Intake" sub="Turn contracts and spreadsheets into lease drafts. Every field is checked before a draft is created." actions={<Button onClick={() => void openUrl(intakeTemplate()).catch((e) => toast(errText(e)))}>Template <Download aria-hidden className="size-3.5" /></Button>} />
       {settings.data && !ai && (
-        <Banner tone="info"><b>Contract extraction isn’t configured.</b> {settings.data.configured ? "An administrator has turned AI extraction off for this workspace." : "The server has no AI key (ANTHROPIC_API_KEY), so contracts can’t be read automatically."} Spreadsheet intake still works.</Banner>
+        <Banner tone="info"><b>AI contract reading is off.</b> {settings.data.configured ? <>An administrator can switch it on in <Link href="/leases/setup" className="text-blue underline">Leases → Setup</Link>.</> : "The server has no AI key yet (CF_AI_TOKEN, or ANTHROPIC_API_KEY for Claude), so contracts can’t be read automatically."} Spreadsheet intake still works.</Banner>
       )}
       {up != null ? <ProgressBar value={up} label="Uploading" /> : (
         <div className="grid gap-3 sm:grid-cols-2">
           <Dropzone onFiles={start("sheet")} multiple={false} accept=".xlsx,.csv" label="Lease spreadsheet" hint="One sheet of leases, any layout" />
-          {ai ? <Dropzone onFiles={start("documents")} accept=".pdf,.png,.jpg,.jpeg" label="Signed contracts" hint="PDF or scans · up to 25 MB each" />
+          {ai ? <Dropzone onFiles={start("documents")} accept=".pdf,.docx,.doc,.odt,.rtf,.png,.jpg,.jpeg,.webp" label="Signed contracts" hint="PDF, Word or scans · up to 25 MB each" />
             : <div className="grid place-items-center border border-dashed border-line px-6 py-7 text-center font-ui text-sm text-subtle">Contract upload needs AI extraction</div>}
         </div>
       )}
@@ -171,7 +171,7 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
               {b.items.map((it) => (
                 <tr key={it.id}>
                   <td className={cn(TD, "max-w-56 truncate")} title={it.name}><span className="font-mono text-xs">{it.ref}</span> {it.name}</td>
-                  <td className={cn(TD, "max-w-40 truncate text-body")}>{it.fileName ?? "-"}</td>
+                  <td className={cn(TD, "max-w-40 truncate text-body")}>{it.fileName ?? "-"}{b.kind === "documents" && <span className="block text-xs text-subtle">{it.model ? `Read by ${intakeModelName(it.model)} · $${(it.cost ?? 0).toFixed(2)}` : "Read without AI"}</span>}</td>
                   <td className={TD}><StatusChip status={chip(it.status)}>{it.status.replace(/_/g, " ")}</StatusChip></td>
                   <td className={cn(TD, "max-w-64 truncate text-xs")} title={it.issues.map((x) => x.message).join("\n")}>{it.message ?? (it.issues.length ? `${it.issues.length}: ${it.issues[0].message}` : "-")}</td>
                   <td className={TD}><span className="flex gap-1.5">
@@ -360,8 +360,29 @@ export function LeaseSetup() {
         <ul className="flex flex-wrap gap-2">{s.periods.map((p) => <li key={p.key} className="border border-line px-2 py-1 font-mono text-xs uppercase">{dateLabel(p.key)} · {p.status}</li>)}</ul>
       </Cell>
       {(["curves", "policies", "gl"] as Kind[]).map((k) => <SetupKindCell key={k} kind={k} versions={s[k]} name={name} canDecide={s.role === "administrator" || s.role === "reviewer"} meId={s.meId} onEdit={() => setEditing(k)} />)}
+      <IntakeAiCell canEdit={s.role === "administrator" || s.role === "owner"} />
       {editing && <SetupEditor key={editing} kind={editing} base={latestOf(s[editing])} onClose={() => setEditing(null)} />}
     </Page>
+  );
+}
+
+/** AI contract reading for Intake: PUT is admin/owner only, others see it read-only. */
+function IntakeAiCell({ canEdit }: { canEdit: boolean }) {
+  const q = useIntakeSettings(), save = useSaveIntakeSettings();
+  if (!q.data) return null;
+  const v = q.data, off = !canEdit || save.isPending;
+  const put = (body: Parameters<typeof save.mutate>[0]) => save.mutate(body, { onSuccess: () => toast("AI contract reading saved"), onError: (e) => toast(errText(e)) });
+  return (
+    <Cell title="AI contract reading" sub={`This month: ${v.spend.contracts} contract${v.spend.contracts === 1 ? "" : "s"} · $${v.spend.cost.toFixed(2)}`} right={<Switch label="AI contract reading" checked={v.aiEnabled} disabled={off} onChange={(aiEnabled) => put({ aiEnabled })} />}>
+      {!v.configured && <Banner tone="info" className="mb-3">The server needs CF_AI_TOKEN (or ANTHROPIC_API_KEY for Claude) before contracts can be read.</Banner>}
+      <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+        <Field label="Model"><Select value={v.model} disabled={off} onChange={(e) => put({ model: e.target.value as typeof v.model })}>
+          {INTAKE_MODELS.map((m) => <option key={m.value} value={m.value} disabled={!v.providers[m.provider]}>{m.label}{v.providers[m.provider] ? "" : m.provider === "anthropic" ? " (needs ANTHROPIC_API_KEY)" : " (needs CF_AI_TOKEN)"}</option>)}
+        </Select></Field>
+        <label className="flex items-center gap-2 font-ui text-sm"><Switch label="Check hard contracts again with Claude" checked={v.fallback} disabled={off || !v.providers.anthropic} onChange={(fallback) => put({ fallback })} />Check hard contracts again with Claude{!v.providers.anthropic && <span className="text-subtle">(needs ANTHROPIC_API_KEY)</span>}</label>
+      </div>
+      {!canEdit && <p className="mt-3 font-ui text-xs text-subtle">Only administrators can change this.</p>}
+    </Cell>
   );
 }
 

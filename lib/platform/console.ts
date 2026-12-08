@@ -82,6 +82,7 @@ export type Detail = {
   notes: { body: string; by: string }[];
   sessions: PSession[];
   usageSeries: { m: string; runs: number; leases: number }[];
+  intakeAi?: { contracts: number; cost: number };
   requests: PLead[];
   audit: AuditRow[];
 };

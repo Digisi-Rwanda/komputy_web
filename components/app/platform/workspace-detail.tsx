@@ -493,6 +493,7 @@ function Usage({ ws, detail }: { ws: PWorkspace; detail: Detail }) {
       ([u, , lim]) => [`${u} limit`, String(lim)] as [string, string],
     ),
     ["Last activity", ws.last],
+    ...(detail.intakeAi ? [["AI contract reading this month", `${detail.intakeAi.contracts} contracts · $${detail.intakeAi.cost.toFixed(2)}`] as [string, string]] : []),
   ];
   return (
     <div className="grid gap-6 lg:grid-cols-2">
