@@ -1,11 +1,10 @@
 import { cn } from "@/lib/cn";
 
-// shortcut: chevron mark redrawn from the generated images; replace with the real Komputy logo file when available.
+// K built as a chart: tall bar (stem), rising trend line (arm), short bar (foot).
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 24" className={cn("h-5 w-auto", className)} aria-hidden fill="currentColor">
-      <path d="M0 2.5 6 0l14 8.6L34 0l6 2.5-20 12.2z" />
-      <path d="M5 11.2 9.6 9l10.4 6.4L30.4 9l4.6 2.2L20 21z" opacity=".9" />
+    <svg viewBox="0 0 32 32" className={cn("h-5 w-auto", className)} aria-hidden fill="currentColor">
+      <path d="M0 6h8v26H0zM10 22 26 0h6v4L14 28h-4zM22 24h10v8H22z" />
     </svg>
   );
 }

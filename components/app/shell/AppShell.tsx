@@ -94,7 +94,7 @@ export function AppShell({ children, banners }: { children: React.ReactNode; ban
           {/* rail */}
           <nav aria-label="Products" className="hidden w-[60px] md:flex shrink-0 flex-col items-center gap-1 border-r border-navy bg-navy py-3">
             <Link href="/hub" aria-label="Komputy home" className="mb-3 grid size-10 place-items-center bg-blue text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue">
-              <LogoMark className="h-3.5" />
+              <LogoMark className="h-4" />
             </Link>
             {RAIL.map((r) => {
               const on = r.href === railActive;
@@ -160,7 +160,7 @@ export function AppShell({ children, banners }: { children: React.ReactNode; ban
             <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4 lg:px-6">
               <button type="button" aria-label="Open navigation" onClick={() => setDrawer(true)} className={cn(ICON_BTN, "lg:hidden")}><MenuIcon strokeWidth={1.5} className="size-[18px]" /></button>
               <Link href="/hub" aria-label="Komputy home" className="flex min-w-0 flex-1 items-center gap-2 font-mono text-[0.8rem] tracking-[0.06em] text-ink uppercase md:hidden">
-                <span className="grid size-7 place-items-center bg-blue text-white"><LogoMark className="h-2.5" /></span>{workspace.short}
+                <span className="grid size-7 place-items-center bg-blue text-white"><LogoMark className="h-3" /></span>{workspace.short}
               </Link>
               <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 items-center gap-2 text-[0.9rem] md:flex">
                 <span aria-hidden className="size-2 shrink-0 bg-blue" />
