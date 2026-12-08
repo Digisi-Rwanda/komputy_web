@@ -360,20 +360,21 @@ export function LeaseSetup() {
         <ul className="flex flex-wrap gap-2">{s.periods.map((p) => <li key={p.key} className="border border-line px-2 py-1 font-mono text-xs uppercase">{dateLabel(p.key)} · {p.status}</li>)}</ul>
       </Cell>
       {(["curves", "policies", "gl"] as Kind[]).map((k) => <SetupKindCell key={k} kind={k} versions={s[k]} name={name} canDecide={s.role === "administrator" || s.role === "reviewer"} meId={s.meId} onEdit={() => setEditing(k)} />)}
-      <IntakeAiCell canEdit={s.role === "administrator" || s.role === "owner"} />
+      <IntakeAiCell canEdit={s.role === "administrator" || s.role === "owner"} hasEntity={!!s.entity} />
       {editing && <SetupEditor key={editing} kind={editing} base={latestOf(s[editing])} onClose={() => setEditing(null)} />}
     </Page>
   );
 }
 
 /** AI contract reading for Intake: PUT is admin/owner only, others see it read-only. */
-function IntakeAiCell({ canEdit }: { canEdit: boolean }) {
+function IntakeAiCell({ canEdit, hasEntity }: { canEdit: boolean; hasEntity: boolean }) {
   const q = useIntakeSettings(), save = useSaveIntakeSettings();
   if (!q.data) return null;
-  const v = q.data, off = !canEdit || save.isPending;
+  const v = q.data, off = !canEdit || !hasEntity || save.isPending;
   const put = (body: Parameters<typeof save.mutate>[0]) => save.mutate(body, { onSuccess: () => toast("AI contract reading saved"), onError: (e) => toast(errText(e)) });
   return (
     <Cell title="AI contract reading" sub={`This month: ${v.spend.contracts} contract${v.spend.contracts === 1 ? "" : "s"} · $${v.spend.cost.toFixed(2)}`} right={<Switch label="AI contract reading" checked={v.aiEnabled} disabled={off} onChange={(aiEnabled) => put({ aiEnabled })} />}>
+      {!hasEntity && <Banner tone="info" className="mb-3">Save the lease entity above first (name, book and currency). Drafts read from contracts are created in its books.</Banner>}
       {!v.configured && <Banner tone="info" className="mb-3">The server needs CF_AI_TOKEN (or ANTHROPIC_API_KEY for Claude) before contracts can be read.</Banner>}
       <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
         <Field label="Model"><Select value={v.model} disabled={off} onChange={(e) => put({ model: e.target.value as typeof v.model })}>
