@@ -15,9 +15,9 @@ import { Dropzone, FileRow } from "@/components/app/molecules/Upload";
 import { toast } from "@/components/app/molecules/Toast";
 import { cn } from "@/lib/cn";
 import { useStepUp } from "@/lib/auth/step-up";
-import { dateLabel, fileSize, intakeModelName, num, pct, pctToRatio, type InboxItem, type SetupVersion } from "@/lib/app/adapters/leases";
+import { dateLabel, fileSize, intakeModelName, num, pct, pctToRatio, type InboxItem, type IntakeItem, type IntakeValue, type SetupVersion } from "@/lib/app/adapters/leases";
 import {
-  errText, exportBatch, importErrors, importTemplate, intakeTemplate, memberNameOf, openUrl, reportUrl, useApproveItem, useBatch, useBatches, useImport, useImportAction, useImportFields, useImports,
+  errText, exportBatch, importErrors, importTemplate, intakeTemplate, memberNameOf, openUrl, reportUrl, useBatch, useBatches, useImport, useImportAction, useImportFields, useImports,
   useInbox, useIntakeAction, useIntakeBatch, useIntakeHistory, useIntakeSettings, useItemDraft, useLeaseDecision, useLeasesSetup, useOpenPeriod, usePeriods, usePostBatch, useReportKinds,
   useReports, useRequestReport, useSaveEntity, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadImport, useUploadIntake, reviewersOf,
 } from "@/lib/hooks/leases";
@@ -154,11 +154,19 @@ export function LeaseIntake() {
 function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) {
   const router = useRouter();
   const q = useIntakeBatch(code);
-  const approve = useApproveItem(code), draft = useItemDraft(code), action = useIntakeAction(code);
+  const draft = useItemDraft(code), action = useIntakeAction(code);
+  const [view, setView] = useState<IntakeItem | null>(null);
   if (!q.data) return q.isLoading ? <Cell title={code}><p className="font-ui text-sm text-body">Loading…</p></Cell> : <Failed error={q.error} />;
   const b = q.data;
-  const run = (a: "approve-ready" | "commit" | "cancel", ok: string) => action.mutate(a, { onSuccess: () => toast(ok), onError: (e) => toast(errText(e)) });
+  const run = (a: "commit" | "cancel", ok: string) => action.mutate(a, { onSuccess: () => toast(ok), onError: (e) => toast(errText(e)) });
+  // Confirm and Edit both create the draft; Edit then opens it in the lease editor
+  const make = (it: IntakeItem, edit: boolean) => draft.mutate(it.id, {
+    onSuccess: (r) => { setView(null); if (edit) router.push(`/leases/new?id=${r.leaseId}`); else toast(`${it.ref}: draft created`); },
+    onError: (e) => toast(errText(e)),
+  });
   const busy = ["uploading", "processing", "committing"].includes(b.status);
+  const open = b.items?.filter((it) => ["ready", "needs_review", "approved"].includes(it.status)).length ?? 0;
+  const canAct = (it: IntakeItem) => b.status === "review" && !it.leaseId && ["ready", "needs_review", "approved"].includes(it.status);
   return (
     <Cell title={`${b.code} · ${b.kind === "sheet" ? "spreadsheet" : "contracts"}`} right={<span className="flex items-center gap-2"><StatusChip status={chip(b.status)}>{b.status}</StatusChip><Button size="sm" variant="ghost" onClick={onClose}>Close</Button></span>}>
       {busy && <div aria-live="polite" className="mb-3 flex items-center gap-3"><ProgressBar value={b.total ? (b.progress / b.total) * 100 : 0} label="Intake progress" className="flex-1" /><span className="font-mono text-xs tabular-nums">{b.progress} / {b.total}</span></div>}
@@ -166,18 +174,17 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
       {b.items?.length ? (
         <div className="-mx-5 overflow-x-auto">
           <table className="w-full min-w-[640px] font-ui text-sm">
-            <thead><tr><th className={TH}>Item</th><th className={TH}>Source</th><th className={TH}>Status</th><th className={TH}>Issues</th><th className={TH}><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th className={TH}>Lease</th><th className={TH}>Source</th><th className={TH}>Status</th><th className={TH}><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {b.items.map((it) => (
                 <tr key={it.id}>
-                  <td className={cn(TD, "max-w-56 truncate")} title={it.name}><span className="font-mono text-xs">{it.ref}</span> {it.name}</td>
-                  <td className={cn(TD, "max-w-40 truncate text-body")}>{it.fileName ?? "-"}{b.kind === "documents" && <span className="block text-xs text-subtle">{it.model ? `Read by ${intakeModelName(it.model)} · $${(it.cost ?? 0).toFixed(2)}` : "Read without AI"}</span>}</td>
-                  <td className={TD}><StatusChip status={chip(it.status)}>{it.status.replace(/_/g, " ")}</StatusChip></td>
-                  <td className={cn(TD, "max-w-64 truncate text-xs")} title={it.issues.map((x) => x.message).join("\n")}>{it.message ?? (it.issues.length ? `${it.issues.length}: ${it.issues[0].message}` : "-")}</td>
+                  <td className={cn(TD, "max-w-64 truncate")} title={it.name}><span className="font-mono text-xs">{it.ref}</span> {it.name}{it.message && <span className="block text-xs text-bad">{it.message}</span>}</td>
+                  <td className={cn(TD, "max-w-40 truncate text-body")}>{it.fileName ?? "-"}{b.kind === "documents" && it.model && <span className="block text-xs text-subtle">Read by {intakeModelName(it.model)} · ${(it.cost ?? 0).toFixed(2)}</span>}</td>
+                  <td className={TD}><StatusChip status={chip(it.status)}>{it.status === "needs_review" || it.status === "ready" ? "to confirm" : it.status}</StatusChip></td>
                   <td className={TD}><span className="flex gap-1.5">
-                    {(it.status === "ready" || it.status === "needs_review") && <Button size="sm" onClick={() => approve.mutate(it.id, { onSuccess: () => toast(`${it.ref} approved`), onError: (e) => toast(errText(e)) })}>Approve</Button>}
-                    {it.leaseId ? <Button size="sm" href={`/leases/new?id=${it.leaseId}`}>Open draft</Button>
-                      : it.status !== "extracting" && it.status !== "error" && <Button size="sm" onClick={() => draft.mutate(it.id, { onSuccess: (r) => router.push(`/leases/new?id=${r.leaseId}`), onError: (e) => toast(errText(e)) })}>Edit as draft</Button>}
+                    {it.leaseId ? <Button size="sm" href={`/leases/new?id=${it.leaseId}`}>Open draft</Button> : it.status !== "extracting" && it.status !== "error" && <Button size="sm" onClick={() => setView(it)}>Preview</Button>}
+                    {canAct(it) && <Button size="sm" variant="primary" loading={draft.isPending && draft.variables === it.id} onClick={() => make(it, false)}>Confirm</Button>}
+                    {canAct(it) && <Button size="sm" onClick={() => make(it, true)}>Edit</Button>}
                   </span></td>
                 </tr>
               ))}
@@ -187,13 +194,49 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
       ) : !busy && <p className="font-ui text-sm text-body">No items in this batch.</p>}
       {b.status === "review" && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button disabledReason={b.counts.ready ? undefined : "No items are ready"} onClick={() => run("approve-ready", `${b.counts.ready} approved`)}>Approve all ready</Button>
-          <Button variant="primary" loading={action.isPending} disabledReason={b.counts.approved ? undefined : "Approve at least one item"} onClick={() => run("commit", "Creating drafts…")}>Create {b.counts.approved} draft{b.counts.approved === 1 ? "" : "s"}</Button>
+          {open > 1 && <Button variant="primary" loading={action.isPending} onClick={() => run("commit", "Creating drafts…")}>Confirm all ({open})</Button>}
           <Button variant="danger" onClick={() => run("cancel", "Batch cancelled")}>Cancel batch</Button>
         </div>
       )}
       {b.status === "done" && <Button href="/leases/register?view=drafts" className="mt-4">View drafts</Button>}
+      {view && <IntakePreview it={view} busy={draft.isPending} canAct={canAct(view)} onClose={() => setView(null)} onConfirm={() => make(view, false)} onEdit={() => make(view, true)} />}
     </Cell>
+  );
+}
+
+const label = (k: string) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+/** Everything read from the contract, with where it was found. Checks are hints, not gates; errors must be fixed in Edit. */
+function IntakePreview({ it, busy, canAct, onClose, onConfirm, onEdit }: { it: IntakeItem; busy: boolean; canAct: boolean; onClose: () => void; onConfirm: () => void; onEdit: () => void }) {
+  const errors = it.issues.filter((i) => i.level === "error");
+  const hints = it.issues.filter((i) => i.level !== "error");
+  const val = (v?: IntakeValue) => (
+    <span title={v?.quote ? `“${v.quote}”${v.page ? ` (page ${v.page})` : ""}` : undefined} className={cn(v?.confidence === "low" && "bg-ochre-wash")}>
+      {v?.value ?? <span className="text-subtle">-</span>}
+    </span>
+  );
+  const rows = Object.entries(it.fields).filter(([, v]) => v?.value);
+  return (
+    <Modal open onOpenChange={(o) => !o && onClose()} title={`${it.ref} · ${it.name}`} description="Hover a value to see the contract text it came from. Highlighted values are worth a second look." width={720}>
+      {errors.length > 0 && <Banner tone="danger" className="mb-3">{errors.map((e) => e.message).join(" ")} Use Edit to fix.</Banner>}
+      {hints.length > 0 && <ul className="mb-3 list-disc pl-5 font-ui text-xs text-body">{hints.map((h, i) => <li key={i}>{label(h.field)}: {h.message}</li>)}</ul>}
+      <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-4 gap-y-1.5 font-ui text-sm">
+        {rows.map(([k, v]) => <div key={k} className="contents"><dt className="text-subtle">{label(k)}</dt><dd>{val(v)}</dd></div>)}
+      </dl>
+      {(["payments", "options", "components"] as const).map((n) => it.arrays[n]?.length > 0 && (
+        <div key={n} className="mt-4 overflow-x-auto">
+          <p className="mb-1 font-mono text-xs uppercase">{n}</p>
+          <table className="w-full font-ui text-xs">
+            <thead><tr>{Object.keys(it.arrays[n][0]).map((c) => <th key={c} className={TH}>{label(c)}</th>)}</tr></thead>
+            <tbody>{it.arrays[n].map((r, i) => <tr key={i}>{Object.keys(it.arrays[n][0]).map((c) => <td key={c} className={TD}>{val(r[c])}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      ))}
+      {canAct && <div className="mt-5 flex justify-end gap-2">
+        <Button onClick={onEdit} loading={busy}>Edit</Button>
+        <Button variant="primary" loading={busy} disabledReason={errors.length ? "Fix the errors in Edit first" : undefined} onClick={onConfirm}>Confirm</Button>
+      </div>}
+    </Modal>
   );
 }
 

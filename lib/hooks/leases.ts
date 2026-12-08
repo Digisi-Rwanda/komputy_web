@@ -140,9 +140,8 @@ export const useIntakeBatch = (code: string | null) =>
 export const intakeTemplate = () => api.get<{ url: string }>(`${B}/template?v=2`);
 export const useUploadIntake = () => useWrite((v: { kind: "sheet" | "documents"; files: File[]; onProgress?: (i: number, f: number) => void }) => uploadLeasesIntake(v.kind, v.files, v.onProgress));
 export const useSaveIntakeMapping = (code: string) => useWrite((mapping: SheetMapping[]) => api.put<IntakeBatch>(`${B}/${code}/mapping`, { mapping }));
-export const useApproveItem = (code: string) => useWrite((id: string) => api.post(`${B}/${code}/items/${id}/approve`));
 export const useItemDraft = (code: string) => useWrite((id: string) => api.post<{ leaseId: string }>(`${B}/${code}/items/${id}/draft`));
-export const useIntakeAction = (code: string) => useWrite((a: "approve-ready" | "commit" | "cancel") => api.post<IntakeBatch>(`${B}/${code}/${a}`));
+export const useIntakeAction = (code: string) => useWrite((a: "commit" | "cancel") => api.post<IntakeBatch>(`${B}/${code}/${a}`));
 
 /* ---------- inbox ---------- */
 const useInboxRaw = (enabled = true) => useQuery({ queryKey: qk.leases.inbox, queryFn: () => api.get<InboxDto>("/api/leases/inbox"), enabled });
