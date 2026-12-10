@@ -40,7 +40,7 @@ export function LeasesOverview() {
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard icon={Scale} label="Lease liability" caption={d.lastLiability != null ? `${cur} ${fmt(d.lastLiability, 0)} last month` : "From the latest calculation"} value={`${cur} ${fmt(d.liability, 0)}`} footer={dl != null ? <Delta value={dl} suffix="vs last month" /> : undefined} />
-        <KpiCard icon={Layers} label="ROU assets" caption={d.lastRou != null ? `${cur} ${fmt(d.lastRou, 0)} last month` : "Net of depreciation"} value={`${cur} ${fmt(d.rou, 0)}`} footer={dr != null ? <Delta value={dr} suffix="vs last month" /> : undefined} />
+        <KpiCard icon={Layers} label="Right-of-use assets" caption={d.lastRou != null ? `${cur} ${fmt(d.lastRou, 0)} last month` : "Net of depreciation"} value={`${cur} ${fmt(d.rou, 0)}`} footer={dr != null ? <Delta value={dr} suffix="vs last month" /> : undefined} />
         <KpiCard icon={Clock} label="Active leases" caption={d.limit != null ? `Approved, modified or expiring · of ${d.limit}` : "Approved, modified or expiring"} value={d.active} footer={<span className="inline-flex items-center gap-1.5 bg-s2-wash px-1.5 text-s2-ink"><span aria-hidden className="size-2 bg-s2" />{d.expiring.length} expiring within 12 months</span>} />
         <KpiCard icon={CalendarDays} label="Payments next 30 days" caption={d.next30 ? `${d.next30.count} lease${d.next30.count === 1 ? "" : "s"}${d.next30.due ? ` · due by ${d.next30.due}` : ""}` : "Not available"} value={`${cur} ${fmt(d.next30?.amount, 0)}`} footer={<Link href="/leases/register?view=active" className={linkCls}>View register <ArrowRight aria-hidden className="size-3" /></Link>} />
       </div>
@@ -48,7 +48,7 @@ export function LeasesOverview() {
       <div className="mt-3 grid gap-3 lg:grid-cols-[1.6fr_1fr]">
         <Cell title="Liability rundown" sub={`Next ${n} months · ${cur}`} right={<Segmented size="sm" label="Window" value={win} onChange={setWin} items={[{ value: "36", label: "36M" }, { value: "24", label: "24M" }, { value: "12", label: "12M" }]} />}>
           {pts.length > 1 ? (
-            <LineChart title="Lease liability and ROU asset rundown" data={pts} height={240} legend={["Lease liability", "ROU asset"]} format={(v) => fmtCompact(v)}
+            <LineChart title="What you owe and your right-of-use assets, over time" data={pts} height={240} legend={["Lease liability", "Right-of-use asset"]} format={(v) => fmtCompact(v)}
               tooltip={(p) => <><div className="font-medium">{p.label}</div><div>Liability {fmtCompact(p.value)}</div><div className="text-subtle">ROU {fmtCompact(p.compare ?? 0)}</div></>} />
           ) : <p className="grid h-[240px] place-items-center border border-dashed border-line font-ui text-sm text-body">The rundown appears once approved leases have calculated schedules.</p>}
           {d.expiring.length > 0 && <p className="mt-2 truncate font-mono text-[0.66rem] tracking-[0.05em] text-subtle uppercase">{d.expiring.slice(0, 2).map((e) => `${e.code} ends ${e.end}`).join(" · ")}</p>}
@@ -80,7 +80,7 @@ export function LeasesOverview() {
           {d.expiring.length ? (
             <div className="-mx-5 overflow-x-auto">
               <table className="w-full font-ui text-sm">
-                <thead><tr><th className={TH}>Code</th><th className={TH}>Name</th><th className={TH}>Counterparty</th><th className={TH}>End date</th><th className={cn(TH, "text-right")}>Liability</th><th className={TH}><span className="sr-only">Decision</span></th></tr></thead>
+                <thead><tr><th className={TH}>Code</th><th className={TH}>Name</th><th className={TH}>Landlord</th><th className={TH}>End date</th><th className={cn(TH, "text-right")}>Liability</th><th className={TH}><span className="sr-only">Decision</span></th></tr></thead>
                 <tbody>
                   {d.expiring.map((l) => (
                     <tr key={l.id}>

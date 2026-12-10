@@ -88,7 +88,7 @@ export function LeaseDetail({ id }: { id: string }) {
             <MonoId>{l.code}</MonoId><StatusChip status={l.status} /><span className="border border-line-blue px-1.5 font-mono text-xs text-blue">v{l.version}</span>
           </div>
           <p className="mt-1 font-mono text-[0.72rem] tracking-[0.04em] text-body uppercase">
-            {l.counterparty} · {l.cls} · {l.start} - {l.end}{live && <> · {s.length} months left</>}{l.rate != null && <> · rate {l.rate.toFixed(2)}% ({l.rateSource === "override" ? "override" : "IBR"})</>}{l.approvedAt && <> · approved by {l.approvedBy ?? "-"} {when(l.approvedAt)}</>}
+            {l.counterparty} · {l.cls} · {l.start} - {l.end}{live && <> · {s.length} months left</>}{l.rate != null && <> · discount rate {l.rate.toFixed(2)}% ({l.rateSource === "override" ? "own rate" : "company rate"})</>}{l.approvedAt && <> · approved by {l.approvedBy ?? "-"} {when(l.approvedAt)}</>}
           </p>
         </div>
         <Button disabled={!live} onClick={() => void downloadSchedule(id, l.code).catch((e) => toast(errText(e)))}>Download schedule <Download aria-hidden className="size-3.5" /></Button>
@@ -106,7 +106,7 @@ export function LeaseDetail({ id }: { id: string }) {
         items={[{ value: "summary", label: "Summary" }, { value: "schedule", label: "Schedule" }, { value: "versions", label: "Versions", count: l.versions.length }, { value: "documents", label: "Documents", count: l.docs.length }, { value: "audit", label: "Audit" }]} />
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[["Liability today", live ? fmt(s[0].opening) : fmt(l.liability)], ["ROU today", live ? fmt(s[0].rouOpening) : fmt(l.rou)], ["Payment", l.payment != null ? <>{fmt(l.payment)} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
+        {[["What you owe today", live ? fmt(s[0].opening) : fmt(l.liability)], ["Right-of-use asset today", live ? fmt(s[0].rouOpening) : fmt(l.rou)], ["Rent", l.payment != null ? <>{fmt(l.payment)} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
           <div key={String(k)} className="min-w-0 border border-line bg-white p-4"><dt className="font-mono text-[0.7rem] tracking-[0.06em] text-body uppercase">{k}</dt><dd className="mt-1 truncate font-mono text-xl text-ink tabular-nums">{v}</dd></div>
         ))}
       </dl>
@@ -114,16 +114,16 @@ export function LeaseDetail({ id }: { id: string }) {
       <div className="mt-3 grid gap-3 xl:grid-cols-[1fr_340px]">
         <div role="tabpanel" aria-label={tab} className="min-w-0">
           {tab === "schedule" && (sched.isLoading ? <Cell title="Schedule"><p className="font-ui text-sm text-body">Loading the schedule…</p></Cell> : live ? (
-            <Cell title="Liability and ROU over the term" sub={`${s[0].period} - ${s.at(-1)!.period} · ${cur}`} className="p-0 [&>div:first-of-type]:p-5 [&>div:first-of-type]:pb-0"
+            <Cell title="What you owe and the asset, over the lease" sub={`${s[0].period} - ${s.at(-1)!.period} · ${cur}`} className="p-0 [&>div:first-of-type]:p-5 [&>div:first-of-type]:pb-0"
               right={<div role="radiogroup" aria-label="Window" className="flex gap-1">{(["term", "12", "3"] as Win[]).map((w) => <button key={w} type="button" role="radio" aria-checked={win === w} onClick={() => setWin(w)} className={cn("h-8 border px-3 font-mono text-[0.7rem] uppercase focus-visible:outline-2 focus-visible:outline-blue", win === w ? "border-blue bg-blue text-white" : "border-line-2 hover:border-ink")}>{w === "term" ? "Term" : `${w}M`}</button>)}</div>}>
-              <div className="px-5"><LineChart title={`${l.code} liability and ROU rundown`} data={pts} height={220} legend={["Lease liability", "ROU asset"]} format={(v) => fmtCompact(v)}
-                tooltip={(p, i) => { const r = s[Math.min(i * every, n - 1)]; return <><div className="font-medium">{p.label}</div><div>Liability {fmtCompact(p.value)}</div><div>ROU {fmtCompact(p.compare ?? 0)}</div><div className="text-subtle">Interest {fmt(r.interest)}</div></>; }} /></div>
+              <div className="px-5"><LineChart title={`${l.code} liability and ROU rundown`} data={pts} height={220} legend={["What you owe (lease liability)", "Right-of-use asset"]} format={(v) => fmtCompact(v)}
+                tooltip={(p, i) => { const r = s[Math.min(i * every, n - 1)]; return <><div className="font-medium">{p.label}</div><div>Liability {fmtCompact(p.value)}</div><div>Asset {fmtCompact(p.compare ?? 0)}</div><div className="text-subtle">Interest {fmt(r.interest)}</div></>; }} /></div>
               <div className="mt-4 border-t border-line"><ScheduleTable rows={s} pageSize={12} note={l.rate != null ? `Interest uses the effective rate ${(l.rate / 12).toFixed(3)}% per month` : undefined} /></div>
             </Cell>
           ) : <Cell title="Schedule"><p className="font-ui text-sm text-body">{l.status === "terminated" ? "This lease was terminated; no balances remain." : l.status === "pending" ? "The schedule is calculated once this version is approved." : all.length ? "The term has ended; no balances remain." : "No schedule has been calculated for this lease yet."}</p></Cell>)}
           {tab === "summary" && (
             <Cell title="Summary"><dl className="grid gap-x-6 gap-y-3 font-ui text-sm sm:grid-cols-2">
-              {[["Counterparty", l.counterparty], ["Class", l.cls], ["Location", l.location || "-"], ["Commencement", l.start], ["End", l.end], ["Discount rate", l.rate != null ? `${l.rate.toFixed(2)}% (${l.rateSource ?? "IBR"})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}
+              {[["Landlord", l.counterparty], ["Asset type", l.cls], ["Location", l.location || "-"], ["Start date", l.start], ["End date", l.end], ["Discount rate", l.rate != null ? `${l.rate.toFixed(2)}% (${l.rateSource === "override" ? "own rate" : "company rate"})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}
             </dl></Cell>
           )}
           {tab === "versions" && <Cell title="Versions"><ol className="divide-y divide-line font-ui text-sm">{[...l.versions].reverse().map((v) => <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5"><span className="flex items-center gap-2"><b className="font-mono">v{v.n}</b> {v.label} <StatusChip status={v.status} /></span><span className="text-subtle">effective {v.effective} · {when(v.at)}</span>{v.reason && <p className="w-full text-xs text-body">{v.reason}</p>}</li>)}</ol></Cell>}

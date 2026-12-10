@@ -151,7 +151,7 @@ export function LeaseRegister({ view: initialView }: { view: View }) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <SearchInput aria-label="Search leases" placeholder="Search code, name or counterparty…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="w-full sm:w-72" />
+        <SearchInput aria-label="Search leases" placeholder="Search code, name or landlord…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="w-full sm:w-72" />
         <Select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="w-40"><option value="">Any status</option>{STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
         <Select aria-label="Class" value={cls} onChange={(e) => { setCls(e.target.value); setPage(1); }} className="w-40"><option value="">Any class</option>{CLASSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
         {filtered && <Button variant="ghost" size="sm" onClick={reset}>Clear filters</Button>}
@@ -166,8 +166,8 @@ export function LeaseRegister({ view: initialView }: { view: View }) {
           <thead>
             <tr>
               <th className={cn(TH, "w-10")}><Checkbox aria-label="Select all drafts on this page" checked={rows.some((r) => r.status === "draft") && rows.filter((r) => r.status === "draft").every((r) => r.id in sel)} onChange={(e) => setSel(e.currentTarget.checked ? Object.fromEntries(rows.filter((r) => r.status === "draft").map((r) => [r.id, r.rev])) : {})} /></th>
-              <th className={TH}>Code</th><th className={TH}>Name</th><th className={TH}>Counterparty</th><th className={TH}>Class</th><th className={TH}>Start</th><th className={TH}>End</th>
-              <th className={cn(TH, "text-right")}>Liability</th><th className={cn(TH, "text-right")}>ROU</th><th className={TH}>Status</th><th className={TH}><span className="sr-only">Actions</span></th>
+              <th className={TH}>Code</th><th className={TH}>Name</th><th className={TH}>Landlord</th><th className={TH}>Class</th><th className={TH}>Start</th><th className={TH}>End</th>
+              <th className={cn(TH, "text-right")}>Liability</th><th className={cn(TH, "text-right")}>Right-of-use</th><th className={TH}>Status</th><th className={TH}><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>

@@ -10,6 +10,13 @@ import { ApiError } from "@/lib/api/client";
 
 export { Cell, linkCls } from "../ecl/parts";
 
+/** Journal account keys from the engine, in words. */
+const ACCOUNTS: Record<string, string> = {
+  rou_cost: "Right-of-use asset", rou_accdep: "Accumulated depreciation (right-of-use)", lease_liability: "Lease liability", interest_expense: "Interest expense",
+  depreciation_expense: "Depreciation expense", cash_payable: "Cash / accounts payable", restoration_provision: "Restoration provision", idc_clearing: "One-off lease costs",
+  incentive_receivable: "Lease incentive received", modification_gain_loss: "Gain / loss on lease change", lease_expense: "Lease expense",
+};
+export const accountLabel = (k: string) => ACCOUNTS[k] ?? k;
 export const fmt = (n: number | null | undefined, d = 2) => (n == null ? "-" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 /** Routes take the server id; the code is display-only. */
 export const leaseHref = (id: string) => `/leases/${id}`;

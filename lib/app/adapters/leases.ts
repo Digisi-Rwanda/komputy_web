@@ -154,7 +154,7 @@ export const toRows = (rows: ScheduleRowDto[]): Row[] =>
 /* ---------- lease detail ---------- */
 export const latestVersion = (d: LeaseDetailDto) => [...d.versions].sort((a, b) => b.n - a.n)[0] as Version | undefined;
 export const approvedVersion = (d: LeaseDetailDto) => [...d.versions].filter((v) => v.status === "approved").sort((a, b) => b.n - a.n)[0] as Version | undefined;
-const EVENT_LABEL: Record<string, string> = { initial: "Initial recognition", index: "Index / rate change", term: "Term change", modification: "Modification", termination: "Termination" };
+const EVENT_LABEL: Record<string, string> = { initial: "Lease started", index: "Inflation (CPI) update", term: "Extended or shortened", modification: "Rent or space changed", termination: "Ended early" };
 export const eventLabel = (e: string) => EVENT_LABEL[e] ?? e;
 export function toDetail(d: LeaseDetailDto) {
   const v = approvedVersion(d) ?? latestVersion(d), t = (v?.terms ?? {}) as Record<string, unknown>, rule = (t.paymentRule ?? {}) as Record<string, unknown>;

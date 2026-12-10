@@ -24,8 +24,8 @@ import { Cell, Failed, Loading, SectionTitle, fmt, linkCls } from "./parts";
 import { ScheduleTable } from "./Schedule";
 
 import { STEP_KEYS, type StepKey } from "@/lib/app/routes";
-const LABELS = ["Basics", "Payments", "Assessment", "Rate", "Calculate", "Submit"];
-const CLASSES = [["property", "Property"], ["vehicles", "Vehicles"], ["equipment", "Equipment"], ["it", "IT equipment"], ["land", "Land"]] as const;
+const LABELS = ["The lease", "Rent", "Expert checks", "Discount rate", "Results", "Approval"];
+const CLASSES = [["property", "Building or office"], ["vehicles", "Vehicle"], ["equipment", "Machinery or equipment"], ["it", "IT equipment"], ["land", "Land"]] as const;
 type Rec = Record<string, unknown>;
 const str = (x: unknown) => (x == null ? "" : String(x));
 const dec = (s: string) => s.replace(/,/g, "").trim() || "0";
@@ -37,17 +37,28 @@ function formOf(d?: LeaseDetailDto) {
     name: d?.name ?? "", counterparty: d?.counterparty ?? "", cls: d?.assetClass || "property", location: d?.location ?? "",
     start: str(t.commencementDate), end: str(t.endDate), payment: str(rule.amount), frequency: str(rule.frequency) || "monthly", timing: rule.timing === "advance" ? "advance" : "arrears",
     idc: str(t.initialDirectCosts).replace(/^0$/, ""),
+    esc: escOf(rule.escalation),
     identified: a.identifiedAsset !== false, control: a.rightToControl !== false, exemption: str(a.exemption) || "none", rationale: str(a.termRationale),
     src: v?.rate?.source === "override" ? "override" : "ibr", override: v?.rate?.source === "override" && v.rate.value ? String(pct(v.rate.value)) : "", reason: v?.rate?.source === "override" ? str(v.rate.reason) : "",
     prior: { terms: t, assessment: a },
   };
 }
 type Form = ReturnType<typeof formOf>;
+/** Yearly rent increase as typed ("5") from a fixed_pct rule; other escalation types are kept as they are. */
+function escOf(e: unknown) {
+  const x = (e ?? {}) as Rec;
+  return x.type === "fixed_pct" && x.pct != null ? String(pct(String(x.pct)) ?? "") : "";
+}
+function escalationOf(f: Form) {
+  const prior = ((f.prior.terms.paymentRule as Rec | undefined)?.escalation ?? { type: "none" }) as Rec;
+  if (prior.type !== "none" && prior.type !== "fixed_pct") return prior;
+  return f.esc.trim() ? { type: "fixed_pct", pct: pctToRatio(f.esc.replace(/,/g, "")), everyMonths: Number(prior.everyMonths) || 12 } : { type: "none" };
+}
 const versionOf = (f: Form, curve?: string) => ({
   terms: {
     manualLines: [], nonLeasePerPayment: "0", separateNonLease: true, prepaidBeforeCommencement: "0", incentivesReceived: "0", restorationEstimate: "0", ...f.prior.terms,
     commencementDate: f.start, endDate: f.end, initialDirectCosts: dec(f.idc),
-    paymentRule: { escalation: { type: "none" }, rentFreeMonths: 0, ...(f.prior.terms.paymentRule as Rec | undefined), amount: dec(f.payment), frequency: f.frequency, timing: f.timing },
+    paymentRule: { rentFreeMonths: 0, ...(f.prior.terms.paymentRule as Rec | undefined), escalation: escalationOf(f), amount: dec(f.payment), frequency: f.frequency, timing: f.timing },
   },
   assessment: {
     options: [], purchaseOption: { exists: false, rationale: "", reasonablyCertain: null }, ...f.prior.assessment,
@@ -105,11 +116,15 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const reasonErr = f.src === "override" && f.reason.trim().length < 10 ? "Give a reason of at least 10 characters" : undefined;
   const evidenceErr = f.src === "override" && !evidence ? "Attach the evidence for the override" : undefined;
   const exempt = f.exemption !== "none";
+  const escNum = Number(f.esc.replace(/,/g, ""));
+  const escErr = f.esc.trim() && (!Number.isFinite(escNum) || escNum <= 0 || escNum > 50) ? "Enter a yearly increase between 0.01% and 50%, or leave it empty" : undefined;
+  // A normal lease with the company rate available skips the two expert steps (they stay one click away).
+  const quick = step === "payments" && !!ibr.data && f.src === "ibr";
   const blocked =
-    step === "basics" ? (!f.name.trim() || !f.counterparty.trim() ? "Enter the lease name and counterparty" : !datesOk ? "End date must be after commencement" : undefined)
-    : step === "payments" ? (!(num(f.payment.replace(/,/g, "")) > 0) ? "Enter the payment amount" : undefined)
-    : step === "assessment" ? (exempt && !f.rationale.trim() ? "Explain the exemption" : undefined)
-    : step === "rate" ? (f.src === "ibr" && !ibr.data && !exempt ? "No IBR for these dates. Use an override or add a rate curve in setup" : rateErr || reasonErr || evidenceErr ? "Fix the highlighted fields first" : undefined)
+    step === "basics" ? (!f.name.trim() || !f.counterparty.trim() ? "Enter the lease name and the landlord" : !datesOk ? "The end date must be after the start date" : undefined)
+    : step === "payments" ? (!(num(f.payment.replace(/,/g, "")) > 0) ? "Enter the rent" : escErr)
+    : step === "assessment" ? (exempt && !f.rationale.trim() ? "Say why this lease is short or low value" : undefined)
+    : step === "rate" ? (f.src === "ibr" && !ibr.data && !exempt ? "No company rate for these dates yet. Enter your own rate, or ask an admin to add one in Setup" : rateErr || reasonErr || evidenceErr ? "Fix the highlighted fields first" : undefined)
     : step === "calculate" ? (!shown?.checksOk ? "Calculate first" : undefined)
     : undefined;
 
@@ -161,6 +176,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
       return;
     }
     if (step === "calculate") return router.push(href("submit"));
+    if (quick) { if (await write(async () => { await saveVersion(4); return true; })) router.push(href("calculate")); return; }
     if (await write(async () => { await saveVersion(i + 1); return true; })) router.push(href(STEP_KEYS[i + 1]));
   };
   const attach = async (file: File) => {
@@ -189,7 +205,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
         <Button variant="icon" href="/leases/register" aria-label="Back to register" className="size-10"><ArrowLeft aria-hidden className="size-4" /></Button>
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-[30px] leading-tight tracking-[-0.03em] text-ink">New lease</h1>
-          <p className="truncate font-ui text-sm text-body">{d ? `${d.code} · ${f.name || "Untitled"} · ${f.counterparty || "No counterparty"}` : "Start with the basics; the draft saves when you continue."}</p>
+          <p className="truncate font-ui text-sm text-body">{d ? `${d.code} · ${f.name || "Untitled"} · ${f.counterparty || "No landlord yet"}` : "Answer a few questions about the lease. We do the accounting; your work saves as you go."}</p>
         </div>
         <span className="flex h-9 items-center gap-2 border border-line-2 px-3 font-mono text-[0.72rem] uppercase"><span aria-hidden className="size-2 bg-blue" />IFRS 16</span>
         <span className="flex h-9 items-center gap-2 border border-line-2 px-3 font-mono text-[0.72rem] uppercase"><span aria-hidden className="size-2 bg-blue" />Draft · {savedLabel.toLowerCase()}</span>
@@ -208,53 +224,55 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
           <SectionTitle>{LABELS[i]} <span className="text-body">· step {i + 1} of {LABELS.length}</span></SectionTitle>
           {step === "basics" && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Lease name *"><Input value={f.name} maxLength={200} onChange={(e) => set({ name: e.target.value })} required /></Field>
-              <Field label="Counterparty *" hint="Pick one, or type a new name to add it">
+              <Field label="Lease name *" hint="A name you'll recognise, like “Kigali head office”"><Input value={f.name} maxLength={200} onChange={(e) => set({ name: e.target.value })} required /></Field>
+              <Field label="Landlord *" hint="Who you pay the rent to. Pick one, or type a new name">
                 <Input list="lease-counterparties" value={f.counterparty} maxLength={200} onChange={(e) => set({ counterparty: e.target.value })} required />
                 <datalist id="lease-counterparties">{counterparties.map((c) => <option key={c.id} value={c.name} />)}</datalist>
               </Field>
-              <Field label="Class"><Select value={f.cls} onChange={(e) => set({ cls: e.target.value })}>{CLASSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
+              <Field label="What are you renting?"><Select value={f.cls} onChange={(e) => set({ cls: e.target.value })}>{CLASSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
               <Field label="Location"><Input value={f.location} maxLength={200} onChange={(e) => set({ location: e.target.value })} /></Field>
-              <Field label="Commencement *"><DateField value={f.start} onValueChange={(v) => set({ start: v })} /></Field>
-              <Field label="End *" error={f.start && f.end && !datesOk ? "End date must be after commencement" : undefined}><DateField value={f.end} onValueChange={(v) => set({ end: v })} /></Field>
+              <Field label="Start date *" hint="When you can start using it"><DateField value={f.start} onValueChange={(v) => set({ start: v })} /></Field>
+              <Field label="End date *" error={f.start && f.end && !datesOk ? "The end date must be after the start date" : undefined}><DateField value={f.end} onValueChange={(v) => set({ end: v })} /></Field>
             </div>
           )}
           {step === "payments" && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={`Payment per period (${cur}) *`}><Input inputMode="decimal" value={f.payment} onChange={(e) => set({ payment: e.target.value })} /></Field>
-              <Field label="Frequency"><Select value={f.frequency} onChange={(e) => set({ frequency: e.target.value })}><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></Select></Field>
-              <Field label="Timing"><Select value={f.timing} onChange={(e) => set({ timing: e.target.value })}><option value="arrears">In arrears</option><option value="advance">In advance</option></Select></Field>
-              <Field label={`Initial direct costs (${cur})`} hint="Added to the ROU asset, not the liability"><Input inputMode="decimal" value={f.idc} onChange={(e) => set({ idc: e.target.value })} /></Field>
+              <Field label={`Rent per payment (${cur}) *`} hint="The amount on each invoice, before any increase"><Input inputMode="decimal" value={f.payment} onChange={(e) => set({ payment: e.target.value })} /></Field>
+              <Field label="How often do you pay?"><Select value={f.frequency} onChange={(e) => set({ frequency: e.target.value })}><option value="monthly">Every month</option><option value="quarterly">Every 3 months</option><option value="semiannual">Every 6 months</option><option value="annual">Once a year</option></Select></Field>
+              <Field label="When is it paid?"><Select value={f.timing} onChange={(e) => set({ timing: e.target.value })}><option value="advance">At the start of each period (in advance)</option><option value="arrears">At the end of each period (in arrears)</option></Select></Field>
+              <Field label="Yearly rent increase (%)" hint="Leave empty if the rent stays the same" error={escErr}><Input inputMode="decimal" value={f.esc} aria-invalid={!!escErr} onChange={(e) => set({ esc: e.target.value })} /></Field>
+              <Field label={`One-off costs to get the lease (${cur})`} hint="Agent or legal fees you paid. Leave empty if none"><Input inputMode="decimal" value={f.idc} onChange={(e) => set({ idc: e.target.value })} /></Field>
             </div>
           )}
           {step === "assessment" && (
             <div className="grid gap-4">
-              <Checkbox label="There is an identified asset" checked={f.identified} onChange={(e) => set({ identified: e.currentTarget.checked })} />
-              <Checkbox label="We direct the use and get substantially all the benefits" checked={f.control} onChange={(e) => set({ control: e.currentTarget.checked })} />
-              <Field label="Recognition exemption"><Select value={f.exemption} onChange={(e) => set({ exemption: e.target.value })}><option value="none">None: recognise on balance sheet</option><option value="short-term">Short term (12 months or less)</option><option value="low-value">Low value</option></Select></Field>
-              <Field label={exempt ? "Rationale *" : "Term rationale"} hint="Shown to the approver"><Textarea rows={3} maxLength={2000} value={f.rationale} onChange={(e) => set({ rationale: e.target.value })} /></Field>
+              <p className="font-ui text-sm text-body">These are already set for a normal lease. Change them only if your accountant advises.</p>
+              <Checkbox label="The contract is for a specific asset (this building, this vehicle)" checked={f.identified} onChange={(e) => set({ identified: e.currentTarget.checked })} />
+              <Checkbox label="You decide how it's used and get the benefit of using it" checked={f.control} onChange={(e) => set({ control: e.currentTarget.checked })} />
+              <Field label="Is it a short or low value lease?"><Select value={f.exemption} onChange={(e) => set({ exemption: e.target.value })}><option value="none">No: a normal lease (most leases)</option><option value="short-term">Short: 12 months or less, no purchase option</option><option value="low-value">Low value: like a laptop or phone</option></Select></Field>
+              <Field label={exempt ? "Why? *" : "Note for the approver"} hint="Shown to the approver"><Textarea rows={3} maxLength={2000} value={f.rationale} onChange={(e) => set({ rationale: e.target.value })} /></Field>
             </div>
           )}
           {step === "rate" && (
             <div className="grid gap-5">
-              <p className="font-ui text-sm text-body">IFRS 16 uses the rate implicit in the lease if you can determine it, otherwise your incremental borrowing rate.</p>
+              <p className="font-ui text-sm text-body">The discount rate turns future rent into what it is worth today. We use your company’s borrowing rate from Setup automatically. Enter your own only if the landlord or your bank gave you one.</p>
               <fieldset>
                 <legend className="mb-2 font-mono text-[0.72rem] tracking-[0.06em] uppercase">Rate source</legend>
                 <div role="radiogroup" aria-label="Rate source" className="inline-flex border border-line-2">
-                  {(["ibr", "override"] as const).map((s) => <button key={s} type="button" role="radio" aria-checked={f.src === s} onClick={() => set({ src: s })} className={cn("h-10 min-w-28 border-r border-line-2 px-4 font-mono text-[0.75rem] uppercase focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue", f.src === s ? "bg-tile text-white" : "hover:bg-fill")}>{s === "ibr" ? "IBR" : "Override"}</button>)}
+                  {(["ibr", "override"] as const).map((s) => <button key={s} type="button" role="radio" aria-checked={f.src === s} onClick={() => set({ src: s })} className={cn("h-10 min-w-28 border-r border-line-2 px-4 font-mono text-[0.75rem] uppercase focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue", f.src === s ? "bg-tile text-white" : "hover:bg-fill")}>{s === "ibr" ? "Company rate" : "My own rate"}</button>)}
                   <button type="button" role="radio" aria-checked={false} disabled className="flex h-10 min-w-28 items-center justify-center gap-2 px-4 font-mono text-[0.75rem] text-subtle uppercase">Implicit <Lock aria-hidden className="size-3.5" /></button>
                 </div>
-                <p className="mt-2 flex items-center gap-1.5 font-ui text-xs text-body"><Info aria-hidden className="size-3.5 text-blue" />Implicit rate is not supported yet. Use IBR or override.</p>
+                <p className="mt-2 flex items-center gap-1.5 font-ui text-xs text-body"><Info aria-hidden className="size-3.5 text-blue" />The rate implicit in the lease is not supported yet. Use the company rate or your own.</p>
               </fieldset>
               <p className="border border-line bg-fill px-3 py-2 font-mono text-xs">
-                {ibr.isLoading ? "Looking up the workspace IBR…" : ibrPct != null ? <>Workspace IBR for {ibr.data!.termYears} years: {ibrPct.toFixed(2)}% · curve v{ibr.data!.curveVersion ?? "-"} · <Link href="/leases/setup" className="text-blue hover:underline">Setup</Link></> : <>No IBR for these dates. Add a rate curve in <Link href="/leases/setup" className="text-blue hover:underline">Setup</Link> or use an override.</>}
+                {ibr.isLoading ? "Looking up the company rate…" : ibrPct != null ? <>Company borrowing rate (IBR) for {ibr.data!.termYears} years: {ibrPct.toFixed(2)}% · curve v{ibr.data!.curveVersion ?? "-"} · <Link href="/leases/setup" className="text-blue hover:underline">Setup</Link></> : <>No company rate for these dates yet. Add a rate curve in <Link href="/leases/setup" className="text-blue hover:underline">Setup</Link> or use an override.</>}
               </p>
               {f.src === "override" && (
                 <>
-                  <Field label="Override rate *" error={rateErr} hint={rateErr ? undefined : `Monthly ${(rateNum / 12).toFixed(4)}%${ibrPct != null ? ` · differs from IBR by ${(rateNum - ibrPct >= 0 ? "+" : "") + (rateNum - ibrPct).toFixed(2)} pts` : ""}`}>
+                  <Field label="Your rate *" error={rateErr} hint={rateErr ? undefined : `Monthly ${(rateNum / 12).toFixed(4)}%${ibrPct != null ? ` · differs from IBR by ${(rateNum - ibrPct >= 0 ? "+" : "") + (rateNum - ibrPct).toFixed(2)} pts` : ""}`}>
                     <div className="flex"><Input inputMode="decimal" value={f.override} aria-invalid={!!rateErr} onChange={(e) => set({ override: e.target.value })} className="flex-1 font-mono" /><span className="grid place-items-center border border-l-0 border-line-2 bg-fill px-3 font-mono text-xs">% per year</span></div>
                   </Field>
-                  <Field label="Reason for override *" error={reasonErr} hint="Required · shown to the approver and in the audit trail">
+                  <Field label="Where does this rate come from? *" error={reasonErr} hint="Required · shown to the approver and in the audit trail">
                     <Textarea maxLength={500} value={f.reason} aria-invalid={!!reasonErr} onChange={(e) => set({ reason: e.target.value })} rows={3} />
                   </Field>
                   <Field label="Evidence *" error={evidenceErr}>
@@ -268,13 +286,19 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
           )}
           {step === "calculate" && (
             busy && !calc ? <p className="font-ui text-sm text-body" aria-live="polite">The engine is calculating the schedule…</p>
-            : rows.length ? <div className="-mx-5"><ScheduleTable rows={rows} pageSize={12} openFirst={false} note={calc?.checksOk ? "Engine checks passed" : "Engine checks failed"} /></div>
+            : rows.length ? (
+              <div className="grid gap-4">
+                <Plain rows={rows} cur={cur} liability={shown?.liability} rou={shown?.rou} />
+                <p className="font-ui text-xs text-body">Accountant or auditor? <Link href={href("assessment")} className={linkCls}>Review the expert checks</Link> or the <Link href={href("rate")} className={linkCls}>discount rate</Link>.</p>
+                <div className="-mx-5"><ScheduleTable rows={rows} pageSize={12} openFirst={false} note={calc?.checksOk ? "All checks passed" : "Checks failed: review the inputs"} /></div>
+              </div>
+            )
             : <div className="grid gap-3"><p className="font-ui text-sm text-body">{exempt ? "Exempt leases have no liability or ROU asset; payments are expensed." : "No schedule yet."}</p><Button onClick={() => void runCalc()} loading={busy} className="self-start">Calculate again</Button></div>
           )}
           {step === "submit" && (
             <div className="grid gap-4">
-              <p className="font-ui text-sm text-body">Submitting sends {d?.code} for approval. The approver can approve it or return it with comments.</p>
-              <Field label="Approver">
+              <p className="font-ui text-sm text-body">The approver checks {d?.code} and approves it, or sends it back with comments. Once approved, the monthly figures and journals are produced for you.</p>
+              <Field label="Who approves it?">
                 <Select value={approverId} onChange={(e) => setApprover(e.target.value)}>{reviewers.length ? reviewers.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.role}</option>) : <option value="">No reviewer available</option>}</Select>
               </Field>
               <Field label="Note to the approver"><Textarea rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
@@ -282,16 +306,16 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
           )}
         </Cell>
 
-        <Cell className="bg-wash/40" title="Engine result" right={<span className="font-mono text-[0.66rem] uppercase">{shown ? (shown.checksOk ? "Checks passed" : "Checks failed") : "Not calculated"}</span>}>
+        <Cell className="bg-wash/40" title="What this lease means for you" right={<span className="font-mono text-[0.66rem] uppercase">{shown ? (shown.checksOk ? "Checks passed" : "Checks failed") : "Not calculated yet"}</span>}>
           <div aria-live="polite" className="grid gap-3">
-            <div><p className="font-ui text-sm text-ink">Initial lease liability</p><p className="bg-wash px-3 py-1 font-mono text-2xl tabular-nums">{cur} {fmt(shown?.liability == null ? null : num(shown.liability))}</p></div>
-            <div><p className="font-ui text-sm text-ink">Right-of-use asset</p><p className="bg-wash px-3 py-1 font-mono text-2xl tabular-nums">{cur} {fmt(shown?.rou == null ? null : num(shown.rou))}</p>{f.idc && <p className="mt-1 font-mono text-xs">incl. initial direct costs {fmt(num(dec(f.idc)))}</p>}</div>
+            <div><p className="font-ui text-sm text-ink">What you owe today <span className="text-body">(lease liability)</span></p><p className="bg-wash px-3 py-1 font-mono text-2xl tabular-nums">{cur} {fmt(shown?.liability == null ? null : num(shown.liability))}</p></div>
+            <div><p className="font-ui text-sm text-ink">Your right to use the asset <span className="text-body">(right-of-use asset)</span></p><p className="bg-wash px-3 py-1 font-mono text-2xl tabular-nums">{cur} {fmt(shown?.rou == null ? null : num(shown.rou))}</p>{f.idc && <p className="mt-1 font-mono text-xs">includes one-off costs of {fmt(num(dec(f.idc)))}</p>}</div>
           </div>
           <dl className="mt-4 divide-y divide-line border-y border-line font-mono text-[0.75rem] uppercase">
-            {[["Term", datesOk ? `${f.start} → ${f.end}` : "-"], ["Payment", f.payment ? `${fmt(num(dec(f.payment)))} ${f.frequency}, ${f.timing === "advance" ? "in advance" : "in arrears"}` : "-"], ["Rate", f.src === "override" ? (f.override ? `${f.override}% override` : "-") : ibrPct != null ? `${ibrPct.toFixed(2)}% IBR` : "-"]].map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1.5"><dt>{k}</dt><dd className="truncate tabular-nums">{v}</dd></div>)}
+            {[["Dates", datesOk ? `${f.start} → ${f.end}` : "-"], ["Rent", f.payment ? `${fmt(num(dec(f.payment)))} ${f.frequency}, ${f.timing === "advance" ? "in advance" : "in arrears"}${f.esc.trim() ? `, +${f.esc.trim()}% a year` : ""}` : "-"], ["Discount rate", f.src === "override" ? (f.override ? `${f.override}% (your own)` : "-") : ibrPct != null ? `${ibrPct.toFixed(2)}% (company rate)` : "-"]].map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1.5"><dt>{k}</dt><dd className="truncate tabular-nums">{v}</dd></div>)}
           </dl>
-          {pts.length > 1 && <><p className="mt-4 font-ui text-sm text-ink">Liability rundown</p><LineChart title="Draft liability rundown" height={140} format={(v) => fmtCompact(v)} data={pts} /></>}
-          <p className="mt-3 font-ui text-xs text-body">Every figure comes from the IFRS 16 engine when you reach the Calculate step.</p>
+          {pts.length > 1 && <><p className="mt-4 font-ui text-sm text-ink">How what you owe goes down</p><LineChart title="What you owe over the lease" height={140} format={(v) => fmtCompact(v)} data={pts} /></>}
+          <p className="mt-3 font-ui text-xs text-body">Figures follow IFRS 16 and appear once you reach Results.</p>
         </Cell>
       </div>
 
@@ -301,9 +325,25 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
         <Button variant="ghost" href="/leases/register">{id ? "Save and close" : "Cancel"}</Button>
         {i > 0 && <Button href={href(STEP_KEYS[i - 1])}><ArrowLeft aria-hidden className="size-3.5" />Back</Button>}
         {i < STEP_KEYS.length - 1
-          ? <Button variant="primary" loading={busy} disabledReason={blocked} onClick={() => void next()}>Next: {LABELS[i + 1]} <ArrowRight aria-hidden className="size-3.5" /></Button>
-          : <Button variant="primary" loading={busy} disabledReason={!approverId ? "Ask an administrator to give someone the Lease reviewer role" : !shown?.checksOk ? "Calculate first" : undefined} onClick={() => void submit()}>Submit for approval</Button>}
+          ? <Button variant="primary" loading={busy} disabledReason={blocked} onClick={() => void next()}>Next: {quick ? "See results" : LABELS[i + 1]} <ArrowRight aria-hidden className="size-3.5" /></Button>
+          : <Button variant="primary" loading={busy} disabledReason={!approverId ? "Ask an administrator to give someone the Lease reviewer role" : !shown?.checksOk ? "Calculate first" : undefined} onClick={() => void submit()}>Send for approval</Button>}
       </footer>
+    </div>
+  );
+}
+
+/** The result in sentences, for people who don't work with IFRS 16 every day. */
+function Plain({ rows, cur, liability, rou }: { rows: { payment: number; interest: number; dep: number }[]; cur: string; liability?: string | null; rou?: string | null }) {
+  const total = rows.reduce((a, r) => a + r.payment, 0);
+  const interest = rows.reduce((a, r) => a + r.interest, 0);
+  const firstYear = rows.slice(0, 12).reduce((a, r) => a + r.interest + r.dep, 0);
+  const years = Math.round((rows.length / 12) * 10) / 10;
+  const L = liability == null ? null : num(liability), R = rou == null ? null : num(rou);
+  return (
+    <div className="grid gap-2 border border-line bg-wash/40 p-4 font-ui text-sm text-ink">
+      <p>Over about {years} years you will pay <b>{cur} {fmt(total)}</b> in rent.</p>
+      {L != null && <p>Today that rent is worth <b>{cur} {fmt(L)}</b>. This goes on your balance sheet as <b>what you owe</b> (lease liability){R != null && <>, with a matching asset of <b>{cur} {fmt(R)}</b> for your right to use it</>}.</p>}
+      <p>The difference, {cur} {fmt(interest)}, is interest you recognise over the lease. In the first year the lease costs you about <b>{cur} {fmt(firstYear)}</b> in your profit and loss (interest plus depreciation).</p>
     </div>
   );
 }
