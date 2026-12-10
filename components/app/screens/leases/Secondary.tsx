@@ -13,12 +13,13 @@ import { Modal } from "@/components/app/molecules/Overlays";
 import { Dropzone, FileRow } from "@/components/app/molecules/Upload";
 import { toast } from "@/components/app/molecules/Toast";
 import { cn } from "@/lib/cn";
-import { dateLabel, fileSize, intakeModelName, pct, pctToRatio, type InboxItem, type IntakeItem, type IntakeValue, type SetupVersion } from "@/lib/app/adapters/leases";
+import { dateLabel, eventLabel, fileSize, intakeModelName, pct, pctToRatio, type InboxItem, type IntakeItem, type IntakeValue, type SetupVersion } from "@/lib/app/adapters/leases";
 import {
   errText, importErrors, intakeTemplate, memberNameOf, openUrl, reportUrl, useImport, useImportAction, useImportFields, useImports,
   useInbox, useIntakeAction, useIntakeBatch, useIntakeHistory, useIntakeSettings, useItemDraft, useLeaseDecision, useLeasesSetup, useOpenPeriod, usePeriods, useReportKinds,
   useReports, useRequestReport, useSaveEntity, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadIntake, reviewersOf,
 } from "@/lib/hooks/leases";
+import { ChangeReview } from "./ChangeReview";
 import { Cell, Failed, LeasesHeader, Loading, NUM, TD, TH, when } from "./parts";
 
 const Page = ({ children }: { children: React.ReactNode }) => <div className="mx-auto grid max-w-[1100px] gap-4">{children}</div>;
@@ -126,14 +127,14 @@ export function AddLeases({ batch }: { batch?: string }) {
   ].sort((a, b) => b.at.localeCompare(a.at));
   return (
     <Page>
-      <LeasesHeader title="Add leases" sub="Drop signed contracts or a spreadsheet of leases, as many as you like. We read them, you confirm, and each one becomes a lease ready for approval."
+      <LeasesHeader title="Add leases" sub="Drop signed contracts, amendments or a spreadsheet of leases, as many as you like. We read them and tell new leases from changes to leases you already have; you confirm, and each goes for approval."
         actions={<><Button onClick={() => void openUrl(intakeTemplate()).catch((e) => toast(errText(e)))}>Excel template <Download aria-hidden className="size-3.5" /></Button><Button variant="primary" href="/leases/new">Enter one by hand <PenLine aria-hidden className="size-3.5" /></Button></>} />
       {settings.data && !ai && (
         <Banner tone="info"><b>Reading contracts is off.</b> {settings.data.aiEnabled ? "It isn’t set up on the server yet." : "Komputy turned it off for this workspace. Contact support to turn it back on."} Spreadsheets and entering leases by hand still work.</Banner>
       )}
       {up != null ? <ProgressBar value={up} label="Uploading" /> : (
-        <Dropzone onFiles={(f) => void onFiles(f)} accept={ai ? ACCEPT : ".xlsx,.xlsm,.csv"} label={ai ? "Drop contracts or a spreadsheet" : "Drop a spreadsheet of leases"}
-          hint={ai ? "Signed contracts as PDF, Word, scans or photos · or an Excel/CSV list of leases in any layout · up to 25 MB each" : "Excel or CSV, any layout · up to 25 MB"} />
+        <Dropzone onFiles={(f) => void onFiles(f)} accept={ai ? ACCEPT : ".xlsx,.xlsm,.csv"} label={ai ? "Drop contracts, amendments or a spreadsheet" : "Drop a spreadsheet of leases"}
+          hint={ai ? "New contracts, addenda, renewals, rent reviews or exit agreements as PDF, Word, scans or photos · or an Excel/CSV list of leases in any layout · up to 25 MB each" : "Excel or CSV, any layout · up to 25 MB"} />
       )}
       {open && (open.kind === "intake" ? <IntakeDetail code={open.code} onClose={() => setOpen(null)} /> : <ImportDetail code={open.code} onClose={() => setOpen(null)} />)}
       <Cell title="Recent uploads">
@@ -152,17 +153,25 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
   const q = useIntakeBatch(code);
   const draft = useItemDraft(code), action = useIntakeAction(code);
   const [view, setView] = useState<IntakeItem | null>(null);
+  const [changeId, setChangeId] = useState<string | null>(null);
+  const reviewers = reviewersOf(useLeasesSetup().data);
+  const [picked, setPicked] = useState("");
+  const approver = picked || reviewers[0]?.id || "";
   if (!q.data) return q.isLoading ? <Cell title={code}><p className="font-ui text-sm text-body">Loading…</p></Cell> : <Failed error={q.error} />;
   const b = q.data;
-  const run = (a: "commit" | "cancel", ok: string) => action.mutate(a, { onSuccess: () => toast(ok), onError: (e) => toast(errText(e)) });
+  const run = (a: "commit" | "cancel", ok: string) => action.mutate({ action: a, ...(a === "commit" && changes && { approverId: approver }) }, { onSuccess: () => toast(ok), onError: (e) => toast(errText(e)) });
   // Confirm and Edit both create the draft; Edit then opens it in the lease editor
-  const make = (it: IntakeItem, edit: boolean) => draft.mutate(it.id, {
+  const make = (it: IntakeItem, edit: boolean) => draft.mutate({ id: it.id }, {
     onSuccess: (r) => { setView(null); if (edit) router.push(`/leases/new?id=${r.leaseId}`); else toast(`${it.ref}: draft created`); },
     onError: (e) => toast(errText(e)),
   });
   const busy = ["uploading", "processing", "committing"].includes(b.status);
-  const open = b.items?.filter((it) => ["ready", "needs_review", "approved"].includes(it.status)).length ?? 0;
-  const canAct = (it: IntakeItem) => b.status === "review" && !it.leaseId && ["ready", "needs_review", "approved"].includes(it.status);
+  const openItems = b.items?.filter((it) => ["ready", "needs_review", "approved"].includes(it.status)) ?? [];
+  const open = openItems.length, changes = openItems.filter((it) => it.action === "amend").length;
+  const canAct = (it: IntakeItem) => b.status === "review" && it.action !== "amend" && !it.leaseId && ["ready", "needs_review", "approved"].includes(it.status);
+  const change = changeId ? b.items?.find((it) => it.id === changeId) : undefined;
+  const sent = b.items?.filter((it) => it.action === "amend" && it.status === "created").length ?? 0;
+  const drafted = b.items?.filter((it) => it.action !== "amend" && it.status === "created").length ?? 0;
   return (
     <Cell title={`${b.code} · ${b.kind === "sheet" ? "spreadsheet" : "contracts"}`} right={<span className="flex items-center gap-2"><StatusChip status={chip(b.status)}>{b.status}</StatusChip><Button size="sm" variant="ghost" onClick={onClose}>Close</Button></span>}>
       {busy && <div aria-live="polite" className="mb-3 flex items-center gap-3"><ProgressBar value={b.total ? (b.progress / b.total) * 100 : 0} label="Intake progress" className="flex-1" /><span className="font-mono text-xs tabular-nums">{b.progress} / {b.total}</span></div>}
@@ -174,12 +183,18 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
             <tbody>
               {b.items.map((it) => (
                 <tr key={it.id}>
-                  <td className={cn(TD, "max-w-64 truncate")} title={it.name}><span className="font-mono text-xs">{it.ref}</span> {it.name}{it.message && <span className="block text-xs text-bad">{it.message}</span>}</td>
+                  <td className={cn(TD, "max-w-64 truncate")} title={it.name}>
+                    {it.action === "amend"
+                      ? <><span className="font-mono text-xs text-blue">Change</span> {it.target ? `${it.target.code} · ${it.target.name}` : <span className="text-bad">lease not found</span>}<span className="block text-xs text-body">{eventLabel(it.fields.change_kind?.value ?? "") || "Type of change to confirm"}{it.fields.effective_date?.value ? ` · from ${dateLabel(it.fields.effective_date.value)}` : ""}</span></>
+                      : <><span className="font-mono text-xs">{it.ref}</span> {it.name}</>}
+                    {it.message && <span className="block text-xs text-bad">{it.message}</span>}</td>
                   <td className={cn(TD, "max-w-40 truncate text-body")}>{it.fileName ?? "-"}{b.kind === "documents" && it.model && <span className="block text-xs text-subtle">Read by {intakeModelName(it.model)} · ${(it.cost ?? 0).toFixed(2)}</span>}</td>
-                  <td className={TD}><StatusChip status={chip(it.status)}>{it.status === "needs_review" || it.status === "ready" ? "to confirm" : it.status}</StatusChip></td>
+                  <td className={TD}><StatusChip status={chip(it.status)}>{it.status === "needs_review" || it.status === "ready" ? "to confirm" : it.action === "amend" && it.status === "created" ? "sent for approval" : it.status}</StatusChip></td>
                   <td className={TD}><span className="flex gap-1.5">
-                    {it.leaseId ? <Button size="sm" href={`/leases/new?id=${it.leaseId}`}>Open draft</Button> : it.status !== "extracting" && it.status !== "error" && <Button size="sm" onClick={() => setView(it)}>Preview</Button>}
-                    {canAct(it) && <Button size="sm" variant="primary" loading={draft.isPending && draft.variables === it.id} onClick={() => make(it, false)}>Confirm</Button>}
+                    {it.action === "amend" ? (it.status === "created" && it.leaseId ? <Button size="sm" href={`/leases/${it.leaseId}`}>Open lease</Button>
+                      : it.status !== "extracting" && !it.message && <Button size="sm" variant={b.status === "review" ? "primary" : "secondary"} onClick={() => setChangeId(it.id)}>{b.status === "review" ? "Review change" : "View"}</Button>)
+                    : it.leaseId ? <Button size="sm" href={`/leases/new?id=${it.leaseId}`}>Open draft</Button> : it.status !== "extracting" && it.status !== "error" && <Button size="sm" onClick={() => setView(it)}>Preview</Button>}
+                    {canAct(it) && <Button size="sm" variant="primary" loading={draft.isPending && draft.variables?.id === it.id} onClick={() => make(it, false)}>Confirm</Button>}
                     {canAct(it) && <Button size="sm" onClick={() => make(it, true)}>Edit</Button>}
                   </span></td>
                 </tr>
@@ -189,12 +204,20 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
         </div>
       ) : !busy && <p className="font-ui text-sm text-body">No items in this batch.</p>}
       {b.status === "review" && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {open > 1 && <Button variant="primary" loading={action.isPending} onClick={() => run("commit", "Creating drafts…")}>Confirm all ({open})</Button>}
+        <div className="mt-4 flex flex-wrap items-end gap-2">
+          {open > 1 && changes > 0 && <Field label={`${changes} change${changes === 1 ? "" : "s"} to existing leases go to`} className="w-64">
+            <Select value={approver} onChange={(e) => setPicked(e.target.value)}>{reviewers.length ? reviewers.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.role}</option>) : <option value="">No reviewer available</option>}</Select>
+          </Field>}
+          {open > 1 && <Button variant="primary" loading={action.isPending} disabledReason={changes && !approver ? "No reviewer available" : undefined}
+            onClick={() => run("commit", changes === open ? "Sending the changes for approval…" : changes ? "Creating drafts and sending the changes for approval…" : "Creating drafts…")}>Confirm all ({open})</Button>}
           <Button variant="danger" onClick={() => run("cancel", "Batch cancelled")}>Cancel batch</Button>
         </div>
       )}
-      {b.status === "done" && <Button href="/leases?view=drafts" className="mt-4">View the new drafts</Button>}
+      {b.status === "done" && (sent > 0 || drafted > 0) && <div className="mt-4 flex flex-wrap items-center gap-3">
+        {drafted > 0 && <Button href="/leases?view=drafts">View the new drafts</Button>}
+        {sent > 0 && <span className="font-ui text-sm text-body">{sent} change{sent === 1 ? "" : "s"} to existing leases sent for approval.</span>}
+      </div>}
+      {change && <ChangeReview key={change.id} code={code} it={change} onClose={() => setChangeId(null)} />}
       {view && <IntakePreview it={view} busy={draft.isPending} canAct={canAct(view)} onClose={() => setView(null)} onConfirm={() => make(view, false)} onEdit={() => make(view, true)} />}
     </Cell>
   );

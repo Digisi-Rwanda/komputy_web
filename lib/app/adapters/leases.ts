@@ -54,7 +54,9 @@ export type ImportBatch = {
   id: string; fileName: string; size: number; status: string; progress: number; headers: string[]; mapping: Record<string, string>; warningsAccepted: boolean;
   createdByName: string; createdAt: string | null; committedAt: string | null; rowCount: number; errors: number; warnings: number; rows?: ImportRow[];
 };
-export type IntakeItem = { id: string; ref: string; name: string; status: "extracting" | "ready" | "needs_review" | "error" | "approved" | "created"; fileName: string | null; issues: { field: string; level: string; message: string }[]; leaseId: string | null; message?: string; model?: string | null; tokens?: number | null; cost?: number | null;
+export type IntakeItem = { id: string; ref: string; name: string; status: "extracting" | "ready" | "needs_review" | "error" | "approved" | "created";
+  /** amend: the document changes the lease in target (leaseId), recorded as a lease event for approval. */
+  action: "create" | "amend"; target?: { id: string; code: string; name: string } | null; fileName: string | null; issues: { field: string; level: string; message: string }[]; leaseId: string | null; message?: string; model?: string | null; tokens?: number | null; cost?: number | null;
   fields: Record<string, IntakeValue>; arrays: Record<"payments" | "options" | "components", Record<string, IntakeValue>[]> };
 export type IntakeValue = { value: string | null; source: string; page?: number; quote?: string; confidence?: "high" | "medium" | "low"; note?: string };
 export type SheetMapping = { sheet: string; role: string; columns: Record<string, string | null>; samples?: Record<string, string[]> };

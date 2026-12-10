@@ -8,7 +8,7 @@ import { waitForEvent } from "@/lib/realtime";
 import {
   composeOverview, currentPeriod, fromDashboard, toClose, toDetail, toJournal, toRegister,
   type AuditRow, type Batch, type BatchSummary, type Calc, type CloseDto, type DashboardDto, type EventIn, type EventPreview, type ImportBatch, type InboxDto,
-  type IntakeBatch, type IntakeSettings, type LeaseDetailDto, type Period, type Portfolio, type RateOut, type RegisterFilter, type RegisterList, type ReportFile,
+  type IntakeBatch, type IntakeItem, type IntakeSettings, type LeaseDetailDto, type Period, type Portfolio, type RateOut, type RegisterFilter, type RegisterList, type ReportFile,
   type ReportKind, type SavedView, type ScheduleDto, type Setup, type SheetMapping,
 } from "@/lib/app/adapters/leases";
 
@@ -140,8 +140,12 @@ export const useIntakeBatch = (code: string | null) =>
 export const intakeTemplate = () => api.get<{ url: string }>(`${B}/template?v=2`);
 export const useUploadIntake = () => useWrite((v: { kind: "sheet" | "documents"; files: File[]; onProgress?: (i: number, f: number) => void }) => uploadLeasesIntake(v.kind, v.files, v.onProgress));
 export const useSaveIntakeMapping = (code: string) => useWrite((mapping: SheetMapping[]) => api.put<IntakeBatch>(`${B}/${code}/mapping`, { mapping }));
-export const useItemDraft = (code: string) => useWrite((id: string) => api.post<{ leaseId: string }>(`${B}/${code}/items/${id}/draft`));
-export const useIntakeAction = (code: string) => useWrite((a: "commit" | "cancel") => api.post<IntakeBatch>(`${B}/${code}/${a}`));
+/** Confirm one item: a new lease becomes a draft; a change to an existing lease goes to the reviewer (approverId). */
+export const useItemDraft = (code: string) => useWrite((v: { id: string; approverId?: string }) => api.post<{ leaseId: string }>(`${B}/${code}/items/${v.id}/draft`, v.approverId ? { approverId: v.approverId } : {}));
+export const usePatchIntakeItem = (code: string) =>
+  useWrite((v: { id: string; fields?: Record<string, string | null>; leaseId?: string }) => api.patch<IntakeItem>(`${B}/${code}/items/${v.id}`, { ...(v.fields && { fields: v.fields }), ...(v.leaseId && { leaseId: v.leaseId }) }));
+export const useIntakeAction = (code: string) =>
+  useWrite((a: { action: "commit" | "cancel"; approverId?: string }) => api.post<IntakeBatch>(`${B}/${code}/${a.action}`, a.approverId ? { approverId: a.approverId } : {}));
 
 /* ---------- inbox ---------- */
 const useInboxRaw = (enabled = true) => useQuery({ queryKey: qk.leases.inbox, queryFn: () => api.get<InboxDto>("/api/leases/inbox"), enabled });
