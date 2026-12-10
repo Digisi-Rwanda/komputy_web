@@ -1,6 +1,4 @@
 "use client";
-import Link from "next/link";
-import { cn } from "@/lib/cn";
 import { Label } from "@/components/app/atoms/Misc";
 import { Skeleton } from "@/components/app/atoms/Misc";
 import { Button } from "@/components/app/atoms/Button";
@@ -49,21 +47,6 @@ export function LeasesHeader({ title, sub, actions, eyebrow = "IFRS 16" }: { tit
       </div>
       {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </header>
-  );
-}
-
-const TABS = [["Overview", "/leases"], ["Register", "/leases/register"], ["Close", "/leases/close"], ["Journals", "/leases/journals"]] as const;
-export function LeasesTabs({ active }: { active: (typeof TABS)[number][1] }) {
-  return (
-    <nav aria-label="Lease sections" className="mt-5 flex gap-2 overflow-x-auto border-b border-line">
-      {TABS.map(([l, href]) => (
-        <Link key={href} href={href} aria-current={href === active ? "page" : undefined}
-          className={cn("-mb-px grid h-10 place-items-center border-b-2 px-4 font-mono text-[0.75rem] tracking-[0.06em] uppercase focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue",
-            href === active ? "border-blue text-ink" : "border-transparent text-body hover:text-ink")}>
-          {l}
-        </Link>
-      ))}
-    </nav>
   );
 }
 

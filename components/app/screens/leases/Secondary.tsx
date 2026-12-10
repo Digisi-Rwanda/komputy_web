@@ -1,9 +1,8 @@
 "use client";
-// Smaller lease screens the nav links to: imports, intake, inbox, journals, reports, setup.
+// Lease screens beside the register and close: Add leases, approvals, reports, settings.
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Download, FileSpreadsheet, FileText, Inbox as InboxIcon, Mail, ShieldCheck } from "lucide-react";
+import { AlertCircle, Download, FileSpreadsheet, FileText, Inbox as InboxIcon, Mail, PenLine } from "lucide-react";
 import { Button } from "@/components/app/atoms/Button";
 import { DateField, Field, Input, Select, Textarea } from "@/components/app/atoms/Field";
 import { ProgressBar } from "@/components/app/atoms/Misc";
@@ -14,46 +13,16 @@ import { Modal } from "@/components/app/molecules/Overlays";
 import { Dropzone, FileRow } from "@/components/app/molecules/Upload";
 import { toast } from "@/components/app/molecules/Toast";
 import { cn } from "@/lib/cn";
-import { useStepUp } from "@/lib/auth/step-up";
-import { dateLabel, fileSize, intakeModelName, num, pct, pctToRatio, type InboxItem, type IntakeItem, type IntakeValue, type SetupVersion } from "@/lib/app/adapters/leases";
+import { dateLabel, fileSize, intakeModelName, pct, pctToRatio, type InboxItem, type IntakeItem, type IntakeValue, type SetupVersion } from "@/lib/app/adapters/leases";
 import {
-  errText, exportBatch, importErrors, importTemplate, intakeTemplate, memberNameOf, openUrl, reportUrl, useBatch, useBatches, useImport, useImportAction, useImportFields, useImports,
-  useInbox, useIntakeAction, useIntakeBatch, useIntakeHistory, useIntakeSettings, useItemDraft, useLeaseDecision, useLeasesSetup, useOpenPeriod, usePeriods, usePostBatch, useReportKinds,
-  useReports, useRequestReport, useSaveEntity, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadImport, useUploadIntake, reviewersOf,
+  errText, importErrors, intakeTemplate, memberNameOf, openUrl, reportUrl, useImport, useImportAction, useImportFields, useImports,
+  useInbox, useIntakeAction, useIntakeBatch, useIntakeHistory, useIntakeSettings, useItemDraft, useLeaseDecision, useLeasesSetup, useOpenPeriod, usePeriods, useReportKinds,
+  useReports, useRequestReport, useSaveEntity, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadIntake, reviewersOf,
 } from "@/lib/hooks/leases";
-import { Cell, Failed, LeasesHeader, LeasesTabs, Loading, NUM, TD, TH, fmt, when } from "./parts";
-import { JournalTable } from "./Close";
+import { Cell, Failed, LeasesHeader, Loading, NUM, TD, TH, when } from "./parts";
 
 const Page = ({ children }: { children: React.ReactNode }) => <div className="mx-auto grid max-w-[1100px] gap-4">{children}</div>;
 const chip = (s: string): Status => (["committed", "done", "posted", "approved", "created", "validated", "ready"].includes(s) ? "approved" : ["failed", "error", "cancelled", "rejected", "needs_fixing"].includes(s) ? "terminated" : ["draft"].includes(s) ? "draft" : "pending");
-
-/* ---------- imports ---------- */
-export function LeaseImports() {
-  const list = useImports();
-  const [code, setCode] = useState<string | null>(null);
-  const [up, setUp] = useState<{ name: string; progress: number } | null>(null);
-  const upload = useUploadImport();
-  const onFiles = (fs: File[]) => {
-    const f = fs[0];
-    if (!f) return;
-    if (f.size > 20 * 1048576) return toast("Imports can be up to 20 MB");
-    setUp({ name: f.name, progress: 0 });
-    upload.mutate({ file: f, onProgress: (x) => setUp({ name: f.name, progress: x * 100 }) }, { onSuccess: (c) => { setCode(c); toast(`${f.name} uploaded`); }, onError: (e) => toast(errText(e)), onSettled: () => setUp(null) });
-  };
-  return (
-    <Page>
-      <LeasesHeader title="Imports" sub={<>Bring leases in from Excel. Each import is checked, then committed as drafts. Contracts in PDF or Word? <Link href="/leases/intake" className="text-blue underline">Use Intake</Link></>} actions={<Button onClick={() => void openUrl(importTemplate()).catch((e) => toast(errText(e)))}>Template <Download aria-hidden className="size-3.5" /></Button>} />
-      {up ? <FileRow name={up.name} state="uploading" progress={up.progress} /> : <Dropzone onFiles={onFiles} multiple={false} hint=".xlsx or .csv, one lease per row · up to 20 MB" />}
-      {code && <ImportDetail code={code} onClose={() => setCode(null)} />}
-      <Cell title="Recent imports">
-        {list.isLoading ? <p className="font-ui text-sm text-body">Loading…</p> : list.data?.length ? list.data.map((i) => (
-          <ListRow key={i.id} lead={<FileSpreadsheet aria-hidden strokeWidth={1.5} className="size-4 text-blue" />} title={<span className="truncate">{i.id} · {i.fileName}</span>} sub={`${i.rowCount} rows · ${i.errors} errors · ${i.warnings} warnings · ${i.createdByName} · ${when(i.createdAt)}`}
-            action={<span className="flex items-center gap-2"><StatusChip status={chip(i.status)}>{i.status.replace(/_/g, " ")}</StatusChip><Button size="sm" onClick={() => setCode(i.id)}>Open</Button></span>} />
-        )) : <EmptyState icon={FileSpreadsheet} title="No imports yet" className="border-0">Download the template, fill one lease per row, then drop it above.</EmptyState>}
-      </Cell>
-    </Page>
-  );
-}
 
 function ImportDetail({ code, onClose }: { code: string; onClose: () => void }) {
   const q = useImport(code);
@@ -104,7 +73,7 @@ function ImportDetail({ code, onClose }: { code: string; onClose: () => void }) 
           <span className="flex items-center gap-2">
             <Select aria-label="Approver" value={approverId} onChange={(e) => setApprover(e.target.value)} className="h-9 w-48">{approvers.length ? approvers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>) : <option value="">No reviewer</option>}</Select>
             <Button variant="primary" loading={submit.isPending} disabledReason={approverId ? undefined : "No reviewer available"} onClick={() => submit.mutate(approverId, { onSuccess: (r) => toast(`${r.submitted} drafts sent for approval`), onError: (e) => toast(errText(e)) })}>Submit drafts</Button>
-            <Button href="/leases/register?view=drafts">View drafts</Button>
+            <Button href="/leases?view=drafts">View drafts</Button>
           </span>
         )}
         {!["committed", "cancelled", "committing"].includes(b.status) && <Button variant="danger" onClick={() => run("cancel", "Import cancelled")}>Cancel import</Button>}
@@ -113,39 +82,66 @@ function ImportDetail({ code, onClose }: { code: string; onClose: () => void }) 
   );
 }
 
-/* ---------- intake ---------- */
-export function LeaseIntake() {
+/* ---------- add leases: one place for contracts, spreadsheets and hand entry ---------- */
+const SHEET = /\.(xlsx|xlsm|csv)$/i;
+const ACCEPT = ".pdf,.docx,.doc,.odt,.rtf,.png,.jpg,.jpeg,.webp,.xlsx,.xlsm,.csv";
+type Opened = { kind: "intake" | "import"; code: string };
+/** Contracts and spreadsheets go through the same drop zone; older spreadsheet imports stay openable in the same history. */
+export function AddLeases({ batch }: { batch?: string }) {
   const settings = useIntakeSettings();
-  const list = useIntakeHistory();
+  const intake = useIntakeHistory();
+  const imports = useImports();
   const upload = useUploadIntake();
-  const [code, setCode] = useState<string | null>(null);
+  const [open, setOpen] = useState<Opened | null>(batch ? { kind: "intake", code: batch } : null);
   const [up, setUp] = useState<number | null>(null);
-  const ai = settings.data?.configured && settings.data.aiEnabled;
-  const start = (kind: "sheet" | "documents") => (files: File[]) => {
+  const ai = !!(settings.data?.configured && settings.data.aiEnabled);
+  const send = (kind: "sheet" | "documents", files: File[]) =>
+    new Promise<string>((ok, no) => upload.mutate({ kind, files, onProgress: (i, f) => setUp(((i + f) / files.length) * 100) }, { onSuccess: ok, onError: no }));
+  const onFiles = async (files: File[]) => {
+    if (!files.length) return;
     if (files.some((f) => f.size > 25 * 1048576)) return toast("Each file can be up to 25 MB");
+    const sheets = files.filter((f) => SHEET.test(f.name)), docs = files.filter((f) => !SHEET.test(f.name));
+    if (sheets.length > 1) return toast("Add one spreadsheet at a time. It can hold any number of leases.");
+    if (docs.length && !ai) return toast("Reading contracts is turned off for this workspace. Upload a spreadsheet, or enter the lease by hand.");
     setUp(0);
-    upload.mutate({ kind, files, onProgress: (i, f) => setUp(((i + f) / files.length) * 100) }, { onSuccess: (c) => { setCode(c); toast(`${files.length} file${files.length === 1 ? "" : "s"} uploaded`); }, onError: (e) => toast(errText(e)), onSettled: () => setUp(null) });
+    try {
+      let code = "";
+      if (sheets.length) code = await send("sheet", sheets);
+      if (docs.length) code = await send("documents", docs);
+      setOpen({ kind: "intake", code });
+      toast(`${files.length} file${files.length === 1 ? "" : "s"} uploaded. Reading them now.`);
+    } catch (e) { toast(errText(e)); }
+    finally { setUp(null); }
   };
+  const history = [
+    ...(intake.data ?? []).map((b) => ({
+      key: `i-${b.code}`, at: String(b.createdAt ?? ""), open: { kind: "intake" as const, code: b.code }, sheet: b.kind === "sheet", status: b.status,
+      title: `${b.code} · ${b.fileNames.join(", ") || (b.kind === "sheet" ? "spreadsheet" : "contracts")}`,
+      sub: `${b.total} lease${b.total === 1 ? "" : "s"} · ${b.counts.ready + b.counts.needs_review} to confirm · ${b.counts.created} added · ${when(b.createdAt)}`,
+    })),
+    ...(imports.data ?? []).map((i) => ({
+      key: `m-${i.id}`, at: String(i.createdAt ?? ""), open: { kind: "import" as const, code: i.id }, sheet: true, status: i.status,
+      title: `${i.id} · ${i.fileName}`, sub: `${i.rowCount} rows · ${i.errors} errors · earlier spreadsheet import · ${when(i.createdAt)}`,
+    })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
   return (
     <Page>
-      <LeasesHeader title="Intake" sub="Turn contracts and spreadsheets into lease drafts. Every field is checked before a draft is created." actions={<Button onClick={() => void openUrl(intakeTemplate()).catch((e) => toast(errText(e)))}>Template <Download aria-hidden className="size-3.5" /></Button>} />
+      <LeasesHeader title="Add leases" sub="Drop signed contracts or a spreadsheet of leases, as many as you like. We read them, you confirm, and each one becomes a lease ready for approval."
+        actions={<><Button onClick={() => void openUrl(intakeTemplate()).catch((e) => toast(errText(e)))}>Excel template <Download aria-hidden className="size-3.5" /></Button><Button variant="primary" href="/leases/new">Enter one by hand <PenLine aria-hidden className="size-3.5" /></Button></>} />
       {settings.data && !ai && (
-        <Banner tone="info"><b>AI contract reading is off.</b> {settings.data.aiEnabled ? "It isn’t set up on the server yet, so contracts can’t be read automatically." : "Komputy turned it off for this workspace. Contact support to turn it back on."} Spreadsheet intake still works.</Banner>
+        <Banner tone="info"><b>Reading contracts is off.</b> {settings.data.aiEnabled ? "It isn’t set up on the server yet." : "Komputy turned it off for this workspace. Contact support to turn it back on."} Spreadsheets and entering leases by hand still work.</Banner>
       )}
       {up != null ? <ProgressBar value={up} label="Uploading" /> : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Dropzone onFiles={start("sheet")} multiple={false} accept=".xlsx,.csv" label="Lease spreadsheet" hint="One sheet of leases, any layout" />
-          {ai ? <Dropzone onFiles={start("documents")} accept=".pdf,.docx,.doc,.odt,.rtf,.png,.jpg,.jpeg,.webp" label="Signed contracts" hint="PDF, Word or scans · up to 25 MB each" />
-            : <div className="grid place-items-center border border-dashed border-line px-6 py-7 text-center font-ui text-sm text-subtle">Contract upload needs AI extraction</div>}
-        </div>
+        <Dropzone onFiles={(f) => void onFiles(f)} accept={ai ? ACCEPT : ".xlsx,.xlsm,.csv"} label={ai ? "Drop contracts or a spreadsheet" : "Drop a spreadsheet of leases"}
+          hint={ai ? "Signed contracts as PDF, Word, scans or photos · or an Excel/CSV list of leases in any layout · up to 25 MB each" : "Excel or CSV, any layout · up to 25 MB"} />
       )}
-      {code && <IntakeDetail code={code} onClose={() => setCode(null)} />}
-      <Cell title={`Batches · ${list.data?.length ?? 0}`}>
-        {list.data?.length ? list.data.map((b) => (
-          <ListRow key={b.code} lead={<FileText aria-hidden strokeWidth={1.5} className="size-4 text-blue" />} title={<span className="truncate">{b.code} · {b.fileNames.join(", ") || b.kind}</span>}
-            sub={`${b.total} item${b.total === 1 ? "" : "s"} · ${b.counts.ready} ready · ${b.counts.needs_review} to review · ${b.counts.created} created · ${when(b.createdAt)}`}
-            action={<span className="flex items-center gap-2"><StatusChip status={chip(b.status)}>{b.status}</StatusChip><Button size="sm" onClick={() => setCode(b.code)}>Open</Button></span>} />
-        )) : <EmptyState icon={InboxIcon} title="No intake batches" className="border-0">Drop a spreadsheet or contracts above to start.</EmptyState>}
+      {open && (open.kind === "intake" ? <IntakeDetail code={open.code} onClose={() => setOpen(null)} /> : <ImportDetail code={open.code} onClose={() => setOpen(null)} />)}
+      <Cell title="Recent uploads">
+        {history.length ? history.map((h) => (
+          <ListRow key={h.key} lead={h.sheet ? <FileSpreadsheet aria-hidden strokeWidth={1.5} className="size-4 text-blue" /> : <FileText aria-hidden strokeWidth={1.5} className="size-4 text-blue" />}
+            title={<span className="truncate">{h.title}</span>} sub={h.sub}
+            action={<span className="flex items-center gap-2"><StatusChip status={chip(h.status)}>{h.status.replace(/_/g, " ")}</StatusChip><Button size="sm" onClick={() => setOpen(h.open)}>Open</Button></span>} />
+        )) : <EmptyState icon={InboxIcon} title="Nothing uploaded yet" className="border-0">Drop contracts or a spreadsheet above, or enter a lease by hand.</EmptyState>}
       </Cell>
     </Page>
   );
@@ -198,7 +194,7 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
           <Button variant="danger" onClick={() => run("cancel", "Batch cancelled")}>Cancel batch</Button>
         </div>
       )}
-      {b.status === "done" && <Button href="/leases/register?view=drafts" className="mt-4">View drafts</Button>}
+      {b.status === "done" && <Button href="/leases?view=drafts" className="mt-4">View the new drafts</Button>}
       {view && <IntakePreview it={view} busy={draft.isPending} canAct={canAct(view)} onClose={() => setView(null)} onConfirm={() => make(view, false)} onEdit={() => make(view, true)} />}
     </Cell>
   );
@@ -240,17 +236,16 @@ function IntakePreview({ it, busy, canAct, onClose, onConfirm, onEdit }: { it: I
   );
 }
 
-/* ---------- inbox ---------- */
+/* ---------- approvals: shown on the Leases page ---------- */
 type Box = "waiting" | "submitted" | "done";
-const itemHref = (m: InboxItem) => (m.leaseId ? `/leases/${m.leaseId}` : m.type === "setup" ? "/leases/setup" : m.type === "journal" ? "/leases/journals" : "/leases/inbox");
-export function LeaseInbox() {
+const itemHref = (m: InboxItem) => (m.leaseId ? `/leases/${m.leaseId}` : m.type === "setup" ? "/leases/setup" : m.type === "journal" ? "/leases/close" : "/leases");
+export function Approvals() {
   const q = useInbox();
   const [box, setBox] = useState<Box>("waiting");
   const decide = useLeaseDecision(), setupDecide = useSetupDecision();
   const [ret, setRet] = useState<InboxItem | null>(null);
   const [text, setText] = useState("");
-  if (q.isLoading) return <Loading />;
-  if (!q.data) return <Failed error={q.error} retry={() => q.refetch()} />;
+  if (!q.data) return <Cell title="Approvals"><p className="font-ui text-sm text-body">{q.isLoading ? "Loading…" : "Couldn’t load approvals."}</p></Cell>;
   const items = q.data[box];
   const approve = (m: InboxItem, ok: boolean, comment = "") => {
     const done = { onSuccess: () => toast(`${m.lease ?? m.title} ${ok ? "approved" : "returned"}`), onError: (e: unknown) => toast(errText(e)) };
@@ -258,82 +253,27 @@ export function LeaseInbox() {
     else if (m.leaseId && m.rev != null) decide.mutate({ id: m.leaseId, rev: m.rev, approve: ok, text: comment }, done);
   };
   return (
-    <Page>
-      <LeasesHeader title="Inbox" sub="Approvals waiting for you, and what you’ve sent." />
-      <Tabs label="Inbox" value={box} onChange={setBox} items={[{ value: "waiting", label: "Waiting for you", count: q.data.waiting.length }, { value: "submitted", label: "Submitted", count: q.data.submitted.length }, { value: "done", label: "Done", count: q.data.done.length }]} />
-      <Cell title={`${items.length} item${items.length === 1 ? "" : "s"}`}>
+    <Cell title="Approvals">
+      <Tabs label="Approvals" value={box} onChange={setBox} items={[{ value: "waiting", label: "Waiting for you", count: q.data.waiting.length }, { value: "submitted", label: "Sent by you", count: q.data.submitted.length }, { value: "done", label: "Done", count: q.data.done.length }]} />
+      <div className="-mx-5 mt-2 max-h-80 overflow-y-auto">
         {items.length ? items.map((m) => (
           <ListRow key={m.id} unread={box === "waiting"} lead={<Mail aria-hidden strokeWidth={1.5} className="size-4 text-blue" />} title={<span className="truncate">{m.title}</span>} sub={`${m.meta}${m.at ? ` · ${when(m.at)}` : ""}${m.returnComment ? ` · “${m.returnComment}”` : ""}`}
             action={<span className="flex items-center gap-2">
               {box === "waiting" && m.type !== "journal" ? <>
                 <Button size="sm" variant="primary" onClick={() => approve(m, true)}>Approve</Button>
-                <Button size="sm" onClick={() => setRet(m)}>Return</Button>
+                <Button size="sm" onClick={() => setRet(m)}>Send back</Button>
               </> : <StatusChip status={chip(m.status)}>{m.status.replace(/_/g, " ")}</StatusChip>}
               <Button size="sm" href={itemHref(m)}>Open</Button>
             </span>} />
-        )) : <EmptyState icon={InboxIcon} title="Nothing here" className="border-0">{box === "waiting" ? "No approvals waiting for you." : "Nothing yet."}</EmptyState>}
-      </Cell>
-      <Modal open={!!ret} onOpenChange={(o) => !o && setRet(null)} title={`Return ${ret?.lease ?? ret?.title}`} description="Tell the preparer what to fix. It goes back to them as a draft.">
+        )) : <p className="px-5 py-3 font-ui text-sm text-body">{box === "waiting" ? "Nothing is waiting for your approval." : "Nothing here yet."}</p>}
+      </div>
+      <Modal open={!!ret} onOpenChange={(o) => !o && setRet(null)} title={`Send back ${ret?.lease ?? ret?.title}`} description="Tell the preparer what to fix. It goes back to them as a draft.">
         <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); if (ret) approve(ret, false, text.trim()); setRet(null); setText(""); }}>
           <Textarea autoFocus rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} aria-label="Comment" />
-          <Button type="submit" variant="primary" disabled={text.trim().length < 3} className="justify-center">Return with comment</Button>
+          <Button type="submit" variant="primary" disabled={text.trim().length < 3} className="justify-center">Send back with comment</Button>
         </form>
       </Modal>
-    </Page>
-  );
-}
-
-/* ---------- journals ---------- */
-export function LeaseJournals() {
-  const list = useBatches();
-  const [code, setCode] = useState<string | null>(null);
-  const sel = code ?? list.data?.[0]?.code ?? null;
-  const batch = useBatch(sel);
-  const post = usePostBatch();
-  const stepUp = useStepUp();
-  const [postOpen, setPostOpen] = useState(false);
-  const [erpRef, setErpRef] = useState("");
-  const name = memberNameOf(useLeasesSetup().data);
-  if (list.isLoading) return <Loading />;
-  if (!list.data) return <Failed error={list.error} retry={() => list.refetch()} />;
-  const cur = list.data.find((b) => b.code === sel);
-  return (
-    <Page>
-      <LeasesHeader title="Journals" sub="One batch per closed period, summarised by account." />
-      <LeasesTabs active="/leases/journals" />
-      <Cell title="Batches">
-        {list.data.length ? (
-          <div className="-mx-5 overflow-x-auto"><table className="w-full min-w-[640px] font-ui text-sm">
-            <thead><tr><th className={TH}>Batch</th><th className={TH}>Period</th><th className={cn(TH, "text-right")}>DR = CR</th><th className={TH}>ERP ref</th><th className={TH}>Status</th></tr></thead>
-            <tbody>{list.data.map((j) => <tr key={j.id} className={cn(j.code === sel && "bg-wash")}>
-              <td className={TD}><button type="button" onClick={() => setCode(j.code)} className="font-mono text-blue hover:underline">{j.code}</button></td><td className={TD}>{dateLabel(j.period)}</td><td className={cn(TD, NUM)}>{fmt(num(j.total))}</td><td className={cn(TD, "font-mono text-xs")}>{j.erpRef ?? "-"}</td>
-              <td className={TD}>{j.status === "posted" ? <StatusChip status="approved">Posted {j.postedBy && `· ${name(j.postedBy)}`}</StatusChip> : j.status === "draft" ? <Link href="/leases/close" className="font-mono text-xs text-blue uppercase hover:underline">In close →</Link> : <StatusChip status="pending">{j.status}</StatusChip>}</td>
-            </tr>)}</tbody>
-          </table></div>
-        ) : <EmptyState icon={FileSpreadsheet} title="No journals yet" className="border-0">Batches appear when a period’s close generates them.</EmptyState>}
-      </Cell>
-      {batch.data && cur && (
-        <>
-          <JournalTable j={batch.data} />
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button onClick={() => void openUrl(exportBatch(cur.code)).catch((e) => toast(errText(e)))}>Export <Download aria-hidden className="size-3.5" /></Button>
-            {cur.status !== "posted" && <Button variant="primary" disabledReason={["approved", "exported"].includes(cur.status) ? undefined : "Approve the batch in the close first"} onClick={() => setPostOpen(true)}><ShieldCheck aria-hidden className="size-4" />Post</Button>}
-          </div>
-        </>
-      )}
-      <Modal open={postOpen} onOpenChange={setPostOpen} title={`Post ${sel}`} description="Enter the document reference from your ERP. You’ll confirm it’s you next.">
-        <form className="mt-4 grid gap-3" onSubmit={(e) => {
-          e.preventDefault();
-          const ref = erpRef.trim(), c = sel!;
-          if (!ref) return;
-          setPostOpen(false);
-          stepUp((token) => post.mutateAsync({ code: c, erpRef: ref, token }).then(() => { toast(`${c} posted as ${ref}`); setErpRef(""); }).catch((er) => toast(errText(er))), `Post ${c} as ${ref}.`);
-        }}>
-          <Field label="ERP reference"><Input autoFocus maxLength={100} value={erpRef} onChange={(e) => setErpRef(e.target.value)} className="font-mono" /></Field>
-          <Button type="submit" variant="primary" disabled={!erpRef.trim()} className="justify-center">Post journals</Button>
-        </form>
-      </Modal>
-    </Page>
+    </Cell>
   );
 }
 
@@ -390,7 +330,7 @@ export function LeaseSetup() {
   const nextKey = last ? (() => { const [y, m] = last.split("-").map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`; })() : new Date().toISOString().slice(0, 7);
   return (
     <Page>
-      <LeasesHeader title="Setup" sub={<>Entity, periods and the versioned policies, rates and GL accounts the engine uses. {s.steps.map((x) => `${x.label}: ${x.status}`).join(" · ")}</>} />
+      <LeasesHeader title="Settings" sub={<>Your company, its months, and the policies, borrowing rates and ledger accounts the calculations use. {s.steps.map((x) => `${x.label}: ${x.status}`).join(" · ")}</>} />
       <Cell title="Entity">
         <form className="grid gap-3 sm:grid-cols-[2fr_2fr_1fr_auto] sm:items-end" onSubmit={(ev) => { ev.preventDefault(); save.mutate({ ...e, country: s.entity?.country, fyStartMonth: s.entity?.fyStartMonth }, { onSuccess: () => { toast("Entity saved"); setEnt(null); }, onError: (er) => toast(errText(er)) }); }}>
           <Field label="Legal name"><Input value={e.name} maxLength={200} onChange={(x) => setEnt({ ...e, name: x.target.value })} /></Field>

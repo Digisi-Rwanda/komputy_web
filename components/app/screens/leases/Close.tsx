@@ -12,7 +12,7 @@ import { Modal } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
 import { useStepUp } from "@/lib/auth/step-up";
 import { STEP_LABEL, currentPeriod, dateLabel, num, type JournalView } from "@/lib/app/adapters/leases";
-import { errText, exportBatch, generated, memberNameOf, openUrl, useBatch, useClose, useCloseAction, useLeasesSetup, usePeriods, usePostBatch, useRequestReport, useResolvePayment } from "@/lib/hooks/leases";
+import { errText, exportBatch, generated, memberNameOf, openUrl, useBatch, useBatches, useClose, useCloseAction, useLeasesSetup, usePeriods, usePostBatch, useRequestReport, useResolvePayment } from "@/lib/hooks/leases";
 import { Cell, Failed, Loading, NUM, SectionTitle, TD, TH, fmt, leaseHref, when } from "./parts";
 
 export function JournalTable({ j }: { j: JournalView }) {
@@ -62,7 +62,7 @@ export function LeaseClose({ period: asked }: { period?: string }) {
   const [exporting, setExporting] = useState(false);
 
   if (periods.isLoading || (key && close.isLoading)) return <Loading />;
-  if (!key) return <EmptyState icon={Lock} title="No periods yet" className="mx-auto mt-8 max-w-xl" actions={<Button href="/leases/setup">Open setup</Button>}>Open the first period in setup to start closing.</EmptyState>;
+  if (!key) return <EmptyState icon={Lock} title="No months open yet" className="mx-auto mt-8 max-w-xl" actions={<Button href="/leases/setup">Open settings</Button>}>Open your first month in Settings to start month-end.</EmptyState>;
   if (!close.data) return <Failed error={close.error} retry={() => close.refetch()} />;
   const c = close.data;
   const step = (id: string) => c.steps.find((s) => s.id === id);
@@ -88,13 +88,13 @@ export function LeaseClose({ period: asked }: { period?: string }) {
   return (
     <div className="mx-auto max-w-[1400px]">
       <header className="flex flex-wrap items-start gap-4">
-        <Button variant="icon" href="/leases" aria-label="Back to overview" className="size-10"><ArrowLeft aria-hidden className="size-4" /></Button>
+        <Button variant="icon" href="/leases" aria-label="Back to leases" className="size-10"><ArrowLeft aria-hidden className="size-4" /></Button>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 font-mono text-[0.72rem] tracking-[0.06em] uppercase"><span aria-hidden className="size-2 bg-blue" />IFRS 16 · Period</p>
-          <h1 className="font-display text-[30px] leading-tight tracking-[-0.03em] text-ink">Close · {c.long}</h1>
+          <p className="flex items-center gap-2 font-mono text-[0.72rem] tracking-[0.06em] uppercase"><span aria-hidden className="size-2 bg-blue" />IFRS 16 · Month-end</p>
+          <h1 className="font-display text-[30px] leading-tight tracking-[-0.03em] text-ink">Month-end · {c.long}</h1>
           <p className="font-ui text-sm text-body">{c.payments.length} payment{c.payments.length === 1 ? "" : "s"} in scope{c.started && <> · started by {name(c.startedBy)} {when(c.startedAt)}</>}</p>
         </div>
-        <Select aria-label="Period" value={key} onChange={(e) => setPicked(e.target.value)} className="w-40">
+        <Select aria-label="Month" value={key} onChange={(e) => setPicked(e.target.value)} className="w-40">
           {(periods.data ?? []).map((p) => <option key={p.key} value={p.key}>{dateLabel(p.key)} · {p.status}</option>)}
         </Select>
         <span className="flex h-9 items-center border border-line-blue px-3 font-mono text-[0.72rem] text-blue uppercase">{c.locked ? "Locked" : c.periodStatus}</span>
@@ -108,9 +108,9 @@ export function LeaseClose({ period: asked }: { period?: string }) {
 
       {!c.started ? (
         <Cell className="mt-4">
-          <SectionTitle>Start the close</SectionTitle>
-          <p className="font-ui text-sm text-body">Starting freezes the cut-off for {c.long}: leases, rates and events dated in the period are checked, then journals are generated, posted and the period locked.</p>
-          <Button variant="primary" className="mt-3" loading={act.isPending} disabledReason={c.locked ? "This period is locked" : undefined} onClick={() => void run("start", {}, `Close of ${c.label} started`)}><Play aria-hidden className="size-3.5" />Start close</Button>
+          <SectionTitle>Start month-end</SectionTitle>
+          <p className="font-ui text-sm text-body">We check the leases, rates and changes dated in {c.long}, produce the journals, match your payments, and you post and lock the month.</p>
+          <Button variant="primary" className="mt-3" loading={act.isPending} disabledReason={c.locked ? "This period is locked" : undefined} onClick={() => void run("start", {}, `Month-end for ${c.label} started`)}><Play aria-hidden className="size-3.5" />Start month-end</Button>
         </Cell>
       ) : (
         <>
@@ -217,6 +217,8 @@ export function LeaseClose({ period: asked }: { period?: string }) {
         </>
       )}
 
+      <JournalHistory current={key} onOpen={setPicked} />
+
       <Modal open={postOpen} onOpenChange={setPostOpen} title={`Post ${c.batchCode}`} description="Enter the document reference from your ERP. You’ll confirm it’s you next.">
         <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); if (erpRef.trim()) doPost(); }}>
           <Field label="ERP reference"><Input autoFocus maxLength={100} value={erpRef} onChange={(e) => setErpRef(e.target.value)} placeholder="e.g. SAP 5100004412" className="font-mono" /></Field>
@@ -236,5 +238,34 @@ export function LeaseClose({ period: asked }: { period?: string }) {
         </form>
       </Modal>
     </div>
+  );
+}
+
+/** Every month's journal batch in one list (this replaces the separate Journals page): open a month to post, export or reopen it. */
+function JournalHistory({ current, onOpen }: { current: string; onOpen: (period: string) => void }) {
+  const list = useBatches();
+  const name = memberNameOf(useLeasesSetup().data);
+  const rows = list.data ?? [];
+  if (!rows.length) return null;
+  return (
+    <Cell className="mt-3">
+      <SectionTitle>Journals by month</SectionTitle>
+      <div className="-mx-5 overflow-x-auto">
+        <table className="w-full min-w-[640px] font-ui text-sm">
+          <caption className="sr-only">Journal batches by month</caption>
+          <thead><tr><th className={TH}>Month</th><th className={TH}>Batch</th><th className={cn(TH, "text-right")}>DR = CR</th><th className={TH}>ERP ref</th><th className={TH}>Status</th><th className={TH}><span className="sr-only">Actions</span></th></tr></thead>
+          <tbody>{rows.map((j) => (
+            <tr key={j.id} className={cn(j.period === current && "bg-wash")}>
+              <td className={TD}>{dateLabel(j.period)}</td><td className={cn(TD, "font-mono text-xs")}>{j.code}</td><td className={cn(TD, NUM)}>{fmt(num(j.total))}</td><td className={cn(TD, "font-mono text-xs")}>{j.erpRef ?? "-"}</td>
+              <td className={TD}>{j.status === "posted" ? <StatusChip status="approved">Posted{j.postedBy && ` · ${name(j.postedBy)}`}</StatusChip> : <StatusChip status="pending">{j.status}</StatusChip>}</td>
+              <td className={TD}><span className="flex gap-1.5">
+                <Button size="sm" onClick={() => void openUrl(exportBatch(j.code)).catch((e) => toast(errText(e)))}>Export <Download aria-hidden className="size-3" /></Button>
+                {j.period !== current && <Button size="sm" onClick={() => { onOpen(j.period); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Open month</Button>}
+              </span></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </Cell>
   );
 }

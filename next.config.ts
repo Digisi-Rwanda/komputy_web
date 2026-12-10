@@ -47,6 +47,13 @@ const nextConfig: NextConfig = {
       { source: "/enterprise", destination: "/contact?topic=sales", permanent: true },
       { source: "/help", destination: "/contact?topic=support", permanent: true },
       { source: "/dashboard", destination: "/hub", permanent: false },
+      // Lease screens merged into fewer tabs (Dec 2026): query strings (view, batch) pass through.
+      { source: "/leases/register", destination: "/leases", permanent: false },
+      { source: "/leases/inbox", destination: "/leases", permanent: false },
+      { source: "/leases/intake/:path*", destination: "/leases/add", permanent: false },
+      { source: "/leases/imports/:path*", destination: "/leases/add", permanent: false },
+      { source: "/leases/journals", destination: "/leases/close", permanent: false },
+      { source: "/leases/new", has: [{ type: "query", key: "mode", value: "import" }], destination: "/leases/add", permanent: false },
     ];
   },
   // Rewrites forward every request header (Cookie, Origin) and pass Set-Cookie back; SSE has its own route handler.

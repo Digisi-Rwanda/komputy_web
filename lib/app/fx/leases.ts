@@ -86,8 +86,8 @@ export const expiring = [
 ];
 export const inbox = [
   { kind: "approval", title: "LSE-0091 approval", sub: `Head office floor 4 · ${people.eric.name} · 2 h ago`, state: "Pending", action: "Review", href: "/leases/LSE-0091" },
-  { kind: "import", title: "Import IMP-0044 · 2 leases", sub: "From lease_register_nov.xlsx · ready to commit", state: "Ready", action: "Commit", href: "/leases/imports" },
-  { kind: "intake", title: "Intake · new lease request", sub: "Data centre rack space · from procurement@kivubank.rw", state: "New", action: "Open", href: "/leases/intake" },
+  { kind: "import", title: "Import IMP-0044 · 2 leases", sub: "From lease_register_nov.xlsx · ready to commit", state: "Ready", action: "Commit", href: "/leases/add" },
+  { kind: "intake", title: "Intake · new lease request", sub: "Data centre rack space · from procurement@kivubank.rw", state: "New", action: "Open", href: "/leases/add" },
 ];
 
 // ---- detail (LSE-0087) -------------------------------------------------------

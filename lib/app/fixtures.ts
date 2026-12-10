@@ -321,7 +321,7 @@ export const paletteActions = [
 export const palettePages = [
   ["Product Hub", "/hub", "Workspace › Hub"], ["Home", "/home", "Workspace › Home"], ["ECL overview", "/ecl", "ECL › Overview"],
   ["ECL runs", "/ecl/runs", "ECL › Runs"], ["New ECL run", "/ecl/runs/new", "ECL › Runs"], ["Results explorer", "/ecl/results", "ECL › Results"],
-  ["Compare runs", "/ecl/compare", "ECL › Compare"], ["Lease register", "/leases/register", "Leases › Register"],
+  ["Compare runs", "/ecl/compare", "ECL › Compare"], ["Leases", "/leases", "Leases"],
   ["Activity", "/activity", "Workspace › Activity"], ["Notifications", "/notifications", "Workspace › Activity"],
 ] as const;
 

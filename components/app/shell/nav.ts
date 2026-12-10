@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck, Download, Inbox, Mail } from "lucide-react";
+import { CalendarCheck } from "lucide-react";
 import { Activity, BarChart3, Bell, Building2, FileText, Gauge, GitCompare, Home, LayoutGrid, Calculator, PlusSquare, Settings, Shield, ShieldCheck, ListChecks, ScrollText } from "lucide-react";
 import type { ServiceId } from "@/types/domain";
 
@@ -49,21 +49,18 @@ const ECL: NavGroup[] = [
   { label: "Configure", items: [{ label: "Setup", href: "/ecl/setup", icon: Settings }] },
 ];
 
+// One entry per job: leases (summary, approvals, list), adding them (contracts, spreadsheets, by hand), month-end (close + journals), reports, settings.
 const LEASES: NavGroup[] = [
   {
     label: "Leases",
     items: [
-      { label: "Overview", href: "/leases", icon: LayoutGrid },
-      { label: "Register", href: "/leases/register", icon: ListChecks },
-      { label: "New lease", href: "/leases/new", icon: PlusSquare },
-      { label: "Imports", href: "/leases/imports", icon: Download },
-      { label: "Intake", href: "/leases/intake", icon: Inbox },
-      { label: "Inbox", href: "/leases/inbox", icon: Mail },
+      { label: "Leases", href: "/leases", icon: LayoutGrid },
+      { label: "Add leases", href: "/leases/add", icon: PlusSquare },
+      { label: "Month-end", href: "/leases/close", icon: CalendarCheck },
+      { label: "Reports", href: "/leases/reports", icon: ScrollText },
     ],
   },
-  { label: "Period", items: [{ label: "Close", href: "/leases/close", icon: CalendarCheck }, { label: "Journals", href: "/leases/journals", icon: BookOpen }] },
-  { label: "Reporting", items: [{ label: "Reports", href: "/leases/reports", icon: ScrollText }] },
-  { label: "Configure", items: [{ label: "Setup", href: "/leases/setup", icon: Settings }] },
+  { label: "Configure", items: [{ label: "Settings", href: "/leases/setup", icon: Settings }] },
 ];
 
 /** Locks come from the session's entitlements; the unread count is live. */
@@ -83,7 +80,7 @@ const LABELS: Record<string, string> = {
   members: "Members", security: "Security", profile: "Profile", plan: "Products & plan", danger: "Danger zone", appearance: "Appearance",
 };
 
-const LEASE_LABELS: Record<string, string> = { new: "New lease", register: "Register", close: "Close", journals: "Journals", imports: "Imports", intake: "Intake", inbox: "Inbox" };
+const LEASE_LABELS: Record<string, string> = { leases: "Leases", new: "New lease", add: "Add leases", close: "Month-end", setup: "Settings" };
 
 /** Breadcrumb from the path: /ecl/runs/RUN-0142 → Expected Credit Loss / Runs / RUN-0142. */
 export const crumbsFor = (path: string) =>

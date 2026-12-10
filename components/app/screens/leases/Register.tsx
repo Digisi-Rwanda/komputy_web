@@ -14,14 +14,14 @@ import { toast } from "@/components/app/molecules/Toast";
 import { registerCsv, type RegisterView, type ScheduleDto } from "@/lib/app/adapters/leases";
 import { api } from "@/lib/api/client";
 import { errText, fetchRegister, reviewersOf, useBulkSubmit, useDeleteView, useDiscardDraft, useLeasesSetup, useRegister, useSaveView, useSavedViews } from "@/lib/hooks/leases";
-import { Failed, LeasesHeader, LeasesTabs, Loading, NUM, TH, fmt, leaseHref } from "./parts";
+import { Failed, Loading, NUM, SectionTitle, TH, fmt, leaseHref } from "./parts";
 
 export type View = "all" | "drafts" | "pending" | "expiring" | "active";
 const VIEWS: { value: View; api: RegisterView; label: string }[] = [
   { value: "all", api: "all", label: "All leases" },
   { value: "active", api: "active", label: "Active" },
   { value: "drafts", api: "drafts", label: "Drafts" },
-  { value: "pending", api: "submitted", label: "Pending approval" },
+  { value: "pending", api: "submitted", label: "Waiting for approval" },
   { value: "expiring", api: "expiring", label: "Expiring" },
 ];
 const STATUSES = [["approved", "Approved"], ["modified", "Modified"], ["expiring", "Expiring"], ["submitted", "Pending"], ["draft", "Draft"], ["terminated", "Terminated"]] as const;
@@ -43,6 +43,7 @@ export async function downloadSchedule(id: string, code: string) {
   download(`${code}-schedule.csv`, [cols.join(","), ...s.monthly.map((r) => cols.map((c) => r[c]).join(","))].join("\n"));
 }
 
+/** The lease list, shown on the Leases page under the summary. */
 export function LeaseRegister({ view: initialView }: { view: View }) {
   const router = useRouter();
   const [view, setView] = useState<View>(initialView);
@@ -103,21 +104,15 @@ export function LeaseRegister({ view: initialView }: { view: View }) {
   const noLeases = !d.counts.all && !filtered && view === "all";
   if (noLeases)
     return (
-      <div className="mx-auto max-w-[1400px]">
-        <LeasesHeader title="Register" sub="Every lease in your workspace." />
-        <LeasesTabs active="/leases/register" />
-        <EmptyState icon={Building2} title="No leases yet" className="mt-8" actions={<><Button href="/leases/imports">Import leases <Download aria-hidden className="size-3.5" /></Button><Button variant="primary" href="/leases/new">New lease <Plus aria-hidden className="size-3.5" /></Button></>}>
-          Add your first lease by hand, or import a register from Excel. Each lease is checked and approved before it reaches the close.
-        </EmptyState>
-      </div>
+      <EmptyState icon={Building2} title="No leases yet" className="mt-6" actions={<Button variant="primary" href="/leases/add">Add leases <Plus aria-hidden className="size-3.5" /></Button>}>
+        Drop your signed contracts or a spreadsheet of leases, or enter one by hand. We do the IFRS 16 accounting; each lease is approved before it reaches month-end.
+      </EmptyState>
     );
 
   const countOf = (v: (typeof VIEWS)[number]) => d.counts[v.api] ?? 0;
   return (
-    <div className="mx-auto max-w-[1400px] pb-24">
-      <LeasesHeader title="Register" sub={`Every lease in your workspace. ${d.counts.active ?? 0} active · ${d.counts.all ?? 0} in total.`}
-        actions={<><Button href="/leases/imports">Import <Download aria-hidden className="size-3.5" /></Button><Button variant="primary" href="/leases/new">New lease <Plus aria-hidden className="size-3.5" /></Button></>} />
-      <LeasesTabs active="/leases/register" />
+    <section aria-labelledby="lease-list" className="mt-6 pb-24">
+      <SectionTitle id="lease-list">All leases · {d.counts.active ?? 0} active of {d.counts.all ?? 0}</SectionTitle>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <div role="radiogroup" aria-label="Views" className="flex flex-wrap gap-2">
@@ -221,6 +216,6 @@ export function LeaseRegister({ view: initialView }: { view: View }) {
       )}
       <ConfirmModal open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)} danger title={`Delete ${confirmDelete?.length === 1 ? "this draft" : `${confirmDelete?.length} drafts`}?`}
         description="Drafts are removed for good. Approved leases are never affected." confirmLabel="Delete" onConfirm={() => confirmDelete && void removeDrafts(confirmDelete)} />
-    </div>
+    </section>
   );
 }

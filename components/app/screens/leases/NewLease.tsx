@@ -193,7 +193,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
     rev.current = (await submitLease(id!, { rev: rev.current, approverId, note: note.trim() })).rev;
     await qc.invalidateQueries({ queryKey: qk.leases.all });
     toast(`${d?.code} sent to ${reviewers.find((p) => p.id === approverId)?.name ?? "the approver"}`);
-    router.push("/leases/register?view=pending");
+    router.push("/leases?view=pending");
   });
   const evidenceInput = useRef<HTMLInputElement>(null);
   const savedLabel = savedAt ? `Saved ${new Date(savedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "Not saved yet";
@@ -202,7 +202,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   return (
     <div className="mx-auto max-w-[1400px]">
       <header className="flex flex-wrap items-start gap-4">
-        <Button variant="icon" href="/leases/register" aria-label="Back to register" className="size-10"><ArrowLeft aria-hidden className="size-4" /></Button>
+        <Button variant="icon" href="/leases/add" aria-label="Back to add leases" className="size-10"><ArrowLeft aria-hidden className="size-4" /></Button>
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-[30px] leading-tight tracking-[-0.03em] text-ink">New lease</h1>
           <p className="truncate font-ui text-sm text-body">{d ? `${d.code} · ${f.name || "Untitled"} · ${f.counterparty || "No landlord yet"}` : "Answer a few questions about the lease. We do the accounting; your work saves as you go."}</p>
@@ -322,7 +322,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
       <footer className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-6 flex flex-wrap items-center gap-3 border-t border-line bg-white px-4 py-3 lg:-mx-6 lg:-mb-6 lg:px-6">
         <span className="font-mono text-[0.7rem] tracking-[0.05em] text-body uppercase">{savedLabel} · saves on each step</span>
         <span className="ml-auto" />
-        <Button variant="ghost" href="/leases/register">{id ? "Save and close" : "Cancel"}</Button>
+        <Button variant="ghost" href="/leases">{id ? "Save and close" : "Cancel"}</Button>
         {i > 0 && <Button href={href(STEP_KEYS[i - 1])}><ArrowLeft aria-hidden className="size-3.5" />Back</Button>}
         {i < STEP_KEYS.length - 1
           ? <Button variant="primary" loading={busy} disabledReason={blocked} onClick={() => void next()}>Next: {quick ? "See results" : LABELS[i + 1]} <ArrowRight aria-hidden className="size-3.5" /></Button>

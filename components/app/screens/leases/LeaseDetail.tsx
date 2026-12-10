@@ -81,7 +81,7 @@ export function LeaseDetail({ id }: { id: string }) {
   return (
     <div className="mx-auto max-w-[1400px]">
       <header className="flex flex-wrap items-start gap-4">
-        <Button variant="icon" href="/leases/register" aria-label="Back to register" className="size-10"><ArrowLeft aria-hidden className="size-4" /></Button>
+        <Button variant="icon" href="/leases" aria-label="Back to leases" className="size-10"><ArrowLeft aria-hidden className="size-4" /></Button>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="min-w-0 truncate font-display text-[30px] leading-tight tracking-[-0.03em] text-ink" title={l.name}>{l.name}</h1>
