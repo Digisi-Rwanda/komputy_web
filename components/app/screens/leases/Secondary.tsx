@@ -19,6 +19,7 @@ import {
   useInbox, useIntakeAction, useIntakeBatch, useIntakeHistory, useIntakeSettings, useItemDraft, useLeaseDecision, useLeasesSetup, useOpenPeriod, usePeriods, useReportKinds,
   useReports, useRequestReport, useSaveEntity, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadIntake, reviewersOf,
 } from "@/lib/hooks/leases";
+import { useRulesInUse } from "@/lib/platform/rulebook";
 import { ChangeReview } from "./ChangeReview";
 import { Cell, Failed, LeasesHeader, Loading, NUM, TD, TH, when } from "./parts";
 
@@ -367,8 +368,38 @@ export function LeaseSetup() {
       </Cell>
       {(["curves", "policies", "gl"] as Kind[]).map((k) => <SetupKindCell key={k} kind={k} versions={s[k]} name={name} canDecide={s.role === "administrator" || s.role === "reviewer"} meId={s.meId} onEdit={() => setEditing(k)} />)}
       <IntakeAiCell />
+      <RulesCell />
       {editing && <SetupEditor key={editing} kind={editing} base={latestOf(s[editing])} onClose={() => setEditing(null)} />}
     </Page>
+  );
+}
+
+/** The IFRS provisions Komputy applies today (kept by Komputy, read-only here), and approved changes still to come. */
+function RulesCell() {
+  const q = useRulesInUse();
+  const [open, setOpen] = useState<string | null>(null);
+  if (!q.data) return null;
+  const { rules, upcoming } = q.data;
+  return (
+    <Cell title="IFRS rules in use" sub={`${rules.length} provisions Komputy applies, kept up to date as the standards change`}>
+      {upcoming.length > 0 && (
+        <Banner tone="info">
+          <b className="block">Coming into force</b>
+          {upcoming.map((r) => <span key={r.id} className="block">{r.title} ({r.framework} {r.ref}) from {dateLabel(r.effectiveFrom)}</span>)}
+        </Banner>
+      )}
+      <ul className="flex flex-col divide-y divide-line font-ui text-sm">
+        {rules.map((r) => (
+          <li key={r.id} className="py-2">
+            <button type="button" className="flex w-full items-baseline gap-3 text-left" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
+              <span className="font-medium text-ink">{r.title}</span>
+              <span className="ml-auto shrink-0 font-mono text-xs text-subtle">{r.framework} {r.ref}</span>
+            </button>
+            {open === r.id && <p className="mt-1.5 text-body">{r.summary}</p>}
+          </li>
+        ))}
+      </ul>
+    </Cell>
   );
 }
 

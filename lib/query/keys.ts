@@ -57,6 +57,7 @@ export const qk = {
     imports: ["leases", "imports"] as const,
     import: (code: string) => ["leases", "imports", code] as const,
     intake: ["leases", "intake"] as const,
+    rulebook: ["leases", "rulebook"] as const,
     intakeBatch: (code: string) => ["leases", "intake", code] as const,
     close: ["leases", "close"] as const,
     periods: ["leases", "close", "periods"] as const,
@@ -85,6 +86,7 @@ export const qk = {
     users: ["platform", "users"] as const,
     catalog: ["platform", "catalog"] as const,
     engines: ["platform", "engines"] as const,
+    rulebook: ["platform", "rulebook"] as const,
     health: ["platform", "health"] as const,
     audit: (q: Record<string, string | undefined>) =>
       ["platform", "audit", q] as const,

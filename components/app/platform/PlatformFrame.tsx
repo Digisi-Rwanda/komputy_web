@@ -12,7 +12,7 @@ import { Toaster } from "../molecules/Toast";
 
 const NAV = [
   ["Overview", "/platform"], ["Workspaces", "/platform/workspaces"], ["Requests", "/platform/requests"], ["Services & plans", "/platform/services"],
-  ["Users", "/platform/users"], ["Engines", "/platform/engines"], ["Health", "/platform/health"], ["Audit", "/platform/audit"],
+  ["Users", "/platform/users"], ["Rulebook", "/platform/rulebook"], ["Engines", "/platform/engines"], ["Health", "/platform/health"], ["Audit", "/platform/audit"],
 ] as const;
 
 /** Staff console frame: top bar + section tabs. proxy.ts already blocks non-staff tokens; this is the client-side fallback. */
