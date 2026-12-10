@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ArrowRight, CalendarDays, Clock, Layers, Plus, Scale } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Layers, Plus, Scale, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/app/atoms/Button";
 import { ProgressBar } from "@/components/app/atoms/Misc";
@@ -13,6 +13,7 @@ import { STEP_LABEL } from "@/lib/app/adapters/leases";
 import { useLeasesOverview } from "@/lib/hooks/leases";
 import { Cell, Failed, LeasesHeader, Loading, fmt } from "./parts";
 import { LeaseRegister, type View } from "./Register";
+import { CpiUpdate } from "./CpiUpdate";
 import { Approvals } from "./Secondary";
 
 const WIN = { "36": 36, "24": 24, "12": 12 } as const;
@@ -20,6 +21,7 @@ const WIN = { "36": 36, "24": 24, "12": 12 } as const;
 /** The Leases page: the summary, what needs you (approvals, month-end), then every lease. */
 export function LeasesOverview({ view = "all" }: { view?: View }) {
   const { data: d, isLoading, error } = useLeasesOverview();
+  const [cpi, setCpi] = useState(false);
   const [win, setWin] = useState<keyof typeof WIN>("36");
   if (isLoading) return <Loading />;
   if (!d) return <Failed error={error} />;
@@ -36,7 +38,8 @@ export function LeasesOverview({ view = "all" }: { view?: View }) {
         <Halftone variant="building" className="pointer-events-none absolute top-0 right-0 hidden h-36 w-[40%] opacity-60 lg:block" />
         <LeasesHeader title="Leases"
           sub={d.period ? <>Month <b className="font-medium text-ink">{d.period.label}</b> · <b className="font-medium text-ink">{d.period.status === "locked" ? "locked" : steps.length ? "month-end in progress" : "open"}</b>{steps.length > 0 && <> · step {Math.min(doneSteps + 1, steps.length)} of {steps.length}</>} · functional currency {cur}</> : <>Functional currency {cur}</>}
-          actions={<Button variant="primary" href="/leases/add">Add leases <Plus aria-hidden className="size-3.5" /></Button>} />
+          actions={<><Button onClick={() => setCpi(true)}>Inflation (CPI) update <TrendingUp aria-hidden className="size-3.5" /></Button><Button variant="primary" href="/leases/add">Add leases <Plus aria-hidden className="size-3.5" /></Button></>} />
+        {cpi && <CpiUpdate open onClose={() => setCpi(false)} />}
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

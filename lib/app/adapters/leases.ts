@@ -58,6 +58,12 @@ export type IntakeItem = { id: string; ref: string; name: string; status: "extra
   /** amend: the document changes the lease in target (leaseId), recorded as a lease event for approval. */
   action: "create" | "amend"; target?: { id: string; code: string; name: string } | null; fileName: string | null; issues: { field: string; level: string; message: string }[]; leaseId: string | null; message?: string; model?: string | null; tokens?: number | null; cost?: number | null;
   fields: Record<string, IntakeValue>; arrays: Record<"payments" | "options" | "components", Record<string, IntakeValue>[]> };
+/** GET /api/leases/register/cpi: an active, capitalised lease a CPI update can apply to (linked: intake recorded its index). */
+export type CpiLease = {
+  id: string; code: string; name: string; counterparty: string; rev: number; currency: string; frequency: string | null;
+  steps: { from: string; amount: string }[]; baseAmount: string | null; endDate: string | null;
+  linked: boolean; indexName: string | null; indexBase: string | null; baseRent: string | null; lastUpdate: string | null; pending: boolean;
+};
 export type IntakeValue = { value: string | null; source: string; page?: number; quote?: string; confidence?: "high" | "medium" | "low"; note?: string };
 export type SheetMapping = { sheet: string; role: string; columns: Record<string, string | null>; samples?: Record<string, string[]> };
 export type IntakeBatch = {

@@ -8,7 +8,7 @@ import { waitForEvent } from "@/lib/realtime";
 import {
   composeOverview, currentPeriod, fromDashboard, toClose, toDetail, toJournal, toRegister,
   type AuditRow, type Batch, type BatchSummary, type Calc, type CloseDto, type DashboardDto, type EventIn, type EventPreview, type ImportBatch, type InboxDto,
-  type IntakeBatch, type IntakeItem, type IntakeSettings, type LeaseDetailDto, type Period, type Portfolio, type RateOut, type RegisterFilter, type RegisterList, type ReportFile,
+  type CpiLease, type IntakeBatch, type IntakeItem, type IntakeSettings, type LeaseDetailDto, type Period, type Portfolio, type RateOut, type RegisterFilter, type RegisterList, type ReportFile,
   type ReportKind, type SavedView, type ScheduleDto, type Setup, type SheetMapping,
 } from "@/lib/app/adapters/leases";
 
@@ -54,6 +54,21 @@ export const useDeleteView = () => useWrite((id: string) => api.del(`${R}/views/
 export const useAddCounterparty = () => useWrite((b: { name: string }) => api.post<{ id: string }>(`${R}/counterparties`, b));
 export const useBulkSubmit = () =>
   useWrite((b: { items: { id: string; rev: number }[]; approverId: string; note?: string }) => api.post<{ submitted: { id: string; rev: number }[]; failed: { id: string; message: string }[] }>(`${R}/submit`, b));
+/* ---------- inflation (CPI) update across leases ---------- */
+export const useCpiLeases = (enabled: boolean) => useQuery({ queryKey: [...qk.leases.register, "cpi"], queryFn: () => api.get<CpiLease[]>(`${R}/cpi`), enabled });
+type CpiResult = { submitted: { id: string; rev: number }[]; failed: { id: string; message: string }[] };
+/** Sends the leases in groups of 10 (each is a calculation on the server) and reports progress after each group. */
+export const useCpiUpdate = () =>
+  useWrite(async (b: { effectiveDate: string; reason: string; approverId: string; items: { id: string; rev: number; newAmount: string }[]; onProgress?: (done: number) => void }) => {
+    const out: CpiResult = { submitted: [], failed: [] };
+    for (let i = 0; i < b.items.length; i += 10) {
+      const r = await api.post<CpiResult>(`${R}/cpi`, { effectiveDate: b.effectiveDate, reason: b.reason, approverId: b.approverId, items: b.items.slice(i, i + 10) });
+      out.submitted.push(...r.submitted);
+      out.failed.push(...r.failed);
+      b.onProgress?.(Math.min(i + 10, b.items.length));
+    }
+    return out;
+  });
 export const useDiscardDraft = () => useWrite((id: string) => api.del(P(id, "/draft")));
 
 /* ---------- lease ---------- */
