@@ -24,6 +24,7 @@ import { Cell, Failed, Loading, SectionTitle, fmt, linkCls } from "./parts";
 import { ScheduleTable } from "./Schedule";
 
 import { STEP_KEYS, type StepKey } from "@/lib/app/routes";
+import { useRulesInUse } from "@/lib/platform/rulebook";
 const LABELS = ["The lease", "Rent", "Expert checks", "Discount rate", "Results", "Approval"];
 const CLASSES = [["property", "Building or office"], ["vehicles", "Vehicle"], ["equipment", "Machinery or equipment"], ["it", "IT equipment"], ["land", "Land"]] as const;
 type Rec = Record<string, unknown>;
@@ -51,7 +52,7 @@ function formOf(d?: LeaseDetailDto) {
     start: str(t.commencementDate), end: str(t.endDate), payment: str(rule.amount), frequency: str(rule.frequency) || "monthly", timing: rule.timing === "advance" ? "advance" : "arrears",
     idc: str(t.initialDirectCosts).replace(/^0$/, ""),
     esc: escOf(rule.escalation),
-    identified: a.identifiedAsset !== false, control: a.rightToControl !== false, exemption: str(a.exemption) || "none", rationale: str(a.termRationale),
+    identified: a.identifiedAsset !== false, control: a.rightToControl !== false, exemption: str(a.exemption).replace(/-/g, "_") || "none", rationale: str(a.termRationale), valueNew: str(a.valueWhenNew),
     src: v?.rate?.source === "override" ? "override" : "ibr", override: v?.rate?.source === "override" && v.rate.value ? String(pct(v.rate.value)) : "", reason: v?.rate?.source === "override" ? str(v.rate.reason) : "",
     ...slbOf(t.saleLeaseback),
     prior: { terms: t, assessment: a },
@@ -79,7 +80,8 @@ const versionOf = (f: Form, curve?: string) => ({
   },
   assessment: {
     options: [], purchaseOption: { exists: false, rationale: "", reasonablyCertain: null }, ...f.prior.assessment,
-    identifiedAsset: f.identified, rightToControl: f.control, exemption: f.exemption, exemptionRationale: f.exemption === "none" ? "" : f.rationale.trim(), termRationale: f.rationale.trim() || "Contract",
+    identifiedAsset: f.identified, rightToControl: f.control, exemption: f.exemption, exemptionRationale: f.exemption === "none" ? "" : f.rationale.trim(),
+    ...(f.exemption === "low_value" && f.valueNew.trim() ? { valueWhenNew: f.valueNew.replace(/,/g, "").trim() } : {}), termRationale: f.rationale.trim() || "Contract",
   },
   ...(f.src === "ibr" && curve ? { rate: { value: curve, source: "curve" } } : {}),
 });
@@ -113,6 +115,12 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const [approver, setApprover] = useState("");
   const [note, setNote] = useState("");
   const setup = useLeasesSetup().data;
+  // The rulebook in force today: the engine checks again against the version in force at commencement
+  const rules = useRulesInUse().data?.rules;
+  const ruleParams = (key: string) => (rules?.find((r) => r.key === key)?.params ?? {}) as Rec;
+  const shortMonths = Number(ruleParams("short_term_exemption").maxTermMonths ?? 12);
+  const lowValue = ruleParams("low_value_exemption");
+  const neverLow = Array.isArray(lowValue.neverLowValueClasses) ? (lowValue.neverLowValueClasses as string[]) : ["property", "land", "vehicles"];
   const reviewers = reviewersOf(setup);
   const approverId = approver || reviewers[0]?.id || "";
   const counterparties = useCounterparties().data ?? [];
@@ -136,6 +144,9 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const reasonErr = f.src === "override" && f.reason.trim().length < 10 ? "Give a reason of at least 10 characters" : undefined;
   const evidenceErr = f.src === "override" && !evidence ? "Attach the evidence for the override" : undefined;
   const exempt = f.exemption !== "none";
+  const lowErr = f.exemption !== "low_value" ? undefined
+    : neverLow.includes(f.cls) ? `${(CLASSES.find(([v]) => v === f.cls)?.[1] ?? f.cls)} is never low value (IFRS 16.B6): a new one is typically not of low value`
+    : f.valueNew.trim() && !(num(f.valueNew.replace(/,/g, "")) > 0) ? "Enter the value when new as a number, or leave it empty" : undefined;
   const escNum = Number(f.esc.replace(/,/g, ""));
   const escErr = f.esc.trim() && (!Number.isFinite(escNum) || escNum <= 0 || escNum > 50) ? "Enter a yearly increase between 0.01% and 50%, or leave it empty" : undefined;
   // A normal lease with the company rate available skips the two expert steps (they stay one click away).
@@ -152,7 +163,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const blocked =
     step === "basics" ? (!f.name.trim() || !f.counterparty.trim() ? "Enter the lease name and the landlord" : !datesOk ? "The end date must be after the start date" : undefined)
     : step === "payments" ? (!(num(f.payment.replace(/,/g, "")) > 0) ? "Enter the rent" : escErr)
-    : step === "assessment" ? (exempt && !f.rationale.trim() ? "Say why this lease is short or low value" : slbErr)
+    : step === "assessment" ? (lowErr ?? (exempt && !f.rationale.trim() ? "Say why this lease is short or low value" : slbErr))
     : step === "rate" ? (f.src === "ibr" && !ibr.data && !exempt ? "No company rate for these dates yet. Enter your own rate, or ask an admin to add one in Setup" : rateErr || reasonErr || evidenceErr ? "Fix the highlighted fields first" : undefined)
     : step === "calculate" ? (!shown?.checksOk ? "Calculate first" : undefined)
     : undefined;
@@ -284,7 +295,13 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
               <p className="font-ui text-sm text-body">These are already set for a normal lease. Change them only if your accountant advises.</p>
               <Checkbox label="The contract is for a specific asset (this building, this vehicle)" checked={f.identified} onChange={(e) => set({ identified: e.currentTarget.checked })} />
               <Checkbox label="You decide how it's used and get the benefit of using it" checked={f.control} onChange={(e) => set({ control: e.currentTarget.checked })} />
-              <Field label="Is it a short or low value lease?"><Select value={f.exemption} onChange={(e) => set({ exemption: e.target.value })}><option value="none">No: a normal lease (most leases)</option><option value="short-term">Short: 12 months or less, no purchase option</option><option value="low-value">Low value: like a laptop or phone</option></Select></Field>
+              <Field label="Is it a short or low value lease?"><Select value={f.exemption} onChange={(e) => set({ exemption: e.target.value })}><option value="none">No: a normal lease (most leases)</option><option value="short_term">Short: {shortMonths} months or less, no purchase option</option><option value="low_value">Low value: like a laptop, phone or small furniture</option></Select></Field>
+              {f.exemption === "low_value" && (
+                <Field label={`Value of the asset when new (${cur})`} error={lowErr}
+                  hint={lowValue.referenceAmount && Number(lowValue.referenceAmount) > 0 ? `Judged new, whatever its age (IFRS 16.B3). Above about ${Number(lowValue.referenceAmount).toLocaleString()} ${String(lowValue.referenceCurrency ?? "USD")} it isn't low value` : "Judged new, whatever its age (IFRS 16.B3)"}>
+                  <Input inputMode="decimal" value={f.valueNew} onChange={(e) => set({ valueNew: e.target.value })} />
+                </Field>
+              )}
               <Field label={exempt ? "Why? *" : "Note for the approver"} hint="Shown to the approver"><Textarea rows={3} maxLength={2000} value={f.rationale} onChange={(e) => set({ rationale: e.target.value })} /></Field>
               {f.slbOn && (
                 <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
