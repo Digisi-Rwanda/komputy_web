@@ -94,6 +94,7 @@ export type LeaseClassification = {
 };
 export type LeaseNotes = {
   framework?: string;
+  ifrs18?: { from: string; applies: boolean; firstYear: boolean; early: boolean } | null;
   period: string; periodEnd: string; fyFrom: string; priorPeriodEnd: string; currency: string; leases: number; exemptLeases: number; warnings: string[];
   notes: { id: string; title: string; refs: string; text: string[]; tables: NoteTable[] }[];
   checklist: { item: string; label: string; refs: string; status: "included" | "manual"; note: string }[];
@@ -109,7 +110,7 @@ export type SetupVersion = { kind: string; version: number; effectiveFrom: strin
 export type SetupMember = { id: string; name: string; initials: string; role: string; title: string };
 export type Setup = {
   steps: { id: string; label: string; status: "approved" | "pending" | "draft" | "not-started" }[];
-  entity: { id: string; name: string; currency: string; country: string; fyStartMonth: number } | null;
+  entity: { id: string; name: string; currency: string; country: string; fyStartMonth: number; ifrs18From: string | null; ifrs18Required: string; interestPaidActivity: "financing" | "operating" } | null;
   book: { name: string; standardVersion: string; framework: string } | null;
   periods: { key: string; status: string; lockedBy: string | null; lockedAt: string | null }[];
   policies: SetupVersion[]; curves: SetupVersion[]; gl: SetupVersion[]; members: SetupMember[]; meId: string; role: string;

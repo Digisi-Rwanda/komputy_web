@@ -347,19 +347,22 @@ export function LeaseSetup() {
   const q = useLeasesSetup();
   const save = useSaveEntity(), open = useOpenPeriod();
   const [editing, setEditing] = useState<Kind | null>(null);
-  const [ent, setEnt] = useState<{ name: string; bookName: string; currency: string; framework: Framework } | null>(null);
+  const [ent, setEnt] = useState<{ name: string; bookName: string; currency: string; framework: Framework; ifrs18From: string; interestPaidActivity: "financing" | "operating" } | null>(null);
   if (q.isLoading) return <Loading />;
   if (!q.data) return <Failed error={q.error} retry={() => q.refetch()} />;
   const s = q.data, name = memberNameOf(s);
   const saved: Framework = s.book?.framework === "SMES" ? "SMES" : "IFRS16";
-  const e = ent ?? { name: s.entity?.name ?? "", bookName: s.book?.name ?? "IFRS 16 book", currency: s.entity?.currency ?? "USD", framework: saved };
+  const e = ent ?? { name: s.entity?.name ?? "", bookName: s.book?.name ?? "IFRS 16 book", currency: s.entity?.currency ?? "USD", framework: saved,
+    ifrs18From: s.entity?.ifrs18From ?? "", interestPaidActivity: s.entity?.interestPaidActivity ?? "financing" };
+  const required18 = s.entity?.ifrs18Required ?? "2027-01-01";
+  const early18 = [1, 2].map((n) => `${Number(required18.slice(0, 4)) - n}${required18.slice(4)}`);
   const last = s.periods.at(-1)?.key;
   const nextKey = last ? (() => { const [y, m] = last.split("-").map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`; })() : new Date().toISOString().slice(0, 7);
   return (
     <Page>
       <LeasesHeader title="Settings" sub={<>Your company, its months, and the policies, borrowing rates and ledger accounts the calculations use. {s.steps.map((x) => `${x.label}: ${x.status}`).join(" · ")}</>} />
       <Cell title="Entity">
-        <form className="grid gap-3 sm:grid-cols-[2fr_2fr_1fr_2fr_auto] sm:items-end" onSubmit={(ev) => { ev.preventDefault(); save.mutate({ ...e, country: s.entity?.country, fyStartMonth: s.entity?.fyStartMonth }, { onSuccess: (r) => { toast(r.recalculated ? `Entity saved. Recalculating ${r.recalculated} lease${r.recalculated === 1 ? "" : "s"} under ${FRAMEWORK_LABEL[e.framework]}` : "Entity saved"); setEnt(null); }, onError: (er) => toast(errText(er)) }); }}>
+        <form className="grid gap-3 sm:grid-cols-[2fr_2fr_1fr_2fr_auto] sm:items-end" onSubmit={(ev) => { ev.preventDefault(); save.mutate({ ...e, ifrs18From: e.ifrs18From || null, country: s.entity?.country, fyStartMonth: s.entity?.fyStartMonth }, { onSuccess: (r) => { toast(r.recalculated ? `Entity saved. Recalculating ${r.recalculated} lease${r.recalculated === 1 ? "" : "s"} under ${FRAMEWORK_LABEL[e.framework]}` : "Entity saved"); setEnt(null); }, onError: (er) => toast(errText(er)) }); }}>
           <Field label="Legal name"><Input value={e.name} maxLength={200} onChange={(x) => setEnt({ ...e, name: x.target.value })} /></Field>
           <Field label="Book"><Input value={e.bookName} maxLength={200} onChange={(x) => setEnt({ ...e, bookName: x.target.value })} /></Field>
           <Field label="Currency"><Input value={e.currency} maxLength={8} onChange={(x) => setEnt({ ...e, currency: x.target.value.toUpperCase() })} /></Field>
@@ -370,6 +373,22 @@ export function LeaseSetup() {
           </Field>
           <Button type="submit" loading={save.isPending} disabled={!ent}>Save</Button>
         </form>
+        {e.framework === "IFRS16" && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field label="IFRS 18 presentation from" hint="IFRS 18 changes where lease amounts are presented, not the amounts. Comparatives are restated.">
+              <Select value={e.ifrs18From} onChange={(x) => setEnt({ ...e, ifrs18From: x.target.value })}>
+                <option value="">{dateLabel(required18.slice(0, 7))}: the first year it is required</option>
+                {early18.map((d) => <option key={d} value={d}>{dateLabel(d.slice(0, 7))}: applied early</option>)}
+              </Select>
+            </Field>
+            <Field label="Lease interest paid, in the cash flow statement" hint="Financing unless your main business is investing or lending to customers (IAS 7.34B)">
+              <Select value={e.interestPaidActivity} onChange={(x) => setEnt({ ...e, interestPaidActivity: x.target.value as "financing" | "operating" })}>
+                <option value="financing">Financing activities (IAS 7.34A)</option>
+                <option value="operating">Operating activities (main business is investing or lending)</option>
+              </Select>
+            </Field>
+          </div>
+        )}
         {e.framework !== saved && (
           <p className="mt-3 text-sm text-ochre">
             {e.framework === "SMES"

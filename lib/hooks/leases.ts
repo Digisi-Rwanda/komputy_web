@@ -116,7 +116,7 @@ export const reviewersOf = (s?: Setup) => (s?.members ?? []).filter((m) => m.id 
 export const memberNameOf = (s?: Setup) => (id?: string | null) => (id ? (s?.members.find((m) => m.id === id)?.name ?? id) : "");
 export type Framework = "IFRS16" | "SMES";
 export const FRAMEWORK_LABEL: Record<Framework, string> = { IFRS16: "IFRS 16 (full IFRS)", SMES: "IFRS for SMEs (Section 20)" };
-export const useSaveEntity = () => useWrite((b: { name: string; bookName: string; currency: string; country?: string; fyStartMonth?: number; framework?: Framework }) => api.put<{ ok: true; recalculated: number }>("/api/leases/setup/entity", b));
+export const useSaveEntity = () => useWrite((b: { name: string; bookName: string; currency: string; country?: string; fyStartMonth?: number; framework?: Framework; ifrs18From?: string | null; interestPaidActivity?: "financing" | "operating" }) => api.put<{ ok: true; recalculated: number }>("/api/leases/setup/entity", b));
 export const useOpenPeriod = () => useWrite((key: string) => api.post("/api/leases/setup/periods", { key }));
 export const useSubmitSetup = () => useWrite(({ kind, ...b }: { kind: "policies" | "curves" | "gl"; data: Record<string, unknown>; effectiveFrom: string; reason?: string }) => api.post<{ version: number }>(`/api/leases/setup/${kind}`, b));
 export const useSetupDecision = () => useWrite(({ kind, version, ...b }: { kind: string; version: number; approve: boolean; comment?: string }) => api.post(`/api/leases/setup/${kind}/${version}/decision`, b));

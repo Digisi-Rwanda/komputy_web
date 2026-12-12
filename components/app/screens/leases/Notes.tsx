@@ -25,8 +25,8 @@ function Table({ t }: { t: NoteTable }) {
         <thead><tr>{t.columns.map((c, i) => <th key={i} className={cn(TH, i > 0 && "text-right")}>{c}</th>)}</tr></thead>
         <tbody>
           {t.rows.map((r, i) => (
-            <tr key={i} className={cn(r.kind === "total" && "font-medium text-ink")}>
-              <td className={cn(TD, "whitespace-normal")}>{r.label}</td>
+            <tr key={i} className={cn(r.kind === "total" && "font-medium text-ink", r.kind === "heading" && "font-mono text-[11px] uppercase tracking-wide text-subtle")}>
+              <td className={cn(TD, "whitespace-normal")} colSpan={r.kind === "heading" ? t.columns.length : undefined}>{r.label}</td>
               {r.values.map((v, j) => <td key={j} className={cn(TD, NUM, Number.isNaN(Number(v)) && "font-ui text-xs text-subtle")}>{fmt(v)}</td>)}
             </tr>
           ))}
@@ -45,7 +45,7 @@ export function LeaseNotesCell({ period }: { period: string }) {
   const download = () => req.mutate({ kind: "disclosure", period }, { onSuccess: (ok) => toast(ok ? "Notes downloaded" : "The workbook is still being prepared. It will appear under Generated files."), onError: (e) => toast(errText(e)) });
   return (
     <Cell
-      title={q.data?.framework === "IFRS for SMEs" ? "IFRS for SMEs lease notes" : "IFRS 16 notes"}
+      title={q.data?.framework === "IFRS for SMEs" ? "IFRS for SMEs lease notes" : q.data?.ifrs18?.applies ? "IFRS 16 notes, presented under IFRS 18" : "IFRS 16 notes"}
       sub={d ? `Year to ${d.periodEnd}, with ${d.priorPeriodEnd} as comparative · ${d.currency} · ${d.framework === "IFRS for SMEs" ? `${d.leases} finance, ${d.exemptLeases} operating` : `${d.leases} lease${d.leases === 1 ? "" : "s"} on the balance sheet${d.exemptLeases ? `, ${d.exemptLeases} expensed` : ""}`}` : "The lease notes for your financial statements, from the approved schedules."}
       right={<Button size="sm" loading={req.isPending && req.variables?.kind === "disclosure"} disabledReason={period ? undefined : "No period"} onClick={download}>Excel <Download aria-hidden className="size-3.5" /></Button>}
     >
