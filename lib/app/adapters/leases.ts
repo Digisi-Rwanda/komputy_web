@@ -85,7 +85,15 @@ export type InboxItem = {
 export type InboxDto = { waiting: InboxItem[]; submitted: InboxItem[]; done: InboxItem[] };
 /** IFRS 16 notes for the financial statements (GET /leases/reports/notes). Values are 2dp strings, or a text such as "Not recorded in Komputy". */
 export type NoteTable = { title?: string; columns: string[]; rows: { label: string; values: string[]; kind?: string }[] };
+/** GET /api/leases/:id/classification (IFRS for SMEs Section 20). */
+export type ClassFacts = { transfersOwnership?: boolean; specialised?: boolean; economicLifeYears?: number | null; fairValue?: string | null; inflationLinked?: boolean };
+export type LeaseClassification = {
+  framework: string; treatment: string | null;
+  applied: { class: string; suggested: string; decided: boolean; reasons: string[]; inflationLinked: boolean } | null;
+  decision: "finance" | "operating" | null; rationale: string; facts: ClassFacts; decidedBy: string | null; decidedAt: string | null;
+};
 export type LeaseNotes = {
+  framework?: string;
   period: string; periodEnd: string; fyFrom: string; priorPeriodEnd: string; currency: string; leases: number; exemptLeases: number; warnings: string[];
   notes: { id: string; title: string; refs: string; text: string[]; tables: NoteTable[] }[];
   checklist: { item: string; label: string; refs: string; status: "included" | "manual"; note: string }[];
@@ -102,7 +110,7 @@ export type SetupMember = { id: string; name: string; initials: string; role: st
 export type Setup = {
   steps: { id: string; label: string; status: "approved" | "pending" | "draft" | "not-started" }[];
   entity: { id: string; name: string; currency: string; country: string; fyStartMonth: number } | null;
-  book: { name: string; standardVersion: string } | null;
+  book: { name: string; standardVersion: string; framework: string } | null;
   periods: { key: string; status: string; lockedBy: string | null; lockedAt: string | null }[];
   policies: SetupVersion[]; curves: SetupVersion[]; gl: SetupVersion[]; members: SetupMember[]; meId: string; role: string;
 };

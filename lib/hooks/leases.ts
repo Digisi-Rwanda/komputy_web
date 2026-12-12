@@ -6,6 +6,8 @@ import { uploadLeaseDocument, uploadLeasesImport, uploadLeasesIntake } from "@/l
 import { qk } from "@/lib/query/keys";
 import { waitForEvent } from "@/lib/realtime";
 import {
+  type ClassFacts,
+  type LeaseClassification,
   composeOverview, currentPeriod, fromDashboard, toClose, toDetail, toJournal, toRegister,
   type AuditRow, type Batch, type BatchSummary, type Calc, type CloseDto, type DashboardDto, type EventIn, type EventPreview, type ImportBatch, type InboxDto,
   type CpiLease, type IntakeBatch, type IntakeItem, type IntakeSettings, type LeaseDetailDto, type LeaseNotes, type Period, type Portfolio, type RateOut, type RegisterFilter, type RegisterList, type ReportFile,
@@ -77,6 +79,12 @@ export const useLease = (id: string) => {
   const q = useLeaseRaw(id);
   return { ...q, view: q.data ? toDetail(q.data) : undefined };
 };
+/** IFRS for SMEs: polls briefly after a decision until the recalculated books carry it. */
+export const useClassification = (id: string) => useQuery({
+  queryKey: qk.leases.classification(id), queryFn: () => api.get<LeaseClassification>(P(id, "/classification")), enabled: !!id,
+  refetchInterval: (q) => { const d = q.state.data; return d && d.framework === "SMES" && d.decision && (!d.applied || d.applied.class !== d.decision || !d.applied.decided) ? 3000 : false; },
+});
+export const useClassify = (id: string) => useWrite((b: { decision: "finance" | "operating" | null; rationale: string; facts: ClassFacts }) => api.put<{ ok: true }>(P(id, "/classification"), b));
 export const useSchedule = (id: string, enabled = true) => useQuery({ queryKey: qk.leases.schedule(id), queryFn: () => api.get<ScheduleDto | null>(P(id, "/schedule")), enabled: !!id && enabled });
 export const useLeaseAudit = (id: string, enabled = true) => useQuery({ queryKey: qk.leases.audit(id), queryFn: () => api.get<AuditRow[]>(P(id, "/audit")), enabled: !!id && enabled });
 export const useDuplicates = (id: string) => useQuery({ queryKey: qk.leases.duplicates(id), queryFn: () => api.get<{ id: string; code: string; name: string }[]>(P(id, "/duplicates")), enabled: !!id });
@@ -106,7 +114,9 @@ export const useLeasesSetup = () => useQuery({ queryKey: qk.leases.setup, queryF
 /** Approvers for a maker-checker submit: reviewer/poster/administrator, never yourself. */
 export const reviewersOf = (s?: Setup) => (s?.members ?? []).filter((m) => m.id !== s?.meId && ["reviewer", "poster", "administrator"].includes(m.role));
 export const memberNameOf = (s?: Setup) => (id?: string | null) => (id ? (s?.members.find((m) => m.id === id)?.name ?? id) : "");
-export const useSaveEntity = () => useWrite((b: { name: string; bookName: string; currency: string; country?: string; fyStartMonth?: number }) => api.put("/api/leases/setup/entity", b));
+export type Framework = "IFRS16" | "SMES";
+export const FRAMEWORK_LABEL: Record<Framework, string> = { IFRS16: "IFRS 16 (full IFRS)", SMES: "IFRS for SMEs (Section 20)" };
+export const useSaveEntity = () => useWrite((b: { name: string; bookName: string; currency: string; country?: string; fyStartMonth?: number; framework?: Framework }) => api.put<{ ok: true; recalculated: number }>("/api/leases/setup/entity", b));
 export const useOpenPeriod = () => useWrite((key: string) => api.post("/api/leases/setup/periods", { key }));
 export const useSubmitSetup = () => useWrite(({ kind, ...b }: { kind: "policies" | "curves" | "gl"; data: Record<string, unknown>; effectiveFrom: string; reason?: string }) => api.post<{ version: number }>(`/api/leases/setup/${kind}`, b));
 export const useSetupDecision = () => useWrite(({ kind, version, ...b }: { kind: string; version: number; approve: boolean; comment?: string }) => api.post(`/api/leases/setup/${kind}/${version}/decision`, b));

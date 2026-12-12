@@ -15,7 +15,7 @@ import { toast } from "@/components/app/molecules/Toast";
 import { cn } from "@/lib/cn";
 import { dateLabel, eventLabel, fileSize, intakeModelName, pct, pctToRatio, type InboxItem, type IntakeItem, type IntakeValue, type SetupVersion } from "@/lib/app/adapters/leases";
 import {
-  errText, importErrors, intakeTemplate, memberNameOf, openUrl, reportUrl, useImport, useImportAction, useImportFields, useImports,
+  errText, FRAMEWORK_LABEL, type Framework, importErrors, intakeTemplate, memberNameOf, openUrl, reportUrl, useImport, useImportAction, useImportFields, useImports,
   useInbox, useIntakeAction, useIntakeBatch, useIntakeHistory, useIntakeSettings, useItemDraft, useLeaseDecision, useLeasesSetup, useOpenPeriod, usePeriods, useReportKinds,
   useReports, useRequestReport, useSaveEntity, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadIntake, reviewersOf,
 } from "@/lib/hooks/leases";
@@ -347,23 +347,36 @@ export function LeaseSetup() {
   const q = useLeasesSetup();
   const save = useSaveEntity(), open = useOpenPeriod();
   const [editing, setEditing] = useState<Kind | null>(null);
-  const [ent, setEnt] = useState<{ name: string; bookName: string; currency: string } | null>(null);
+  const [ent, setEnt] = useState<{ name: string; bookName: string; currency: string; framework: Framework } | null>(null);
   if (q.isLoading) return <Loading />;
   if (!q.data) return <Failed error={q.error} retry={() => q.refetch()} />;
   const s = q.data, name = memberNameOf(s);
-  const e = ent ?? { name: s.entity?.name ?? "", bookName: s.book?.name ?? "IFRS 16 book", currency: s.entity?.currency ?? "USD" };
+  const saved: Framework = s.book?.framework === "SMES" ? "SMES" : "IFRS16";
+  const e = ent ?? { name: s.entity?.name ?? "", bookName: s.book?.name ?? "IFRS 16 book", currency: s.entity?.currency ?? "USD", framework: saved };
   const last = s.periods.at(-1)?.key;
   const nextKey = last ? (() => { const [y, m] = last.split("-").map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`; })() : new Date().toISOString().slice(0, 7);
   return (
     <Page>
       <LeasesHeader title="Settings" sub={<>Your company, its months, and the policies, borrowing rates and ledger accounts the calculations use. {s.steps.map((x) => `${x.label}: ${x.status}`).join(" · ")}</>} />
       <Cell title="Entity">
-        <form className="grid gap-3 sm:grid-cols-[2fr_2fr_1fr_auto] sm:items-end" onSubmit={(ev) => { ev.preventDefault(); save.mutate({ ...e, country: s.entity?.country, fyStartMonth: s.entity?.fyStartMonth }, { onSuccess: () => { toast("Entity saved"); setEnt(null); }, onError: (er) => toast(errText(er)) }); }}>
+        <form className="grid gap-3 sm:grid-cols-[2fr_2fr_1fr_2fr_auto] sm:items-end" onSubmit={(ev) => { ev.preventDefault(); save.mutate({ ...e, country: s.entity?.country, fyStartMonth: s.entity?.fyStartMonth }, { onSuccess: (r) => { toast(r.recalculated ? `Entity saved. Recalculating ${r.recalculated} lease${r.recalculated === 1 ? "" : "s"} under ${FRAMEWORK_LABEL[e.framework]}` : "Entity saved"); setEnt(null); }, onError: (er) => toast(errText(er)) }); }}>
           <Field label="Legal name"><Input value={e.name} maxLength={200} onChange={(x) => setEnt({ ...e, name: x.target.value })} /></Field>
           <Field label="Book"><Input value={e.bookName} maxLength={200} onChange={(x) => setEnt({ ...e, bookName: x.target.value })} /></Field>
           <Field label="Currency"><Input value={e.currency} maxLength={8} onChange={(x) => setEnt({ ...e, currency: x.target.value.toUpperCase() })} /></Field>
+          <Field label="Accounting framework">
+            <Select value={e.framework} onChange={(x) => setEnt({ ...e, framework: x.target.value as Framework })}>
+              {(Object.keys(FRAMEWORK_LABEL) as Framework[]).map((f) => <option key={f} value={f}>{FRAMEWORK_LABEL[f]}</option>)}
+            </Select>
+          </Field>
           <Button type="submit" loading={save.isPending} disabled={!ent}>Save</Button>
         </form>
+        {e.framework !== saved && (
+          <p className="mt-3 text-sm text-ochre">
+            {e.framework === "SMES"
+              ? "Under IFRS for SMEs each lease is a finance lease (on the balance sheet) or an operating lease (an expense). Komputy suggests the class for every lease and recalculates them all; a reviewer confirms each one on its lease page."
+              : "Under IFRS 16 every lease except short-term and low-value ones goes on the balance sheet. Komputy recalculates every lease."}
+          </p>
+        )}
       </Cell>
       <Cell title="Periods" right={<Button size="sm" loading={open.isPending} onClick={() => open.mutate(nextKey, { onSuccess: () => toast(`${dateLabel(nextKey)} opened`), onError: (er) => toast(errText(er)) })}>Open {dateLabel(nextKey)}</Button>}>
         <ul className="flex flex-wrap gap-2">{s.periods.map((p) => <li key={p.key} className="border border-line px-2 py-1 font-mono text-xs uppercase">{dateLabel(p.key)} · {p.status}</li>)}</ul>

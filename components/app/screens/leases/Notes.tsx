@@ -45,8 +45,8 @@ export function LeaseNotesCell({ period }: { period: string }) {
   const download = () => req.mutate({ kind: "disclosure", period }, { onSuccess: (ok) => toast(ok ? "Notes downloaded" : "The workbook is still being prepared. It will appear under Generated files."), onError: (e) => toast(errText(e)) });
   return (
     <Cell
-      title="IFRS 16 notes"
-      sub={d ? `Year to ${d.periodEnd}, with ${d.priorPeriodEnd} as comparative · ${d.currency} · ${d.leases} lease${d.leases === 1 ? "" : "s"} on the balance sheet${d.exemptLeases ? `, ${d.exemptLeases} expensed` : ""}` : "The lease notes for your financial statements, from the approved schedules."}
+      title={q.data?.framework === "IFRS for SMEs" ? "IFRS for SMEs lease notes" : "IFRS 16 notes"}
+      sub={d ? `Year to ${d.periodEnd}, with ${d.priorPeriodEnd} as comparative · ${d.currency} · ${d.framework === "IFRS for SMEs" ? `${d.leases} finance, ${d.exemptLeases} operating` : `${d.leases} lease${d.leases === 1 ? "" : "s"} on the balance sheet${d.exemptLeases ? `, ${d.exemptLeases} expensed` : ""}`}` : "The lease notes for your financial statements, from the approved schedules."}
       right={<Button size="sm" loading={req.isPending && req.variables?.kind === "disclosure"} disabledReason={period ? undefined : "No period"} onClick={download}>Excel <Download aria-hidden className="size-3.5" /></Button>}
     >
       {q.isLoading && <p className="font-ui text-sm text-subtle">Preparing the notes…</p>}

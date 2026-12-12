@@ -17,6 +17,7 @@ import { docUrl, errText, openUrl, useDeleteDoc, useDuplicateLease, useDuplicate
 import { Cell, Failed, Loading, SectionTitle, fmt, leaseHref, when } from "./parts";
 import { ScheduleTable } from "./Schedule";
 import { EventSheet } from "./EventSheet";
+import { LeaseClassificationCell } from "./Classification";
 import { downloadSchedule } from "./Register";
 
 type Tab = "summary" | "schedule" | "versions" | "documents" | "audit";
@@ -126,6 +127,7 @@ export function LeaseDetail({ id }: { id: string }) {
               {[["Landlord", l.counterparty], ["Asset type", l.cls], ["Location", l.location || "-"], ["Start date", l.start], ["End date", l.end], ["Discount rate", l.rate != null ? `${l.rate.toFixed(2)}% (${l.rateSource === "override" ? "own rate" : "company rate"})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}
             </dl></Cell>
           )}
+          {tab === "summary" && <LeaseClassificationCell id={id} />}
           {tab === "versions" && <Cell title="Versions"><ol className="divide-y divide-line font-ui text-sm">{[...l.versions].reverse().map((v) => <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5"><span className="flex items-center gap-2"><b className="font-mono">v{v.n}</b> {v.label} <StatusChip status={v.status} /></span><span className="text-subtle">effective {v.effective} · {when(v.at)}</span>{v.reason && <p className="w-full text-xs text-body">{v.reason}</p>}</li>)}</ol></Cell>}
           {tab === "documents" && <Cell title="Documents">{docList}</Cell>}
           {tab === "audit" && <Cell title="Audit">{audit.isLoading ? <p className="font-ui text-sm text-body">Loading…</p> : <ol className="divide-y divide-line font-ui text-sm">{(audit.data ?? []).map((a, i) => <li key={i} className="flex flex-wrap justify-between gap-2 py-2.5"><span>{a.action} <span className="text-body">· {a.object}</span></span><span className="text-subtle">{a.actor} · {when(a.at)}</span></li>)}{!audit.data?.length && <li className="py-2.5 text-body">No audit entries yet.</li>}</ol>}</Cell>}
