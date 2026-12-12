@@ -146,7 +146,9 @@ export function LeaseClose({ period: asked }: { period?: string }) {
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot><tr className="font-medium"><td className={TD} colSpan={5}>Total paid{c.payments.some((p) => p.currency) && <span className="ml-1 text-xs font-normal text-subtle">(in your currency)</span>}{c.unresolved > 0 && <span className="ml-2 font-mono text-xs text-s2-ink uppercase">{c.unresolved} to resolve</span>}</td><td className={cn(TD, NUM)}>{fmt(c.paymentsTotal)}</td><td className={TD} /></tr></tfoot>
+                  <tfoot><tr className="font-medium"><td className={TD} colSpan={5}>Total paid{c.payments.some((p) => p.currency) && <span className="ml-1 text-xs font-normal text-subtle">(in your currency)</span>}{c.unresolved > 0 && <span className="ml-2 font-mono text-xs text-s2-ink uppercase">{c.unresolved} to resolve</span>}</td><td className={cn(TD, NUM)}>{fmt(c.paymentsTotal)}</td><td className={TD} /></tr>
+                    {c.paymentsFx !== 0 && <tr><td className={cn(TD, "text-body")} colSpan={5}>Exchange {c.paymentsFx > 0 ? "loss" : "gain"} on rent paid in your currency at the bank’s rate instead of the month’s average <span className="text-xs text-subtle">(IAS 21.28; {c.batchStatus === "draft" || !c.batchStatus ? "added to the journals when they’re approved" : "in the journals"})</span></td><td className={cn(TD, NUM)}>{fmt(Math.abs(c.paymentsFx))}</td><td className={TD} /></tr>}
+                  </tfoot>
                 </table>
               </div>
             ) : <p className="font-ui text-sm text-body">No payments are scheduled in {c.long}.</p>}

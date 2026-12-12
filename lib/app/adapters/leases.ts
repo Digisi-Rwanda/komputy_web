@@ -42,6 +42,8 @@ export type CloseStep = { id: string; status: string; doneBy?: string | null; do
 export type CloseDto = {
   period: string; periodStatus: string; started: boolean; startedBy: string | null; startedAt: string | null; steps: CloseStep[];
   batchId: string | null; batchCode: string | null; batchStatus: string | null; payments: Payment[]; paymentsTotal: string;
+  /** Realised exchange difference on foreign rent paid in the company's currency (a loss is positive), posted on approval. */
+  paymentsFx?: string;
   issues: Record<string, { errors: string[]; warnings: string[] }>; reconciliations: { id: string; label: string; books: string; gl: string; ok: boolean; diff: string }[]; sourceChecksum: string;
 };
 export type BatchSummary = {
@@ -211,7 +213,7 @@ export function toClose(c: CloseDto) {
   return {
     ...c, long: monthLong(c.period), label: dateLabel(c.period), locked: c.periodStatus === "locked", done, total: c.steps.length,
     current: c.periodStatus === "locked" ? c.steps.length : cur < 0 ? done : cur,
-    paymentsTotal: num(c.paymentsTotal),
+    paymentsTotal: num(c.paymentsTotal), paymentsFx: num(c.paymentsFx ?? "0"),
     unresolved: c.payments.filter((p) => p.match !== "matched" && !p.resolution).length,
   };
 }
