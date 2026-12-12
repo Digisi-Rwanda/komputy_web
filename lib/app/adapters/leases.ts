@@ -35,7 +35,9 @@ export type EventPreview = { ok: boolean; segment: Record<string, unknown> | nul
 export type RateOut = { value: string; source: "curve"; curveVersion: number | null; termYears: number };
 
 export type Period = { key: string; status: string; lockedBy: string | null; lockedAt: string | null; reopenLog: unknown; closeStarted: boolean; batchCode: string | null };
-export type Payment = { id: string; date: string; vendor: string; amount: string; reference: string; leaseId: string | null; leaseCode: string | null; expected: string | null; match: string; resolution: string | null; resolutionNote: string | null; resolvedBy: string | null };
+export type Payment = { id: string; date: string; vendor: string; amount: string; reference: string; leaseId: string | null; leaseCode: string | null; expected: string | null;
+  /** A lease in another currency: its currency and the expected amount in the company's currency (the month's average rate). */
+  currency?: string | null; expectedFunctional?: string | null; paidIn?: string | null; match: string; resolution: string | null; resolutionNote: string | null; resolvedBy: string | null };
 export type CloseStep = { id: string; status: string; doneBy?: string | null; doneAt?: string | null; note?: string | null };
 export type CloseDto = {
   period: string; periodStatus: string; started: boolean; startedBy: string | null; startedAt: string | null; steps: CloseStep[];

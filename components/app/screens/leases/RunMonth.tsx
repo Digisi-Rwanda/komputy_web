@@ -93,7 +93,7 @@ export function RunMonth({ c, onPost, onLock, onGenerating }: { c: CloseView; on
           <Button loading={busy === "upload"} onClick={() => file.current?.click()}><Upload aria-hidden className="size-3.5" />Upload payments (CSV)</Button>
           <input ref={file} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
         </div>
-        <p className="mt-2 text-xs text-subtle">The file needs columns date (YYYY-MM-DD), vendor, amount and reference.</p>
+        <p className="mt-2 text-xs text-subtle">The file needs columns date (YYYY-MM-DD), vendor, amount and reference. A currency column is optional: rent for a lease in another currency matches in that currency, or in yours within 2% of the month’s average rate.</p>
       </>
     );
   } else if (AUTO.has(sid) && is.errors.length) {

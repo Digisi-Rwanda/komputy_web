@@ -134,7 +134,8 @@ export function LeaseClose({ period: asked }: { period?: string }) {
                       <tr key={p.id}>
                         <td className={TD}>{p.leaseId ? <Link href={leaseHref(p.leaseId)} className="font-mono text-blue hover:underline">{p.leaseCode}</Link> : <span className="text-subtle">-</span>}</td>
                         <td className={cn(TD, "max-w-48 truncate")}>{p.vendor}</td><td className={TD}>{dateLabel(p.date)}</td><td className={cn(TD, "font-mono text-xs")}>{p.reference}</td>
-                        <td className={cn(TD, NUM)}>{fmt(p.expected == null ? null : num(p.expected))}</td><td className={cn(TD, NUM)}>{fmt(num(p.amount))}</td>
+                        <td className={cn(TD, NUM)}>{p.currency && <span className="mr-1 text-xs text-subtle">{p.currency}</span>}{fmt(p.expected == null ? null : num(p.expected))}{p.expectedFunctional != null && <span className="block text-xs text-subtle">≈ {fmt(num(p.expectedFunctional))} at the month’s average rate</span>}</td>
+                        <td className={cn(TD, NUM)}>{p.currency && p.paidIn && <span className="mr-1 text-xs text-subtle">{p.paidIn}</span>}{fmt(num(p.amount))}</td>
                         <td className={TD}>
                           {p.match === "matched" || p.resolution ? <StatusChip status="approved">{p.resolution ? RESOLUTIONS.find(([v]) => v === p.resolution)?.[1] ?? p.resolution : "Matched"}</StatusChip>
                             : c.locked ? <StatusChip status="pending">{MATCH[p.match] ?? p.match}</StatusChip>
@@ -145,7 +146,7 @@ export function LeaseClose({ period: asked }: { period?: string }) {
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot><tr className="font-medium"><td className={TD} colSpan={5}>Total paid{c.unresolved > 0 && <span className="ml-2 font-mono text-xs text-s2-ink uppercase">{c.unresolved} to resolve</span>}</td><td className={cn(TD, NUM)}>{fmt(c.paymentsTotal)}</td><td className={TD} /></tr></tfoot>
+                  <tfoot><tr className="font-medium"><td className={TD} colSpan={5}>Total paid{c.payments.some((p) => p.currency) && <span className="ml-1 text-xs font-normal text-subtle">(in your currency)</span>}{c.unresolved > 0 && <span className="ml-2 font-mono text-xs text-s2-ink uppercase">{c.unresolved} to resolve</span>}</td><td className={cn(TD, NUM)}>{fmt(c.paymentsTotal)}</td><td className={TD} /></tr></tfoot>
                 </table>
               </div>
             ) : <p className="font-ui text-sm text-body">No payments are scheduled in {c.long}.</p>}
