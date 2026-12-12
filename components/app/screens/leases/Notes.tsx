@@ -12,7 +12,7 @@ import { Cell, NUM, TD, TH } from "./parts";
 const fmt = (v: string) => {
   const n = Number(v);
   if (v === "" || Number.isNaN(n)) return v;
-  if (n === 0) return "–";
+  if (n === 0) return "-";
   const s = Math.abs(n).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return n < 0 ? `(${s})` : s;
 };
