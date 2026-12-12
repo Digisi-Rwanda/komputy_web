@@ -83,6 +83,13 @@ export type InboxItem = {
   leaseId?: string; lease?: string; version?: number; rev?: number; liability?: string | null; rou?: string | null; returnComment?: string; setupKind?: string; batchCode?: string; period?: string;
 };
 export type InboxDto = { waiting: InboxItem[]; submitted: InboxItem[]; done: InboxItem[] };
+/** IFRS 16 notes for the financial statements (GET /leases/reports/notes). Values are 2dp strings, or a text such as "Not recorded in Komputy". */
+export type NoteTable = { title?: string; columns: string[]; rows: { label: string; values: string[]; kind?: string }[] };
+export type LeaseNotes = {
+  period: string; periodEnd: string; fyFrom: string; priorPeriodEnd: string; currency: string; leases: number; exemptLeases: number; warnings: string[];
+  notes: { id: string; title: string; refs: string; text: string[]; tables: NoteTable[] }[];
+  checklist: { item: string; label: string; refs: string; status: "included" | "manual"; note: string }[];
+};
 export type ReportKind = "roll_forward" | "maturity" | "current_split" | "disclosure" | "close_checklist";
 export type ReportFile = { id: string; fileName: string; kind: string | null; period: string | null; size: number | null; createdBy: string | null; createdAt: string | null };
 export type Portfolio = {

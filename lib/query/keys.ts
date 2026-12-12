@@ -75,6 +75,7 @@ export const qk = {
     journal: (code: string) => ["leases", "journals", code] as const,
     reports: ["leases", "reports"] as const,
     portfolio: (p: string) => ["leases", "portfolio", p] as const,
+    notes: (p: string) => ["leases", "notes", p] as const,
     setup: ["leases", "setup"] as const,
   },
   platform: {

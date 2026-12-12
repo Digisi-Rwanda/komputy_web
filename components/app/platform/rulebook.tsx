@@ -145,7 +145,7 @@ function DraftCard({ r, current, canDecide }: { r: Rule; current: Rule | null; c
       <Field label="What a lessee now does (Komputy's words, not the standard's)"><Textarea value={f.summary} rows={4} maxLength={4000} onChange={(e) => setF({ ...f, summary: e.target.value })} disabled={!canDecide} /></Field>
       <Field label="Parameters the calculations read (JSON)">
         <Textarea value={f.params} rows={2} onChange={(e) => setF({ ...f, params: e.target.value })} disabled={!canDecide} className="font-mono text-xs" />
-        {params === null && <span className="text-xs text-negative">Not valid JSON.</span>}
+        {params === null && <span className="text-xs text-bad">Not valid JSON.</span>}
       </Field>
       {current && (
         <details className="text-sm text-body">

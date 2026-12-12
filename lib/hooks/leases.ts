@@ -8,7 +8,7 @@ import { waitForEvent } from "@/lib/realtime";
 import {
   composeOverview, currentPeriod, fromDashboard, toClose, toDetail, toJournal, toRegister,
   type AuditRow, type Batch, type BatchSummary, type Calc, type CloseDto, type DashboardDto, type EventIn, type EventPreview, type ImportBatch, type InboxDto,
-  type CpiLease, type IntakeBatch, type IntakeItem, type IntakeSettings, type LeaseDetailDto, type Period, type Portfolio, type RateOut, type RegisterFilter, type RegisterList, type ReportFile,
+  type CpiLease, type IntakeBatch, type IntakeItem, type IntakeSettings, type LeaseDetailDto, type LeaseNotes, type Period, type Portfolio, type RateOut, type RegisterFilter, type RegisterList, type ReportFile,
   type ReportKind, type SavedView, type ScheduleDto, type Setup, type SheetMapping,
 } from "@/lib/app/adapters/leases";
 
@@ -170,6 +170,7 @@ export const useInbox = () => useInboxRaw();
 export const useReportKinds = () => useQuery({ queryKey: [...qk.leases.reports, "kinds"], queryFn: () => api.get<{ kind: ReportKind; label: string; description: string }[]>("/api/leases/reports/kinds"), staleTime: Infinity });
 export const useReports = () => useQuery({ queryKey: qk.leases.reports, queryFn: () => api.get<ReportFile[]>("/api/leases/reports") });
 export const usePortfolio = (period?: string) => useQuery({ queryKey: qk.leases.portfolio(period ?? ""), queryFn: () => api.get<Portfolio>(`/api/leases/reports/portfolio${period ? `?period=${period}` : ""}`) });
+export const useLeaseNotes = (period: string) => useQuery({ queryKey: qk.leases.notes(period), queryFn: () => api.get<LeaseNotes>(`/api/leases/reports/notes?period=${period}`), enabled: !!period });
 export const reportUrl = (id: string) => api.get<{ url: string }>(`/api/leases/reports/${id}/download`);
 export function useRequestReport() {
   const qc = useQueryClient();
