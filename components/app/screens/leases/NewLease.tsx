@@ -30,6 +30,9 @@ type Rec = Record<string, unknown>;
 const str = (x: unknown) => (x == null ? "" : String(x));
 const dec = (s: string) => s.replace(/,/g, "").trim() || "0";
 
+/** Currencies offered for the rent; any other three-letter code arrives through imports. */
+const CURRENCIES = ["USD", "EUR", "GBP", "RWF", "KES", "UGX", "TZS", "BIF", "CDF", "ZAR", "NGN", "GHS", "XOF", "XAF", "ETB", "AED", "CNY", "INR", "CHF", "JPY"];
+
 /** Sale and leaseback facts (terms.saleLeaseback), as form strings. */
 function slbOf(x: unknown) {
   const s = (x && typeof x === "object" ? x : null) as Rec | null, on = !!s && s.isSale != null;
@@ -43,7 +46,7 @@ function slbOf(x: unknown) {
 function formOf(d?: LeaseDetailDto) {
   const v = d && latestVersion(d), t = (v?.terms ?? {}) as Rec, a = (v?.assessment ?? {}) as Rec, rule = (t.paymentRule ?? {}) as Rec;
   return {
-    name: d?.name ?? "", counterparty: d?.counterparty ?? "", cls: d?.assetClass || "property", location: d?.location ?? "",
+    name: d?.name ?? "", counterparty: d?.counterparty ?? "", currency: d?.currency ?? "", cls: d?.assetClass || "property", location: d?.location ?? "",
     start: str(t.commencementDate), end: str(t.endDate), payment: str(rule.amount), frequency: str(rule.frequency) || "monthly", timing: rule.timing === "advance" ? "advance" : "arrears",
     idc: str(t.initialDirectCosts).replace(/^0$/, ""),
     esc: escOf(rule.escalation),
@@ -117,7 +120,9 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const datesOk = !!(f.start && f.end && f.end > f.start);
   const ibr = useSuggestedRate(id ?? "", datesOk ? f.start : undefined, datesOk ? f.end : undefined);
   const i = STEP_KEYS.indexOf(step);
-  const cur = setup?.entity?.currency ?? d?.currency ?? "USD";
+  const home = setup?.entity?.currency ?? "";
+  const cur = f.currency || home || d?.currency || "USD";
+  const foreign = !!home && cur !== home;
   const href = (k: StepKey, lid = id) => `/leases/new?id=${lid}&step=${k}`;
 
   const latest = d && latestVersion(d);
@@ -136,6 +141,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const quick = step === "payments" && !!ibr.data && f.src === "ibr" && !f.slbOn;
   const amt = (s: string) => num(s.replace(/,/g, ""));
   const slbErr = !f.slbOn ? undefined : exempt ? "A sale and leaseback can't be short-term or low value"
+    : foreign ? `A sale and leaseback in ${cur} isn't built yet: the asset's carrying amount is in ${home}`
     : !(amt(f.slbProceeds) > 0) ? "Enter the sale price"
     : f.slbSale && !(amt(f.slbFv) > 0) ? "Enter the fair value on the date of sale"
     : f.slbSale && !(amt(f.slbCa) >= 0 && f.slbCa.trim()) ? "Enter what the asset was in your books for" : undefined;
@@ -165,7 +171,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
     return counterparties.find((k) => k.name.toLowerCase() === name.toLowerCase())?.id ?? (await addCp.mutateAsync({ name })).id;
   };
   const saveBasics = async () => {
-    const lease = { name: f.name.trim(), assetClass: f.cls, counterpartyId: await counterpartyId(), location: f.location.trim() };
+    const lease = { name: f.name.trim(), assetClass: f.cls, counterpartyId: await counterpartyId(), location: f.location.trim(), currency: cur };
     if (!id) {
       const c = await createLease(lease);
       rev.current = (await patchLease(c.id, { rev: c.rev, version: versionOf(f), lease: { wizardStep: 1 } })).rev;
@@ -250,6 +256,11 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
               </Field>
               <Field label="What are you renting?"><Select value={f.cls} onChange={(e) => set({ cls: e.target.value })}>{CLASSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
               <Field label="Location"><Input value={f.location} maxLength={200} onChange={(e) => set({ location: e.target.value })} /></Field>
+              <Field label="Rent is paid in" hint={foreign ? `Calculated in ${cur}, then translated into ${home} at each month-end with the exchange rates in Settings` : "The currency on the invoice"}>
+                <Select value={cur} disabled={!!latest && latest.event !== "initial"} onChange={(e) => set({ currency: e.target.value })}>
+                  {[...new Set([home, cur, ...CURRENCIES].filter(Boolean))].map((c) => <option key={c} value={c}>{c}{c === home ? " (your currency)" : ""}</option>)}
+                </Select>
+              </Field>
               <Field label="Start date *" hint="When you can start using it"><DateField value={f.start} onValueChange={(v) => set({ start: v })} /></Field>
               <Field label="End date *" error={f.start && f.end && !datesOk ? "The end date must be after the start date" : undefined}><DateField value={f.end} onValueChange={(v) => set({ end: v })} /></Field>
               <div className="sm:col-span-2"><Checkbox label="We sold this asset to the landlord and are renting it back (sale and leaseback)" checked={f.slbOn} onChange={(e) => set({ slbOn: e.currentTarget.checked })} /></div>

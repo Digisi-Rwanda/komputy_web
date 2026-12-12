@@ -113,7 +113,7 @@ export type Setup = {
   entity: { id: string; name: string; currency: string; country: string; fyStartMonth: number; ifrs18From: string | null; ifrs18Required: string; interestPaidActivity: "financing" | "operating" } | null;
   book: { name: string; standardVersion: string; framework: string } | null;
   periods: { key: string; status: string; lockedBy: string | null; lockedAt: string | null }[];
-  policies: SetupVersion[]; curves: SetupVersion[]; gl: SetupVersion[]; members: SetupMember[]; meId: string; role: string;
+  policies: SetupVersion[]; curves: SetupVersion[]; gl: SetupVersion[]; fx: SetupVersion[]; members: SetupMember[]; meId: string; role: string;
 };
 /** GET /api/leases/dashboard (N6, leases-reports.dto DashboardOut). */
 export type DashboardDto = {
@@ -121,6 +121,7 @@ export type DashboardDto = {
   totals: { liability: string; rou: string; lastLiability: string | null; lastRou: string | null; active: number; limit: number | null };
   rundown: { month: string; liability: string; rou: string }[];
   next30: { amount: string; count: number; due: string | null };
+  untranslated?: string[];
   expiring: { id: string; code: string; name: string; counterparty: string; end: string; liability: string }[];
   period: { key: string; status: string; started: boolean; steps: CloseStep[] } | null;
   inbox: { waiting: number; submitted: number };
@@ -226,6 +227,8 @@ export type Overview = {
   rundown: { label: string; liability: number; rou: number }[]; next30: { amount: number; count: number; due: string | null } | null;
   expiring: { id: string; code: string; name: string; counterparty: string; end: string; liability: number }[];
   period: { key: string; label: string; status: string; steps: CloseStep[] } | null; inbox: { waiting: number; submitted: number } | null;
+  /** Lease currencies left out of the totals until their exchange rates are in Settings. */
+  untranslated: string[];
 };
 export function fromDashboard(d: DashboardDto): Overview {
   return {
@@ -235,6 +238,7 @@ export function fromDashboard(d: DashboardDto): Overview {
     next30: { amount: num(d.next30.amount), count: d.next30.count, due: d.next30.due },
     expiring: d.expiring.map((e) => ({ ...e, end: dateLabel(e.end), liability: num(e.liability) })),
     period: d.period ? { key: d.period.key, label: dateLabel(d.period.key), status: d.period.status, steps: d.period.steps } : null, inbox: d.inbox,
+    untranslated: d.untranslated ?? [],
   };
 }
 /** Fallback when /leases/dashboard 404s (older server): portfolio read model + close + inbox. No rundown (that needs the server). */
@@ -246,5 +250,6 @@ export function composeOverview(p: Portfolio | undefined, close: CloseDto | unde
     expiring: (o?.expiries ?? []).map(([id, code, name, counterparty, end, liability]) => ({ id, code, name, counterparty, end: dateLabel(end), liability: num(liability) })),
     period: periodKey ? { key: periodKey, label: dateLabel(periodKey), status: close?.periodStatus ?? "open", steps: close?.steps ?? [] } : null,
     inbox: inbox ? { waiting: inbox.waiting.length, submitted: inbox.submitted.length } : null,
+    untranslated: [],
   };
 }

@@ -337,11 +337,25 @@ export function LeaseReports() {
 }
 
 /* ---------- setup ---------- */
-type Kind = "policies" | "curves" | "gl";
+type Kind = "policies" | "curves" | "gl" | "fx";
+type FxRate = { currency: string; month: string; closing: string; average: string };
+/** One rate per line: currency, month, closing, average. Returns the rates or the first line that doesn't read. */
+function parseRates(text: string): { rates: FxRate[]; error?: string } {
+  const rates: FxRate[] = [];
+  for (const [i, raw] of text.split(/\r?\n/).entries()) {
+    const line = raw.trim();
+    if (!line) continue;
+    const [currency = "", month = "", closing = "", average = ""] = line.split(/[,;\t]/).map((x) => x.trim().replace(/\s/g, ""));
+    if (!/^[A-Za-z]{3}$/.test(currency) || !/^\d{4}-\d{2}$/.test(month) || !(Number(closing) > 0) || !(Number(average) > 0))
+      return { rates, error: `Line ${i + 1} should read like: USD, 2026-12, 1305.20, 1298.40` };
+    rates.push({ currency: currency.toUpperCase(), month, closing, average });
+  }
+  return { rates };
+}
 const META = new Set(["kind", "version", "effectiveFrom", "status", "reason", "createdBy", "createdAt", "approvedBy", "approvedAt", "comments", "decidedBy", "decidedAt"]);
 const dataOf = (v: SetupVersion) => Object.fromEntries(Object.entries(v).filter(([k]) => !META.has(k)));
 const latestOf = (vs: SetupVersion[]) => [...vs].sort((a, b) => b.version - a.version)[0] as SetupVersion | undefined;
-const TITLE: Record<Kind, string> = { curves: "Incremental borrowing rate curve", policies: "Accounting policies", gl: "GL accounts" };
+const TITLE: Record<Kind, string> = { curves: "Incremental borrowing rate curve", policies: "Accounting policies", gl: "GL accounts", fx: "Exchange rates" };
 
 export function LeaseSetup() {
   const q = useLeasesSetup();
@@ -400,10 +414,10 @@ export function LeaseSetup() {
       <Cell title="Periods" right={<Button size="sm" loading={open.isPending} onClick={() => open.mutate(nextKey, { onSuccess: () => toast(`${dateLabel(nextKey)} opened`), onError: (er) => toast(errText(er)) })}>Open {dateLabel(nextKey)}</Button>}>
         <ul className="flex flex-wrap gap-2">{s.periods.map((p) => <li key={p.key} className="border border-line px-2 py-1 font-mono text-xs uppercase">{dateLabel(p.key)} · {p.status}</li>)}</ul>
       </Cell>
-      {(["curves", "policies", "gl"] as Kind[]).map((k) => <SetupKindCell key={k} kind={k} versions={s[k]} name={name} canDecide={s.role === "administrator" || s.role === "reviewer"} meId={s.meId} onEdit={() => setEditing(k)} />)}
+      {(["curves", "fx", "policies", "gl"] as Kind[]).map((k) => <SetupKindCell key={k} kind={k} versions={s[k] ?? []} name={name} canDecide={s.role === "administrator" || s.role === "reviewer"} meId={s.meId} onEdit={() => setEditing(k)} />)}
       <IntakeAiCell />
       <RulesCell />
-      {editing && <SetupEditor key={editing} kind={editing} base={latestOf(s[editing])} onClose={() => setEditing(null)} />}
+      {editing && <SetupEditor key={editing} kind={editing} base={latestOf(s[editing] ?? [])} functional={s.entity?.currency ?? ""} onClose={() => setEditing(null)} />}
     </Page>
   );
 }
@@ -461,6 +475,14 @@ function SetupKindCell({ kind, versions, name, canDecide, meId, onEdit }: { kind
           <tbody><tr>{(d.points as { rate: string; termYears: number }[]).map((p) => <td key={p.termYears} className={cn(TD, NUM)}>{pct(p.rate)?.toFixed(2)}%</td>)}</tr></tbody>
         </table></div>
       )}
+      {kind === "fx" && (
+        Array.isArray(d.rates) && d.rates.length ? (
+          <div className="-mx-5 overflow-x-auto"><table className="w-full min-w-[420px] font-ui text-sm">
+            <thead><tr><th className={TH}>Currency</th><th className={TH}>Month</th><th className={cn(TH, "text-right")}>Closing</th><th className={cn(TH, "text-right")}>Average</th></tr></thead>
+            <tbody>{(d.rates as FxRate[]).slice(-12).reverse().map((r) => <tr key={`${r.currency}${r.month}`}><td className={TD}>{r.currency}</td><td className={TD}>{dateLabel(r.month)}</td><td className={cn(TD, NUM)}>{r.closing}</td><td className={cn(TD, NUM)}>{r.average}</td></tr>)}</tbody>
+          </table><p className="px-5 pt-2 font-ui text-xs text-body">Latest 12 shown · source: {String(d.source ?? "")}</p></div>
+        ) : <p className="font-ui text-sm text-body">Only needed for leases in another currency. Each month needs a closing rate (for what you owe) and an average rate (for the month&rsquo;s rent and interest) (IAS 21).</p>
+      )}
       {kind === "gl" && typeof d.accounts === "object" && <ul className="grid gap-1 font-mono text-sm sm:grid-cols-2">{Object.entries(d.accounts as Record<string, string>).map(([k, v]) => <li key={k}>{v} · <span className="text-body">{k.replace(/_/g, " ")}</span></li>)}</ul>}
       {kind === "policies" && <dl className="grid gap-1 font-ui text-sm sm:grid-cols-2">{Object.entries(d).map(([k, v]) => <div key={k} className="flex gap-2"><dt className="text-body">{k.replace(/([A-Z])/g, " $1").toLowerCase()}</dt><dd className="font-mono">{Array.isArray(v) ? v.join(", ") || "-" : String(v)}</dd></div>)}</dl>}
       {pending.map((v) => (
@@ -476,28 +498,39 @@ function SetupKindCell({ kind, versions, name, canDecide, meId, onEdit }: { kind
 }
 
 /** New version of a setup kind: curves edit rates (%), gl edits account codes, policies edit scalar values. Lists are kept as they are. */
-function SetupEditor({ kind, base, onClose }: { kind: Kind; base?: SetupVersion; onClose: () => void }) {
+function SetupEditor({ kind, base, functional, onClose }: { kind: Kind; base?: SetupVersion; functional: string; onClose: () => void }) {
   const submit = useSubmitSetup();
   const d = base ? dataOf(base) : {};
   const [points, setPoints] = useState(() => ((d.points as { rate: string; currency: string; termYears: number }[] | undefined) ?? []).map((p) => ({ ...p, pctText: String(pct(p.rate) ?? "") })));
   const [accounts, setAccounts] = useState(() => ({ ...((d.accounts as Record<string, string> | undefined) ?? {}) }));
   const [scalars, setScalars] = useState(() => Object.fromEntries(Object.entries(d).filter(([, v]) => typeof v === "string" || typeof v === "number" || typeof v === "boolean").map(([k, v]) => [k, String(v)])));
   const [eff, setEff] = useState(new Date().toISOString().slice(0, 10));
+  const [source, setSource] = useState(() => String(d.source ?? ""));
+  const [rateText, setRateText] = useState(() => ((d.rates as FxRate[] | undefined) ?? []).map((r) => [r.currency, r.month, r.closing, r.average].join(", ")).join("\n"));
+  const fxParsed = kind === "fx" ? parseRates(rateText) : { rates: [] as FxRate[] };
+  const fxErr = kind !== "fx" ? undefined : fxParsed.error ?? (!fxParsed.rates.length ? "Add at least one rate" : !source.trim() ? "Say where the rates come from" : undefined);
   const [reason, setReason] = useState("");
   const data =
     kind === "curves" ? { ...d, points: points.map(({ pctText, ...p }) => ({ ...p, rate: pctToRatio(pctText) })) }
     : kind === "gl" ? { ...d, accounts }
+    : kind === "fx" ? { source: source.trim(), rates: fxParsed.rates }
     : { ...d, ...Object.fromEntries(Object.entries(scalars).map(([k, v]) => [k, typeof d[k] === "boolean" ? v === "true" : typeof d[k] === "number" ? Number(v) : v])) };
   return (
     <Modal open onOpenChange={(o) => !o && onClose()} title={`New version · ${TITLE[kind]}`} description="It takes effect once someone else approves it." width={560}>
       <form className="mt-4 grid max-h-[70vh] gap-3 overflow-y-auto" onSubmit={(e) => { e.preventDefault(); submit.mutate({ kind, data, effectiveFrom: eff, reason: reason.trim() }, { onSuccess: (r) => { toast(`v${r.version} sent for approval`); onClose(); }, onError: (er) => toast(errText(er)) }); }}>
         {kind === "curves" && <div className="grid grid-cols-3 gap-2">{points.map((p, i) => <Field key={p.termYears} label={`${p.termYears} yr (%)`}><Input inputMode="decimal" value={p.pctText} onChange={(e) => setPoints(points.map((x, j) => (j === i ? { ...x, pctText: e.target.value } : x)))} /></Field>)}</div>}
+        {kind === "fx" && (<>
+          <Field label="Where the rates come from *" hint="For example the central bank's published rates"><Input value={source} maxLength={300} onChange={(e) => setSource(e.target.value)} /></Field>
+          <Field label={`Rates: ${functional || "your currency"} for one unit of the lease currency`} hint="One per line: currency, month, closing rate (last day of the month), average rate for the month" error={rateText.trim() ? fxParsed.error : undefined}>
+            <Textarea rows={8} className="font-mono" value={rateText} placeholder={"USD, 2026-12, 1305.20, 1298.40"} onChange={(e) => setRateText(e.target.value)} />
+          </Field>
+        </>)}
         {kind === "gl" && <div className="grid gap-2 sm:grid-cols-2">{Object.entries(accounts).map(([k, v]) => <Field key={k} label={k.replace(/_/g, " ")}><Input value={v} onChange={(e) => setAccounts({ ...accounts, [k]: e.target.value })} className="font-mono" /></Field>)}</div>}
         {kind === "policies" && <div className="grid gap-2 sm:grid-cols-2">{Object.entries(scalars).map(([k, v]) => <Field key={k} label={k.replace(/([A-Z])/g, " $1").toLowerCase()}><Input value={v} onChange={(e) => setScalars({ ...scalars, [k]: e.target.value })} /></Field>)}</div>}
-        {!base && <p className="flex items-center gap-2 font-ui text-sm text-body"><AlertCircle aria-hidden className="size-4" />No earlier version to start from.</p>}
+        {!base && kind !== "fx" && <p className="flex items-center gap-2 font-ui text-sm text-body"><AlertCircle aria-hidden className="size-4" />No earlier version to start from.</p>}
         <Field label="Effective from"><DateField value={eff} onValueChange={setEff} /></Field>
         <Field label="Reason *"><Textarea rows={2} maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
-        <Button type="submit" variant="primary" loading={submit.isPending} disabled={!reason.trim() || !base} className="justify-center">Submit for approval</Button>
+        <Button type="submit" variant="primary" loading={submit.isPending} disabled={!reason.trim() || (!base && kind !== "fx")} disabledReason={fxErr} className="justify-center">Submit for approval</Button>
       </form>
     </Modal>
   );

@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/app/atoms/Button";
 import { ProgressBar } from "@/components/app/atoms/Misc";
 import { Delta } from "@/components/app/atoms/Numbers";
-import { KpiCard } from "@/components/app/molecules/Cards";
+import { Banner, KpiCard } from "@/components/app/molecules/Cards";
 import { Segmented } from "@/components/app/molecules/Controls";
 import { Halftone } from "@/components/app/molecules/Halftone";
 import { LineChart, fmtCompact } from "@/components/app/charts";
@@ -42,6 +42,11 @@ export function LeasesOverview({ view = "all" }: { view?: View }) {
         {cpi && <CpiUpdate open onClose={() => setCpi(false)} />}
       </div>
 
+      {d.untranslated.length > 0 && (
+        <Banner tone="warning" className="mt-4" action={<Button size="sm" href="/leases/setup">Add exchange rates</Button>}>
+          Leases in {d.untranslated.join(", ")} are left out of these totals until their exchange rates are in Settings.
+        </Banner>
+      )}
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard icon={Scale} label="What you owe (lease liability)" caption={d.lastLiability != null ? `${cur} ${fmt(d.lastLiability, 0)} last month` : "From the latest calculation"} value={`${cur} ${fmt(d.liability, 0)}`} footer={dl != null ? <Delta value={dl} suffix="vs last month" /> : undefined} />
         <KpiCard icon={Layers} label="Right-of-use assets" caption={d.lastRou != null ? `${cur} ${fmt(d.lastRou, 0)} last month` : "Net of depreciation"} value={`${cur} ${fmt(d.rou, 0)}`} footer={dr != null ? <Delta value={dr} suffix="vs last month" /> : undefined} />
