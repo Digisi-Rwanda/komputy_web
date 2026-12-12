@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, CheckCircle2, Download, Lock, Play, RotateCcw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, Download, Lock, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/app/atoms/Button";
 import { Field, Input, Select, Textarea } from "@/components/app/atoms/Field";
@@ -12,8 +12,9 @@ import { Modal } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
 import { useStepUp } from "@/lib/auth/step-up";
 import { STEP_LABEL, currentPeriod, dateLabel, num, type JournalView } from "@/lib/app/adapters/leases";
-import { errText, exportBatch, generated, memberNameOf, openUrl, useBatch, useBatches, useClose, useCloseAction, useLeasesSetup, usePeriods, usePostBatch, useRequestReport, useResolvePayment } from "@/lib/hooks/leases";
+import { errText, exportBatch, memberNameOf, openUrl, useBatch, useBatches, useClose, useCloseAction, useLeasesSetup, usePeriods, usePostBatch, useRequestReport, useResolvePayment } from "@/lib/hooks/leases";
 import { Cell, Failed, Loading, NUM, SectionTitle, TD, TH, fmt, leaseHref, when } from "./parts";
+import { RunMonth } from "./RunMonth";
 
 export function JournalTable({ j }: { j: JournalView }) {
   return (
@@ -68,16 +69,6 @@ export function LeaseClose({ period: asked }: { period?: string }) {
   const step = (id: string) => c.steps.find((s) => s.id === id);
   const posted = step("post")?.status === "done" || c.batchStatus === "posted";
   const run = (path: string, body: unknown, ok: string, token?: string) => act.mutateAsync({ path, body, token }).then(() => toast(ok)).catch((e) => toast(errText(e)));
-  const generate = async () => {
-    setGenerating(true);
-    try {
-      await act.mutateAsync({ path: "generate" });
-      toast("Generating journals…");
-      const e = await generated(key); // SSE; the 3s poll on the close query is the fallback
-      toast(e ? `Journals generated for ${c.label}` : "Still generating. The page updates when it’s done.");
-    } catch (e) { toast(errText(e)); }
-    finally { setGenerating(false); void close.refetch(); void batch.refetch(); }
-  };
   const doPost = () => {
     const code = c.batchCode!, ref = erpRef.trim();
     setPostOpen(false);
@@ -106,13 +97,8 @@ export function LeaseClose({ period: asked }: { period?: string }) {
         </div>
       )}
 
-      {!c.started ? (
-        <Cell className="mt-4">
-          <SectionTitle>Start month-end</SectionTitle>
-          <p className="font-ui text-sm text-body">We check the leases, rates and changes dated in {c.long}, produce the journals, match your payments, and you post and lock the month.</p>
-          <Button variant="primary" className="mt-3" loading={act.isPending} disabledReason={c.locked ? "This period is locked" : undefined} onClick={() => void run("start", {}, `Month-end for ${c.label} started`)}><Play aria-hidden className="size-3.5" />Start month-end</Button>
-        </Cell>
-      ) : (
+      <RunMonth c={c} onPost={() => setPostOpen(true)} onLock={() => setLockOpen(true)} onGenerating={(on) => { setGenerating(on); if (!on) { void close.refetch(); void batch.refetch(); } }} />
+      {c.started && (
         <>
           <Cell className="mt-4">
             <SectionTitle right={<Button size="sm" loading={report.isPending} onClick={() => report.mutate({ kind: "close_checklist", period: c.period }, { onSuccess: (ok) => toast(ok ? "Checklist downloaded" : "Checklist queued. It will appear in Reports."), onError: (e) => toast(errText(e)) })}><Download aria-hidden className="size-3.5" />Checklist PDF</Button>}>Checklist</SectionTitle>
@@ -120,7 +106,6 @@ export function LeaseClose({ period: asked }: { period?: string }) {
               {c.steps.map((s) => {
                 const is = c.issues[s.id] ?? { errors: [], warnings: [] };
                 const done = s.status === "done" || s.status === "warning";
-                const special = s.id === "generate" || s.id === "post";
                 return (
                   <li key={s.id} className="flex flex-wrap items-start gap-3 py-2.5 font-ui text-sm">
                     <span aria-hidden className={cn("mt-1 size-3 shrink-0 border", done ? "border-s1 bg-s1" : s.status === "todo" ? "border-blue bg-blue" : "border-line-2")} />
@@ -131,18 +116,6 @@ export function LeaseClose({ period: asked }: { period?: string }) {
                       {is.errors.map((e) => <p key={e} className="text-xs text-bad">{e}</p>)}
                       {is.warnings.map((w) => <p key={w} className="text-xs text-s2-ink">{w}</p>)}
                     </div>
-                    {!c.locked && !special && s.status === "todo" && (
-                      <Button size="sm" loading={act.isPending && act.variables?.path === `steps/${s.id}/complete`} disabledReason={is.errors.length ? is.errors[0] : undefined}
-                        onClick={() => void run(`steps/${s.id}/complete`, { note: "", acceptWarning: is.warnings.length > 0 }, `${STEP_LABEL[s.id] ?? s.id} done`)}>{is.warnings.length ? "Accept and complete" : "Complete"}</Button>
-                    )}
-                    {!c.locked && s.id === "generate" && s.status !== "locked" && (
-                      <Button size="sm" variant={s.status === "todo" ? "primary" : "secondary"} loading={generating} disabledReason={c.batchStatus && c.batchStatus !== "draft" ? "The batch is approved. Reopen to regenerate." : undefined} onClick={() => void generate()}>
-                        {!generating && <Play aria-hidden className="size-3" />}{s.status === "todo" ? "Generate" : "Regenerate"}
-                      </Button>
-                    )}
-                    {!c.locked && s.id === "post" && s.status === "todo" && c.batchCode && (
-                      <Button size="sm" variant="primary" disabledReason={posted ? "Already posted" : undefined} onClick={() => setPostOpen(true)}><ShieldCheck aria-hidden className="size-3.5" />Post</Button>
-                    )}
                   </li>
                 );
               })}
@@ -188,8 +161,7 @@ export function LeaseClose({ period: asked }: { period?: string }) {
                   <div><Button loading={exporting} className="border-blue text-blue" onClick={() => { setExporting(true); void openUrl(exportBatch(c.batchCode!)).catch((e) => toast(errText(e))).finally(() => setExporting(false)); }}>Export <Download aria-hidden className="size-3.5" /></Button><p className="mt-1 font-mono text-[0.64rem] text-body">File for the GL</p></div>
                   <div className="text-right">
                     {posted ? <p className="flex items-center gap-2 font-ui text-sm text-s1-ink"><CheckCircle2 aria-hidden className="size-4" />Posted{batch.data?.erpRef && <> · {batch.data.erpRef}</>}</p>
-                      : <Button variant="primary" disabledReason={step("post")?.status === "todo" ? undefined : "Finish the earlier steps first"} onClick={() => setPostOpen(true)}><ShieldCheck aria-hidden className="size-4" />Post</Button>}
-                    <p className="mt-1 font-mono text-[0.64rem] text-body uppercase">Needs the ERP reference · confirms it’s you</p>
+                      : <p className="font-ui text-sm text-body">Not posted yet</p>}
                   </div>
                 </div>
               )}
@@ -209,7 +181,7 @@ export function LeaseClose({ period: asked }: { period?: string }) {
                     <p className="mt-3 flex items-center gap-2 font-ui text-sm text-s1-ink"><Check aria-hidden className="size-4" />{c.long} locked</p>
                     <Button className="mt-3 w-full justify-center" onClick={() => setReopenOpen(true)}><RotateCcw aria-hidden className="size-3.5" />Reopen</Button>
                   </>
-                ) : <Button className="mt-3 w-full justify-center" disabledReason={posted ? undefined : "Post the journals before locking the period."} onClick={() => setLockOpen(true)}>Lock {c.long}</Button>}
+                ) : <p className="mt-3 font-ui text-sm text-subtle">{posted ? "Ready to lock: use the panel at the top." : "Post the journals first."}</p>}
                 <p className="mt-4 border-t border-line pt-3 text-center font-mono text-[0.64rem] tracking-[0.04em] text-body uppercase">Every step is recorded in the audit trail</p>
               </Cell>
             </div>

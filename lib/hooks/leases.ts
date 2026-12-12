@@ -129,6 +129,10 @@ export const useClose = (period?: string, generating = false) =>
   useQuery({ queryKey: qk.leases.closePeriod(period ?? ""), queryFn: () => api.get<CloseDto>(`/api/leases/close/${period}`), enabled: !!period, select: toClose, refetchInterval: generating ? 3000 : false });
 export const useCloseAction = (period: string) =>
   useWrite(({ path, body, token }: { path: string; body?: unknown; token?: string }) => api.post<unknown>(`/api/leases/close/${period}/${path}`, body, token ? withStepUp(token) : undefined));
+/** "Run month-end": every step whose checks pass, then the first thing that needs a person (POST /close/:period/run). */
+export type RunResult = { state: "generating" | "warning" | "blocked" | "payments" | "approval" | "post" | "lock" | "locked"; step: string | null; errors: string[]; warnings: string[]; completed: string[] };
+export const useRunClose = (period: string) => useWrite(() => api.post<RunResult>(`/api/leases/close/${period}/run`, {}));
+export const useUploadPayments = (period: string) => useWrite((csv: string) => api.post<{ matched: number; unmatched: number }>(`/api/leases/close/${period}/payments`, { csv }));
 export const useResolvePayment = (period: string) =>
   useWrite(({ pid, ...b }: { pid: string; resolution: "accrue" | "event" | "not_lease" | "accepted"; note?: string }) => api.patch(`/api/leases/close/${period}/payments/${pid}`, b));
 export const generated = (period: string) => waitForEvent((e) => e.type === "leases.close.generated" && (!e.data.period || e.data.period === period), 180_000);
