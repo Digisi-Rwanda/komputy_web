@@ -30,6 +30,15 @@ type Rec = Record<string, unknown>;
 const str = (x: unknown) => (x == null ? "" : String(x));
 const dec = (s: string) => s.replace(/,/g, "").trim() || "0";
 
+/** Sale and leaseback facts (terms.saleLeaseback), as form strings. */
+function slbOf(x: unknown) {
+  const s = (x && typeof x === "object" ? x : null) as Rec | null, on = !!s && s.isSale != null;
+  return {
+    slbOn: on, slbSale: !on || s!.isSale !== false, slbProceeds: on ? str(s!.proceeds) : "", slbFv: on ? str(s!.fairValue) : "",
+    slbCa: on ? str(s!.carryingAmount) : "", slbRepurchase: on ? str(s!.repurchasePrice).replace(/^0$/, "") : "",
+  };
+}
+
 /** Form state from the server draft (latest version's terms and assessment). */
 function formOf(d?: LeaseDetailDto) {
   const v = d && latestVersion(d), t = (v?.terms ?? {}) as Rec, a = (v?.assessment ?? {}) as Rec, rule = (t.paymentRule ?? {}) as Rec;
@@ -40,6 +49,7 @@ function formOf(d?: LeaseDetailDto) {
     esc: escOf(rule.escalation),
     identified: a.identifiedAsset !== false, control: a.rightToControl !== false, exemption: str(a.exemption) || "none", rationale: str(a.termRationale),
     src: v?.rate?.source === "override" ? "override" : "ibr", override: v?.rate?.source === "override" && v.rate.value ? String(pct(v.rate.value)) : "", reason: v?.rate?.source === "override" ? str(v.rate.reason) : "",
+    ...slbOf(t.saleLeaseback),
     prior: { terms: t, assessment: a },
   };
 }
@@ -59,6 +69,9 @@ const versionOf = (f: Form, curve?: string) => ({
     manualLines: [], nonLeasePerPayment: "0", separateNonLease: true, prepaidBeforeCommencement: "0", incentivesReceived: "0", restorationEstimate: "0", ...f.prior.terms,
     commencementDate: f.start, endDate: f.end, initialDirectCosts: dec(f.idc),
     paymentRule: { rentFreeMonths: 0, ...(f.prior.terms.paymentRule as Rec | undefined), escalation: escalationOf(f), amount: dec(f.payment), frequency: f.frequency, timing: f.timing },
+    saleLeaseback: !f.slbOn ? null : f.slbSale
+      ? { isSale: true, proceeds: dec(f.slbProceeds), fairValue: dec(f.slbFv), carryingAmount: dec(f.slbCa) }
+      : { isSale: false, proceeds: dec(f.slbProceeds), repurchasePrice: dec(f.slbRepurchase) },
   },
   assessment: {
     options: [], purchaseOption: { exists: false, rationale: "", reasonablyCertain: null }, ...f.prior.assessment,
@@ -110,6 +123,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const latest = d && latestVersion(d);
   const shown = calc ?? (latest?.calculated ? { liability: latest.calculated.liability ?? null, rou: latest.calculated.rou ?? null, checksOk: !!latest.calculated.checksOk, computation: null } : null);
   const rows = toRows(((calc?.computation?.rows as ScheduleRowDto[] | undefined) ?? []));
+  const slbCalc = ((calc?.computation?.segments as Rec[] | undefined)?.[0]?.slb ?? null) as Rec | null;
   const rateNum = Number(f.override);
   const ibrPct = pct(ibr.data?.value);
   const rateErr = f.src === "override" && (!f.override.trim() || !Number.isFinite(rateNum) || rateNum <= 0 || rateNum > 30) ? "Enter a rate between 0.01 and 30" : undefined;
@@ -119,11 +133,16 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const escNum = Number(f.esc.replace(/,/g, ""));
   const escErr = f.esc.trim() && (!Number.isFinite(escNum) || escNum <= 0 || escNum > 50) ? "Enter a yearly increase between 0.01% and 50%, or leave it empty" : undefined;
   // A normal lease with the company rate available skips the two expert steps (they stay one click away).
-  const quick = step === "payments" && !!ibr.data && f.src === "ibr";
+  const quick = step === "payments" && !!ibr.data && f.src === "ibr" && !f.slbOn;
+  const amt = (s: string) => num(s.replace(/,/g, ""));
+  const slbErr = !f.slbOn ? undefined : exempt ? "A sale and leaseback can't be short-term or low value"
+    : !(amt(f.slbProceeds) > 0) ? "Enter the sale price"
+    : f.slbSale && !(amt(f.slbFv) > 0) ? "Enter the fair value on the date of sale"
+    : f.slbSale && !(amt(f.slbCa) >= 0 && f.slbCa.trim()) ? "Enter what the asset was in your books for" : undefined;
   const blocked =
     step === "basics" ? (!f.name.trim() || !f.counterparty.trim() ? "Enter the lease name and the landlord" : !datesOk ? "The end date must be after the start date" : undefined)
     : step === "payments" ? (!(num(f.payment.replace(/,/g, "")) > 0) ? "Enter the rent" : escErr)
-    : step === "assessment" ? (exempt && !f.rationale.trim() ? "Say why this lease is short or low value" : undefined)
+    : step === "assessment" ? (exempt && !f.rationale.trim() ? "Say why this lease is short or low value" : slbErr)
     : step === "rate" ? (f.src === "ibr" && !ibr.data && !exempt ? "No company rate for these dates yet. Enter your own rate, or ask an admin to add one in Setup" : rateErr || reasonErr || evidenceErr ? "Fix the highlighted fields first" : undefined)
     : step === "calculate" ? (!shown?.checksOk ? "Calculate first" : undefined)
     : undefined;
@@ -233,6 +252,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
               <Field label="Location"><Input value={f.location} maxLength={200} onChange={(e) => set({ location: e.target.value })} /></Field>
               <Field label="Start date *" hint="When you can start using it"><DateField value={f.start} onValueChange={(v) => set({ start: v })} /></Field>
               <Field label="End date *" error={f.start && f.end && !datesOk ? "The end date must be after the start date" : undefined}><DateField value={f.end} onValueChange={(v) => set({ end: v })} /></Field>
+              <div className="sm:col-span-2"><Checkbox label="We sold this asset to the landlord and are renting it back (sale and leaseback)" checked={f.slbOn} onChange={(e) => set({ slbOn: e.currentTarget.checked })} /></div>
             </div>
           )}
           {step === "payments" && (
@@ -251,6 +271,21 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
               <Checkbox label="You decide how it's used and get the benefit of using it" checked={f.control} onChange={(e) => set({ control: e.currentTarget.checked })} />
               <Field label="Is it a short or low value lease?"><Select value={f.exemption} onChange={(e) => set({ exemption: e.target.value })}><option value="none">No: a normal lease (most leases)</option><option value="short-term">Short: 12 months or less, no purchase option</option><option value="low-value">Low value: like a laptop or phone</option></Select></Field>
               <Field label={exempt ? "Why? *" : "Note for the approver"} hint="Shown to the approver"><Textarea rows={3} maxLength={2000} value={f.rationale} onChange={(e) => set({ rationale: e.target.value })} /></Field>
+              {f.slbOn && (
+                <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
+                  <p className="font-ui text-sm text-body sm:col-span-2">Sale and leaseback. These figures decide the gain and the right-of-use asset (IFRS 16.98-103).</p>
+                  <Field label="Did the buyer take control of the asset?" hint="If you must buy it back, or can choose to, it usually isn't a sale (IFRS 15)" className="sm:col-span-2">
+                    <Select value={f.slbSale ? "yes" : "no"} onChange={(e) => set({ slbSale: e.target.value === "yes" })}><option value="yes">Yes: it’s a sale</option><option value="no">No: we keep control or buy it back, so it’s a loan</option></Select>
+                  </Field>
+                  <Field label={`Sale price (${cur}) *`} hint="What the buyer paid you"><Input inputMode="decimal" value={f.slbProceeds} onChange={(e) => set({ slbProceeds: e.target.value })} /></Field>
+                  {f.slbSale ? (<>
+                    <Field label={`Fair value on the date of sale (${cur}) *`} hint="What the asset was worth. A different price means a loan or prepaid rent"><Input inputMode="decimal" value={f.slbFv} onChange={(e) => set({ slbFv: e.target.value })} /></Field>
+                    <Field label={`Carrying amount before the sale (${cur}) *`} hint="What the asset was in your books for, after depreciation"><Input inputMode="decimal" value={f.slbCa} onChange={(e) => set({ slbCa: e.target.value })} /></Field>
+                  </>) : (
+                    <Field label={`Repurchase price (${cur})`} hint="What you'll pay to buy it back at the end. Leave empty if none"><Input inputMode="decimal" value={f.slbRepurchase} onChange={(e) => set({ slbRepurchase: e.target.value })} /></Field>
+                  )}
+                </div>
+              )}
             </div>
           )}
           {step === "rate" && (
@@ -288,7 +323,8 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
             busy && !calc ? <p className="font-ui text-sm text-body" aria-live="polite">The engine is calculating the schedule…</p>
             : rows.length ? (
               <div className="grid gap-4">
-                <Plain rows={rows} cur={cur} liability={shown?.liability} rou={shown?.rou} />
+                {slbCalc && <SaleLeaseback s={slbCalc} cur={cur} />}
+                {slbCalc?.isSale !== false && <Plain rows={rows} cur={cur} liability={shown?.liability} rou={shown?.rou} />}
                 <p className="font-ui text-xs text-body">Accountant or auditor? <Link href={href("assessment")} className={linkCls}>Review the expert checks</Link> or the <Link href={href("rate")} className={linkCls}>discount rate</Link>.</p>
                 <div className="-mx-5"><ScheduleTable rows={rows} pageSize={12} openFirst={false} note={calc?.checksOk ? "All checks passed" : "Checks failed: review the inputs"} /></div>
               </div>
@@ -333,6 +369,25 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
 }
 
 /** The result in sentences, for people who don't work with IFRS 16 every day. */
+/** What a sale and leaseback did, in words, from the engine's segment 0. */
+function SaleLeaseback({ s, cur }: { s: Rec; cur: string }) {
+  const n = (k: string) => num(str(s[k]) || "0"), m = (k: string) => `${cur} ${fmt(Math.abs(n(k)))}`;
+  if (s.isSale === false) return (
+    <div className="grid gap-2 border border-line bg-wash/40 p-4 font-ui text-sm text-ink">
+      <p>The buyer doesn’t take control, so this <b>isn’t a sale</b> (IFRS 16.103). The asset stays in your books and the <b>{m("proceeds")}</b> you received is a <b>loan</b>, repaid by the rent and any repurchase price at an effective rate of <b>{(n("rate") * 100).toFixed(2)}%</b>.</p>
+      <p>There’s no lease liability or right-of-use asset: Komputy books the loan, its interest and its repayments.</p>
+    </div>
+  );
+  return (
+    <div className="grid gap-2 border border-line bg-wash/40 p-4 font-ui text-sm text-ink">
+      <p>You sold the asset for <b>{m("proceeds")}</b>. It was worth {m("fairValue")} and was in your books at {m("carryingAmount")}.</p>
+      <p>You keep a right-of-use asset of <b>{m("rou")}</b>: the part of the old carrying amount that the leaseback keeps. The {n("gain") < 0 ? "loss" : "gain"} you recognise now is <b>{m("gain")}</b>, only on the rights you passed to the buyer (IFRS 16.100(a)).</p>
+      {n("financing") > 0 && <p>The price was {m("financing")} above fair value. That’s a <b>loan from the buyer</b>, repaid out of the rent: part of each payment repays it with interest instead of reducing the lease (IFRS 16.101(b)).</p>}
+      {n("prepayment") > 0 && <p>The price was {m("prepayment")} below fair value. That’s <b>rent paid in advance</b>, so it’s part of the right-of-use asset (IFRS 16.101(a)).</p>}
+    </div>
+  );
+}
+
 function Plain({ rows, cur, liability, rou }: { rows: { payment: number; interest: number; dep: number }[]; cur: string; liability?: string | null; rou?: string | null }) {
   const total = rows.reduce((a, r) => a + r.payment, 0);
   const interest = rows.reduce((a, r) => a + r.interest, 0);
