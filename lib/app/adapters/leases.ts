@@ -54,9 +54,11 @@ export type ImportBatch = {
   id: string; fileName: string; size: number; status: string; progress: number; headers: string[]; mapping: Record<string, string>; warningsAccepted: boolean;
   createdByName: string; createdAt: string | null; committedAt: string | null; rowCount: number; errors: number; warnings: number; rows?: ImportRow[];
 };
-export type IntakeItem = { id: string; ref: string; name: string; status: "extracting" | "ready" | "needs_review" | "error" | "approved" | "created";
+export type IntakeItem = { id: string; ref: string; name: string; status: "extracting" | "ready" | "needs_review" | "error" | "approved" | "created" | "waiting";
   /** amend: the document changes the lease in target (leaseId), recorded as a lease event for approval. */
-  action: "create" | "amend"; target?: { id: string; code: string; name: string } | null; fileName: string | null; issues: { field: string; level: string; message: string }[]; leaseId: string | null; message?: string; model?: string | null; tokens?: number | null; cost?: number | null;
+  action: "create" | "amend"; target?: { id: string; code: string; name: string } | null; fileName: string | null; issues: { field: string; level: string; message: string; code?: string }[]; leaseId: string | null;
+  /** An amendment that changes a new lease in the same upload: that lease's item id. It waits until the lease is approved. */
+  waitsFor?: string | null; message?: string; model?: string | null; tokens?: number | null; cost?: number | null;
   fields: Record<string, IntakeValue>; arrays: Record<"payments" | "options" | "components", Record<string, IntakeValue>[]> };
 /** GET /api/leases/register/cpi: an active, capitalised lease a CPI update can apply to (linked: intake recorded its index). */
 export type CpiLease = {

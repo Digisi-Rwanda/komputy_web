@@ -173,6 +173,10 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
   const canAct = (it: IntakeItem) => b.status === "review" && it.action !== "amend" && !it.leaseId && ["ready", "needs_review", "approved"].includes(it.status);
   const change = changeId ? b.items?.find((it) => it.id === changeId) : undefined;
   const sent = b.items?.filter((it) => it.action === "amend" && it.status === "created").length ?? 0;
+  const held = b.items?.filter((it) => it.status === "waiting").length ?? 0;
+  /** The lease an amendment changes: an existing one, or a new one from this upload. */
+  const leaseOf = (it: IntakeItem) => it.target ? `${it.target.code} · ${it.target.name}` : it.waitsFor ? (() => { const s = b.items?.find((x) => x.id === it.waitsFor); return s ? `${s.ref} · ${s.name} (new, in this upload)` : null; })() : null;
+  const releasable = (it: IntakeItem) => b.status === "done" && it.action === "amend" && (it.status === "ready" || it.status === "needs_review");
   const drafted = b.items?.filter((it) => it.action !== "amend" && it.status === "created").length ?? 0;
   return (
     <Cell title={`${b.code} · ${b.kind === "sheet" ? "spreadsheet" : "contracts"}`} right={<span className="flex items-center gap-2"><StatusChip status={chip(b.status)}>{b.status}</StatusChip><Button size="sm" variant="ghost" onClick={onClose}>Close</Button></span>}>
@@ -187,14 +191,16 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
                 <tr key={it.id}>
                   <td className={cn(TD, "max-w-64 truncate")} title={it.name}>
                     {it.action === "amend"
-                      ? <><span className="font-mono text-xs text-blue">Change</span> {it.target ? `${it.target.code} · ${it.target.name}` : <span className="text-bad">lease not found</span>}<span className="block text-xs text-body">{eventLabel(it.fields.change_kind?.value ?? "") || "Type of change to confirm"}{it.fields.effective_date?.value ? ` · from ${dateLabel(it.fields.effective_date.value)}` : ""}</span></>
+                      ? <><span className="font-mono text-xs text-blue">Change</span> {leaseOf(it) ?? <span className="text-bad">lease not found</span>}<span className="block text-xs text-body">{eventLabel(it.fields.change_kind?.value ?? "") || "Type of change to confirm"}{it.fields.effective_date?.value ? ` · from ${dateLabel(it.fields.effective_date.value)}` : ""}</span></>
                       : <><span className="font-mono text-xs">{it.ref}</span> {it.name}</>}
-                    {it.message && <span className="block text-xs text-bad">{it.message}</span>}</td>
+                    {it.message && <span className="block text-xs text-bad">{it.message}</span>}
+                    {it.status === "waiting" && <span className="block text-xs text-body">Goes for approval once {it.target?.code ?? "its lease"} is approved. Nothing to upload again.</span>}
+                    {releasable(it) && <span className="block text-xs text-ok">{it.target?.code ?? "Its lease"} is approved: send this change for approval.</span>}</td>
                   <td className={cn(TD, "max-w-40 truncate text-body")}>{it.fileName ?? "-"}{b.kind === "documents" && it.model && <span className="block text-xs text-subtle">Read by {intakeModelName(it.model)} · ${(it.cost ?? 0).toFixed(2)}</span>}</td>
-                  <td className={TD}><StatusChip status={chip(it.status)}>{it.status === "needs_review" || it.status === "ready" ? "to confirm" : it.action === "amend" && it.status === "created" ? "sent for approval" : it.status}</StatusChip></td>
+                  <td className={TD}><StatusChip status={chip(it.status)}>{it.status === "needs_review" || it.status === "ready" ? "to confirm" : it.status === "waiting" ? "waits for its lease" : it.action === "amend" && it.status === "created" ? "sent for approval" : it.status}</StatusChip></td>
                   <td className={TD}><span className="flex gap-1.5">
                     {it.action === "amend" ? (it.status === "created" && it.leaseId ? <Button size="sm" href={`/leases/${it.leaseId}`}>Open lease</Button>
-                      : it.status !== "extracting" && !it.message && <Button size="sm" variant={b.status === "review" ? "primary" : "secondary"} onClick={() => setChangeId(it.id)}>{b.status === "review" ? "Review change" : "View"}</Button>)
+                      : it.status !== "extracting" && !it.message && <Button size="sm" variant={b.status === "review" || releasable(it) ? "primary" : "secondary"} onClick={() => setChangeId(it.id)}>{b.status === "review" || releasable(it) ? "Review change" : "View"}</Button>)
                     : it.leaseId ? <Button size="sm" href={`/leases/new?id=${it.leaseId}`}>Open draft</Button> : it.status !== "extracting" && it.status !== "error" && <Button size="sm" onClick={() => setView(it)}>Preview</Button>}
                     {canAct(it) && <Button size="sm" variant="primary" loading={draft.isPending && draft.variables?.id === it.id} onClick={() => make(it, false)}>Confirm</Button>}
                     {canAct(it) && <Button size="sm" onClick={() => make(it, true)}>Edit</Button>}
@@ -219,7 +225,8 @@ function IntakeDetail({ code, onClose }: { code: string; onClose: () => void }) 
         {drafted > 0 && <Button href="/leases?view=drafts">View the new drafts</Button>}
         {sent > 0 && <span className="font-ui text-sm text-body">{sent} change{sent === 1 ? "" : "s"} to existing leases sent for approval.</span>}
       </div>}
-      {change && <ChangeReview key={change.id} code={code} it={change} onClose={() => setChangeId(null)} />}
+      {b.status === "done" && held > 0 && <p className="mt-2 font-ui text-sm text-body">{held} change{held === 1 ? " waits" : "s wait"} for {held === 1 ? "its lease" : "their leases"} to be approved, then {held === 1 ? "it is" : "they are"} ready to send here. You’ll get a notification.</p>}
+      {change && <ChangeReview key={change.id} code={code} it={change} leaseLabel={leaseOf(change)} onClose={() => setChangeId(null)} />}
       {view && <IntakePreview it={view} busy={draft.isPending} canAct={canAct(view)} onClose={() => setView(null)} onConfirm={() => make(view, false)} onEdit={() => make(view, true)} />}
     </Cell>
   );

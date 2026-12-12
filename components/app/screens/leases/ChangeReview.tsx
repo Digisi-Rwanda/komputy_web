@@ -33,7 +33,7 @@ export function changeSentence(f: Partial<Form>): string {
   }
 }
 
-export function ChangeReview({ code, it, onClose }: { code: string; it: IntakeItem; onClose: () => void }) {
+export function ChangeReview({ code, it, leaseLabel, onClose }: { code: string; it: IntakeItem; leaseLabel?: string | null; onClose: () => void }) {
   const v = (k: string) => it.fields[k]?.value ?? "";
   const [form, setForm] = useState<Form>(() => Object.fromEntries(KEYS.map((k) => [k, v(k)])) as Form);
   const [leaseId, setLeaseId] = useState(it.target?.id ?? "");
@@ -48,7 +48,9 @@ export function ChangeReview({ code, it, onClose }: { code: string; it: IntakeIt
   const moved = !!leaseId && leaseId !== it.target?.id;
   const errors = it.issues.filter((i) => i.level === "error"), hints = it.issues.filter((i) => i.level !== "error");
   const busy = patch.isPending || send.isPending;
-  const done = it.status === "created";
+  const done = it.status === "created" || it.status === "waiting";
+  // its lease isn't approved yet (new in this upload, or a draft): sending holds it until the lease is approved
+  const waits = !done && !(leaseId && leaseId !== it.target?.id) && it.issues.some((i) => i.code === "waits");
 
   const save = () => patch.mutateAsync({ id: it.id, ...(edited.length && { fields: Object.fromEntries(edited.map((k) => [k, form[k] || null])) }), ...(moved && { leaseId }) });
   const submit = async () => {
@@ -58,8 +60,8 @@ export function ChangeReview({ code, it, onClose }: { code: string; it: IntakeIt
         const errs = r.issues.filter((i) => i.level === "error");
         if (errs.length) return toast(errs[0].message);
       }
-      await send.mutateAsync({ id: it.id, approverId: approver });
-      toast(`Change to ${it.target?.code ?? "the lease"} sent for approval`);
+      const r = await send.mutateAsync({ id: it.id, approverId: approver });
+      toast(r.waiting ? `Held until ${it.target?.code ?? "the lease"} is approved` : `Change to ${it.target?.code ?? "the lease"} sent for approval`);
       onClose();
     } catch (e) { toast(errText(e)); }
   };
@@ -73,15 +75,16 @@ export function ChangeReview({ code, it, onClose }: { code: string; it: IntakeIt
   };
   return (
     <Modal open onOpenChange={(o) => !o && onClose()} width={720}
-      title={it.target ? `Change to ${it.target.code} · ${it.target.name}` : "Change to an existing lease"}
+      title={it.target ? `Change to ${it.target.code} · ${it.target.name}` : leaseLabel ? `Change to ${leaseLabel}` : "Change to an existing lease"}
       description={`Read from ${it.fileName ?? "the uploaded document"}. Check the change, then send it for approval: the lease is recalculated from the date it takes effect.`}>
       <p className="mb-4 border-l-2 border-blue bg-wash px-3 py-2 font-ui text-sm text-ink">{changeSentence(form)}</p>
+      {it.status === "waiting" && <Banner tone="info" className="mb-3">This change waits for {it.target?.code ?? "its lease"} to be approved. Then it’s ready to send from this upload, and you’ll get a notification.</Banner>}
       {!edited.length && !moved && errors.length > 0 && <Banner tone="danger" className="mb-3">{errors.map((e) => e.message).join(" ")}</Banner>}
       {hints.length > 0 && <ul className="mb-3 list-disc pl-5 font-ui text-xs text-body">{hints.map((h, i) => <li key={i}>{h.message}</li>)}</ul>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Which lease does it change? *" className="sm:col-span-2">
           <Select value={leaseId} disabled={done} onChange={(e) => setLeaseId(e.target.value)}>
-            <option value="">Choose a lease</option>
+            <option value="">{leaseLabel && !it.target ? leaseLabel : "Choose a lease"}</option>
             {it.target && !leases.some((l) => l.id === it.target!.id) && <option value={it.target.id}>{it.target.code} · {it.target.name}</option>}
             {leases.map((l) => <option key={l.id} value={l.id}>{l.code} · {l.name}{l.counterparty ? ` · ${l.counterparty}` : ""}</option>)}
           </Select>
@@ -118,7 +121,7 @@ export function ChangeReview({ code, it, onClose }: { code: string; it: IntakeIt
         <Button variant="ghost" onClick={notAChange} disabled={busy}>It’s a new lease, not a change</Button>
         <span className="flex gap-2">
           {(edited.length > 0 || moved) && <Button loading={patch.isPending} onClick={() => void save().then(() => toast("Saved")).catch((e) => toast(errText(e)))}>Save</Button>}
-          <Button variant="primary" loading={busy} disabledReason={!leaseId ? "Choose the lease it changes" : !approver ? "No reviewer available" : !kind ? "Choose the type of change" : undefined} onClick={() => void submit()}>Send for approval</Button>
+          <Button variant="primary" loading={busy} disabledReason={waits ? (it.leaseId ? undefined : "Confirm the new lease first, or use Confirm all") : !leaseId ? "Choose the lease it changes" : !approver ? "No reviewer available" : !kind ? "Choose the type of change" : undefined} onClick={() => void submit()}>{waits ? "Hold until the lease is approved" : "Send for approval"}</Button>
         </span>
       </div>}
     </Modal>

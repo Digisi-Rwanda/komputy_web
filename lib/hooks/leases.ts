@@ -170,7 +170,7 @@ export const intakeTemplate = () => api.get<{ url: string }>(`${B}/template?v=2`
 export const useUploadIntake = () => useWrite((v: { kind: "sheet" | "documents"; files: File[]; onProgress?: (i: number, f: number) => void }) => uploadLeasesIntake(v.kind, v.files, v.onProgress));
 export const useSaveIntakeMapping = (code: string) => useWrite((mapping: SheetMapping[]) => api.put<IntakeBatch>(`${B}/${code}/mapping`, { mapping }));
 /** Confirm one item: a new lease becomes a draft; a change to an existing lease goes to the reviewer (approverId). */
-export const useItemDraft = (code: string) => useWrite((v: { id: string; approverId?: string }) => api.post<{ leaseId: string }>(`${B}/${code}/items/${v.id}/draft`, v.approverId ? { approverId: v.approverId } : {}));
+export const useItemDraft = (code: string) => useWrite((v: { id: string; approverId?: string }) => api.post<{ leaseId: string; waiting?: boolean }>(`${B}/${code}/items/${v.id}/draft`, v.approverId ? { approverId: v.approverId } : {}));
 export const usePatchIntakeItem = (code: string) =>
   useWrite((v: { id: string; fields?: Record<string, string | null>; leaseId?: string }) => api.patch<IntakeItem>(`${B}/${code}/items/${v.id}`, { ...(v.fields && { fields: v.fields }), ...(v.leaseId && { leaseId: v.leaseId }) }));
 export const useIntakeAction = (code: string) =>
