@@ -40,7 +40,7 @@ function slbOf(x: unknown) {
   return {
     slbOn: on, slbSale: !on || s!.isSale !== false, slbProceeds: on ? str(s!.proceeds) : "", slbFv: on ? str(s!.fairValue) : "",
     slbCa: on ? str(s!.carryingAmount) : "", slbRepurchase: on ? str(s!.repurchasePrice).replace(/^0$/, "") : "",
-    slbBelowMarket: on && s!.rentBelowMarket === true,
+    slbBelowMarket: on && s!.rentBelowMarket === true, slbRate: on ? str(s!.carryingRate).replace(/^0$/, "") : "",
   };
 }
 
@@ -75,7 +75,7 @@ const versionOf = (f: Form, curve?: string) => ({
     commencementDate: f.start, endDate: f.end, initialDirectCosts: dec(f.idc),
     paymentRule: { rentFreeMonths: 0, ...(f.prior.terms.paymentRule as Rec | undefined), escalation: escalationOf(f), amount: dec(f.payment), frequency: f.frequency, timing: f.timing },
     saleLeaseback: !f.slbOn ? null : f.slbSale
-      ? { isSale: true, proceeds: dec(f.slbProceeds), fairValue: dec(f.slbFv), carryingAmount: dec(f.slbCa), ...(f.slbBelowMarket && { rentBelowMarket: true }) }
+      ? { isSale: true, proceeds: dec(f.slbProceeds), fairValue: dec(f.slbFv), carryingAmount: dec(f.slbCa), ...(f.slbBelowMarket && { rentBelowMarket: true }), ...(f.slbRate.trim() && { carryingRate: dec(f.slbRate) }) }
       : { isSale: false, proceeds: dec(f.slbProceeds), repurchasePrice: dec(f.slbRepurchase) },
   },
   assessment: {
@@ -132,6 +132,11 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const home = setup?.entity?.currency ?? "";
   const cur = f.currency || home || d?.currency || "USD";
   const foreign = !!home && cur !== home;
+  // IAS 21.21-22: a sale and leaseback in another currency keeps the carrying amount in yours, with the rate on the date of sale
+  const fxv = (setup?.fx ?? []).filter((v) => v.status === "approved" && (!f.start || v.effectiveFrom <= f.start)).at(-1);
+  const fxRates = ((fxv?.data?.rates ?? []) as { currency: string; month: string; average: string }[]);
+  const saleRate = foreign && f.start ? fxRates.find((r) => r.currency === cur && r.month === f.start.slice(0, 7))?.average ?? "" : "";
+  const ff: Form = foreign && f.slbOn ? { ...f, slbRate: f.slbRate.trim() || String(saleRate) } : { ...f, slbRate: "" };
   const href = (k: StepKey, lid = id) => `/leases/new?id=${lid}&step=${k}`;
 
   const latest = d && latestVersion(d);
@@ -156,10 +161,11 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const slbSale = smes || f.slbSale;
   const amt = (s: string) => num(s.replace(/,/g, ""));
   const slbErr = !f.slbOn ? undefined : exempt ? "A sale and leaseback can't be short-term or low value"
-    : foreign ? `A sale and leaseback in ${cur} isn't built yet: the asset's carrying amount is in ${home}`
     : !(amt(f.slbProceeds) > 0) ? "Enter the sale price"
     : slbSale && !(amt(f.slbFv) > 0) ? "Enter the fair value on the date of sale"
-    : slbSale && !(amt(f.slbCa) >= 0 && f.slbCa.trim()) ? "Enter what the asset was in your books for" : undefined;
+    : slbSale && !(amt(f.slbCa) >= 0 && f.slbCa.trim()) ? "Enter what the asset was in your books for"
+    : foreign && slbSale && !(amt(ff.slbRate) > 0) ? `Enter the exchange rate on the date of sale (${home} for one ${cur})` : undefined;
+  const caInLease = foreign && amt(ff.slbRate) > 0 ? amt(f.slbCa) / amt(ff.slbRate) : amt(f.slbCa);
   const blocked =
     step === "basics" ? (!f.name.trim() || !f.counterparty.trim() ? "Enter the lease name and the landlord" : !datesOk ? "The end date must be after the start date" : undefined)
     : step === "payments" ? (!(num(f.payment.replace(/,/g, "")) > 0) ? "Enter the rent" : escErr)
@@ -189,14 +195,14 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
     const lease = { name: f.name.trim(), assetClass: f.cls, counterpartyId: await counterpartyId(), location: f.location.trim(), currency: cur };
     if (!id) {
       const c = await createLease(lease);
-      rev.current = (await patchLease(c.id, { rev: c.rev, version: versionOf(f), lease: { wizardStep: 1 } })).rev;
+      rev.current = (await patchLease(c.id, { rev: c.rev, version: versionOf(ff), lease: { wizardStep: 1 } })).rev;
       return c.id;
     }
-    rev.current = (await patchLease(id, { rev: rev.current, lease: { ...lease, wizardStep: 1 }, version: versionOf(f) })).rev;
+    rev.current = (await patchLease(id, { rev: rev.current, lease: { ...lease, wizardStep: 1 }, version: versionOf(ff) })).rev;
     return id;
   };
   const saveVersion = async (nextStep: number) => {
-    rev.current = (await patchLease(id!, { rev: rev.current, version: versionOf(f, ibr.data?.value), lease: { wizardStep: nextStep } })).rev;
+    rev.current = (await patchLease(id!, { rev: rev.current, version: versionOf(ff, ibr.data?.value), lease: { wizardStep: nextStep } })).rev;
     if (step === "rate" && f.src === "override") rev.current = (await rateOverride(id!, { rev: rev.current, value: pctToRatio(f.override), reason: f.reason.trim() })).rev;
   };
   const runCalc = () => write(async () => {
@@ -314,8 +320,14 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
                   <Field label={`Sale price (${cur}) *`} hint="What the buyer paid you"><Input inputMode="decimal" value={f.slbProceeds} onChange={(e) => set({ slbProceeds: e.target.value })} /></Field>
                   {slbSale ? (<>
                     <Field label={`Fair value on the date of sale (${cur}) *`} hint="What the asset was worth. A different price means a loan or prepaid rent"><Input inputMode="decimal" value={f.slbFv} onChange={(e) => set({ slbFv: e.target.value })} /></Field>
-                    <Field label={`Carrying amount before the sale (${cur}) *`} hint="What the asset was in your books for, after depreciation"><Input inputMode="decimal" value={f.slbCa} onChange={(e) => set({ slbCa: e.target.value })} /></Field>
-                    {smes && amt(f.slbProceeds) > 0 && amt(f.slbProceeds) < amt(f.slbFv) && amt(f.slbProceeds) < amt(f.slbCa) && (
+                    <Field label={`Carrying amount before the sale (${foreign ? home : cur}) *`} hint={foreign ? `In ${home}, as it is in your books, after depreciation` : "What the asset was in your books for, after depreciation"}><Input inputMode="decimal" value={f.slbCa} onChange={(e) => set({ slbCa: e.target.value })} /></Field>
+                    {foreign && (
+                      <Field label={`Exchange rate on the date of sale (${home} for 1 ${cur}) *`}
+                        hint={saleRate ? `The ${f.start.slice(0, 7)} average from your exchange rates is ${saleRate}. Use the rate on the day if it differs much (IAS 21.21-22)` : `No ${cur} rate for ${f.start.slice(0, 7) || "that month"} in Settings: enter the rate on the day`}>
+                        <Input inputMode="decimal" value={f.slbRate} placeholder={String(saleRate)} onChange={(e) => set({ slbRate: e.target.value })} />
+                      </Field>
+                    )}
+                    {smes && amt(f.slbProceeds) > 0 && amt(f.slbProceeds) < amt(f.slbFv) && amt(f.slbProceeds) < caInLease && (
                       <div className="sm:col-span-2"><Checkbox label="The rent is below market to make up for the low price (the loss is then spread with the rent, 20.34)" checked={f.slbBelowMarket} onChange={(e) => set({ slbBelowMarket: e.currentTarget.checked })} /></div>
                     )}
                   </>) : (
