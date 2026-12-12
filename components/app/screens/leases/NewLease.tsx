@@ -39,6 +39,7 @@ function slbOf(x: unknown) {
   return {
     slbOn: on, slbSale: !on || s!.isSale !== false, slbProceeds: on ? str(s!.proceeds) : "", slbFv: on ? str(s!.fairValue) : "",
     slbCa: on ? str(s!.carryingAmount) : "", slbRepurchase: on ? str(s!.repurchasePrice).replace(/^0$/, "") : "",
+    slbBelowMarket: on && s!.rentBelowMarket === true,
   };
 }
 
@@ -73,7 +74,7 @@ const versionOf = (f: Form, curve?: string) => ({
     commencementDate: f.start, endDate: f.end, initialDirectCosts: dec(f.idc),
     paymentRule: { rentFreeMonths: 0, ...(f.prior.terms.paymentRule as Rec | undefined), escalation: escalationOf(f), amount: dec(f.payment), frequency: f.frequency, timing: f.timing },
     saleLeaseback: !f.slbOn ? null : f.slbSale
-      ? { isSale: true, proceeds: dec(f.slbProceeds), fairValue: dec(f.slbFv), carryingAmount: dec(f.slbCa) }
+      ? { isSale: true, proceeds: dec(f.slbProceeds), fairValue: dec(f.slbFv), carryingAmount: dec(f.slbCa), ...(f.slbBelowMarket && { rentBelowMarket: true }) }
       : { isSale: false, proceeds: dec(f.slbProceeds), repurchasePrice: dec(f.slbRepurchase) },
   },
   assessment: {
@@ -139,12 +140,15 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const escErr = f.esc.trim() && (!Number.isFinite(escNum) || escNum <= 0 || escNum > 50) ? "Enter a yearly increase between 0.01% and 50%, or leave it empty" : undefined;
   // A normal lease with the company rate available skips the two expert steps (they stay one click away).
   const quick = step === "payments" && !!ibr.data && f.src === "ibr" && !f.slbOn;
+  // IFRS for SMEs 20.32: the sale is always recognised; the leaseback's class (finance or operating) decides the profit
+  const smes = setup?.book?.framework === "SMES";
+  const slbSale = smes || f.slbSale;
   const amt = (s: string) => num(s.replace(/,/g, ""));
   const slbErr = !f.slbOn ? undefined : exempt ? "A sale and leaseback can't be short-term or low value"
     : foreign ? `A sale and leaseback in ${cur} isn't built yet: the asset's carrying amount is in ${home}`
     : !(amt(f.slbProceeds) > 0) ? "Enter the sale price"
-    : f.slbSale && !(amt(f.slbFv) > 0) ? "Enter the fair value on the date of sale"
-    : f.slbSale && !(amt(f.slbCa) >= 0 && f.slbCa.trim()) ? "Enter what the asset was in your books for" : undefined;
+    : slbSale && !(amt(f.slbFv) > 0) ? "Enter the fair value on the date of sale"
+    : slbSale && !(amt(f.slbCa) >= 0 && f.slbCa.trim()) ? "Enter what the asset was in your books for" : undefined;
   const blocked =
     step === "basics" ? (!f.name.trim() || !f.counterparty.trim() ? "Enter the lease name and the landlord" : !datesOk ? "The end date must be after the start date" : undefined)
     : step === "payments" ? (!(num(f.payment.replace(/,/g, "")) > 0) ? "Enter the rent" : escErr)
@@ -284,14 +288,19 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
               <Field label={exempt ? "Why? *" : "Note for the approver"} hint="Shown to the approver"><Textarea rows={3} maxLength={2000} value={f.rationale} onChange={(e) => set({ rationale: e.target.value })} /></Field>
               {f.slbOn && (
                 <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
-                  <p className="font-ui text-sm text-body sm:col-span-2">Sale and leaseback. These figures decide the gain and the right-of-use asset (IFRS 16.98-103).</p>
-                  <Field label="Did the buyer take control of the asset?" hint="If you must buy it back, or can choose to, it usually isn't a sale (IFRS 15)" className="sm:col-span-2">
+                  <p className="font-ui text-sm text-body sm:col-span-2">{smes
+                    ? "Sale and leaseback (IFRS for SMEs 20.32-20.34). If the leaseback is a finance lease, the profit over the carrying amount is spread over the lease term. If it is an operating lease, the profit at fair value is taken at once and any price above fair value is spread."
+                    : "Sale and leaseback. These figures decide the gain and the right-of-use asset (IFRS 16.98-103)."}</p>
+                  {!smes && <Field label="Did the buyer take control of the asset?" hint="If you must buy it back, or can choose to, it usually isn't a sale (IFRS 15)" className="sm:col-span-2">
                     <Select value={f.slbSale ? "yes" : "no"} onChange={(e) => set({ slbSale: e.target.value === "yes" })}><option value="yes">Yes: it’s a sale</option><option value="no">No: we keep control or buy it back, so it’s a loan</option></Select>
-                  </Field>
+                  </Field>}
                   <Field label={`Sale price (${cur}) *`} hint="What the buyer paid you"><Input inputMode="decimal" value={f.slbProceeds} onChange={(e) => set({ slbProceeds: e.target.value })} /></Field>
-                  {f.slbSale ? (<>
+                  {slbSale ? (<>
                     <Field label={`Fair value on the date of sale (${cur}) *`} hint="What the asset was worth. A different price means a loan or prepaid rent"><Input inputMode="decimal" value={f.slbFv} onChange={(e) => set({ slbFv: e.target.value })} /></Field>
                     <Field label={`Carrying amount before the sale (${cur}) *`} hint="What the asset was in your books for, after depreciation"><Input inputMode="decimal" value={f.slbCa} onChange={(e) => set({ slbCa: e.target.value })} /></Field>
+                    {smes && amt(f.slbProceeds) > 0 && amt(f.slbProceeds) < amt(f.slbFv) && amt(f.slbProceeds) < amt(f.slbCa) && (
+                      <div className="sm:col-span-2"><Checkbox label="The rent is below market to make up for the low price (the loss is then spread with the rent, 20.34)" checked={f.slbBelowMarket} onChange={(e) => set({ slbBelowMarket: e.currentTarget.checked })} /></div>
+                    )}
                   </>) : (
                     <Field label={`Repurchase price (${cur})`} hint="What you'll pay to buy it back at the end. Leave empty if none"><Input inputMode="decimal" value={f.slbRepurchase} onChange={(e) => set({ slbRepurchase: e.target.value })} /></Field>
                   )}

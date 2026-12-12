@@ -15,6 +15,7 @@ const ACCOUNTS: Record<string, string> = {
   incentive_receivable: "Lease incentive received", modification_gain_loss: "Gain / loss on lease change", lease_expense: "Lease expense",
   slb_asset: "Asset sold (carrying amount)", slb_financing: "Sale and leaseback loan", slb_interest: "Interest on sale and leaseback loan", slb_gain: "Gain / loss on sale and leaseback",
   fx_gain_loss: "Exchange differences",
+  slb_deferred_gain: "Deferred gain on sale and leaseback", slb_deferred_loss: "Deferred loss on sale and leaseback",
 };
 export const accountLabel = (k: string) => ACCOUNTS[k] ?? k;
 export const fmt = (n: number | null | undefined, d = 2) => (n == null ? "-" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
