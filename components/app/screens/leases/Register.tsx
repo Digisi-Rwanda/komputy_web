@@ -173,7 +173,8 @@ export function LeaseRegister({ view: initialView }: { view: View }) {
                   <td className={td}><Checkbox aria-label={`Select ${l.code}`} checked={on} disabled={!canSel} title={canSel ? undefined : "Only drafts can be bulk-submitted"} onChange={() => toggle(l.id, l.rev)} /></td>
                   <td className={td}><Link href={leaseHref(l.id)} className="font-mono text-blue hover:underline focus-visible:outline-2 focus-visible:outline-blue">{l.code}</Link></td>
                   <td className={cn(td, "max-w-64 truncate")} title={l.name}>{l.name}</td><td className={cn(td, "max-w-52 truncate")} title={l.counterparty}>{l.counterparty}</td><td className={td}>{l.cls}</td><td className={td}>{l.start}</td><td className={td}>{l.end}</td>
-                  <td className={cn(td, NUM)}>{fmt(l.liability)}</td><td className={cn(td, NUM)}>{fmt(l.rou)}</td>
+                  <td className={cn(td, NUM)}>{l.fx && <span className="mr-1 text-xs text-subtle">{l.fx.currency}</span>}{fmt(l.liability)}{l.fx && l.liability != null && <span className="block text-xs text-subtle">{l.fx.liability != null ? `≈ ${fmt(l.fx.liability)} ${d.currency}` : "No closing rate yet"}</span>}</td>
+                  <td className={cn(td, NUM)}>{l.fx && <span className="mr-1 text-xs text-subtle">{l.fx.currency}</span>}{fmt(l.rou)}{l.fx && l.rou != null && l.fx.rou != null && <span className="block text-xs text-subtle">≈ {fmt(l.fx.rou)} {d.currency}</span>}</td>
                   <td className={td}><StatusChip status={l.status} /></td>
                   <td className={td}>
                     <Menu trigger={<button type="button" aria-label={`Actions for ${l.code}`} className="grid size-8 place-items-center hover:bg-fill focus-visible:outline-2 focus-visible:outline-blue"><MoreVertical aria-hidden className="size-4" /></button>}
@@ -192,7 +193,8 @@ export function LeaseRegister({ view: initialView }: { view: View }) {
           </tbody>
           {rows.length > 0 && (
             <tfoot><tr className="font-medium">
-              <td className={td} /><td className={cn(td, "font-mono uppercase")} colSpan={6}>{d.total} lease{d.total === 1 ? "" : "s"} · total liability</td>
+              <td className={td} /><td className={cn(td, "font-mono uppercase")} colSpan={6}>{d.total} lease{d.total === 1 ? "" : "s"} · total liability{rows.some((l) => l.fx) && d.currency && <span className="ml-1 normal-case font-ui text-xs font-normal text-subtle">(in {d.currency}, other currencies at the latest closing rate)</span>}
+                {d.untranslated.length > 0 && <span className="block normal-case font-ui text-xs font-normal text-s2-ink">Leaves out leases in {d.untranslated.join(", ")}: add a closing rate in Settings under exchange rates</span>}</td>
               <td className={cn(td, NUM)}>{fmt(d.totalLiability)}</td><td className={td} colSpan={3} />
             </tr></tfoot>
           )}

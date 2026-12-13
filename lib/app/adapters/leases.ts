@@ -6,10 +6,13 @@ export type RegisterRow = {
   id: string; code: string; name: string; counterparty: string; counterpartyId: string; assetClass: string; assetClassLabel: string;
   entity: string; location: string; start: string | null; end: string | null; liability: string | null; rouAsset: string | null; rate: string | null;
   status: DtoStatus; exempt: string | null; createdBy: string; createdById: string; updatedAt: string | null; rev: number;
+  /** The lease's own currency; for one in another currency, the latest closing rate and the amounts at it (null without a rate). */
+  currency?: string; fxRate?: string | null; liabilityHome?: string | null; rouHome?: string | null;
 };
 export type RegisterView = "all" | "active" | "drafts" | "submitted" | "expiring";
 export type RegisterFilter = { view: RegisterView; q?: string; assetClass?: string; status?: string; savedViewId?: string; page?: number; pageSize?: number };
-export type RegisterList = { items: RegisterRow[]; total: number; totalLiability: string; counts: Record<string, number> };
+/** totalLiability is in `currency` (yours); leases in the `untranslated` currencies have no closing rate yet and are left out of it. */
+export type RegisterList = { items: RegisterRow[]; total: number; totalLiability: string; currency?: string; untranslated?: string[]; counts: Record<string, number> };
 export type SavedView = { id: string; name: string; query: string; shared: boolean; mine: boolean };
 export type Comment = { by?: string; byName?: string; at?: string; text?: string; field?: string | null };
 export type Version = {
@@ -158,21 +161,27 @@ export const ACTIVE: DtoStatus[] = ["approved", "modified", "expiring"];
 export type Lease = {
   id: string; code: string; name: string; counterparty: string; cls: string; assetClass: string; start: string; end: string; startIso: string | null; endIso: string | null;
   liability: number | null; rou: number | null; rate: number | null; status: LeaseStatus; active: boolean; rev: number; createdBy: string;
+  /** Set only for a lease in another currency: its currency, and the amounts in yours (null until there is a closing rate). */
+  fx: { currency: string; rate: number | null; liability: number | null; rou: number | null } | null;
 };
 export const toStatus = (s: string): LeaseStatus => (s === "submitted" || s === "in_review" ? "pending" : (["approved", "modified", "expiring", "draft", "terminated"].includes(s) ? s : "draft") as LeaseStatus);
-export function toLease(r: RegisterRow): Lease {
+export function toLease(r: RegisterRow, home = ""): Lease {
+  const foreign = !!home && !!r.currency && r.currency !== home;
   return {
+    fx: foreign ? { currency: r.currency!, rate: r.fxRate == null ? null : num(r.fxRate), liability: r.liabilityHome == null ? null : num(r.liabilityHome), rou: r.rouHome == null ? null : num(r.rouHome) } : null,
     id: r.id, code: r.code, name: r.name || "Untitled draft", counterparty: r.counterparty || "-", cls: r.assetClassLabel || r.assetClass, assetClass: r.assetClass,
     start: dateLabel(r.start), end: dateLabel(r.end), startIso: r.start, endIso: r.end,
     liability: r.liability == null ? null : num(r.liability), rou: r.rouAsset == null ? null : num(r.rouAsset), rate: pct(r.rate),
     status: toStatus(r.status), active: ACTIVE.includes(r.status), rev: r.rev, createdBy: r.createdBy,
   };
 }
-export const toRegister = (d: RegisterList) => ({ leases: d.items.map(toLease), total: d.total, totalLiability: num(d.totalLiability), counts: d.counts });
+export const toRegister = (d: RegisterList) => ({
+  leases: d.items.map((r) => toLease(r, d.currency)), total: d.total, totalLiability: num(d.totalLiability), currency: d.currency ?? "", untranslated: d.untranslated ?? [], counts: d.counts,
+});
 
 /** Register rows as CSV (export). Values stay the server's decimal strings. */
 export function registerCsv(rows: RegisterRow[]) {
-  const cols: (keyof RegisterRow)[] = ["code", "name", "counterparty", "assetClassLabel", "entity", "location", "start", "end", "liability", "rouAsset", "rate", "status", "createdBy"];
+  const cols: (keyof RegisterRow)[] = ["code", "name", "counterparty", "assetClassLabel", "entity", "location", "start", "end", "liability", "rouAsset", "rate", "status", "createdBy", "currency", "fxRate", "liabilityHome", "rouHome"];
   const esc = (v: unknown) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
 }

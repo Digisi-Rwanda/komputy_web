@@ -14,6 +14,15 @@ assert.ok(v.leases.every((l) => l.status !== ("submitted" as never)), "submitted
 assert.equal(v.leases.filter((l) => l.active).length, reg.counts.active, "active = approved/modified/expiring, matches server count");
 assert.equal(toLease(reg.items[0]).id, reg.items[0].id, "routes use the server id");
 assert.ok(registerCsv(reg.items).split("\n").length === reg.items.length + 1);
+// a lease in another currency: its own amounts, and the amounts in yours once there is a closing rate
+const usd = { ...reg.items[0], currency: "USD", fxRate: "1305.20", liabilityHome: "1305852.60", rouHome: "1292474.30" };
+const fxv = toRegister({ ...reg, currency: "RWF", untranslated: ["EUR"], items: [usd, { ...reg.items[0], currency: "EUR", fxRate: null, liabilityHome: null, rouHome: null }, { ...reg.items[0], currency: "RWF" }] });
+assert.deepEqual(fxv.leases[0].fx, { currency: "USD", rate: 1305.2, liability: 1305852.6, rou: 1292474.3 });
+assert.equal(fxv.leases[1].fx?.liability, null, "no rate: no amount in your currency, not zero");
+assert.equal(fxv.leases[2].fx, null, "a lease in your currency has no fx");
+assert.deepEqual(fxv.untranslated, ["EUR"]); assert.equal(fxv.currency, "RWF");
+assert.equal(toRegister(reg).leases[0].fx, null, "an older server without currencies shows no fx");
+assert.ok(registerCsv([usd]).split("\n")[1].endsWith("USD,1305.20,1305852.60,1292474.30"), "csv carries the currency and the amounts in yours");
 assert.ok(registerCsv([{ ...reg.items[0], name: 'Floor "4", east' }]).includes('"Floor ""4"", east"'), "csv escapes quotes and commas");
 
 const d = toDetail(rec("leases.lease.json"));
