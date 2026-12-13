@@ -16,7 +16,7 @@ import { LineChart, fmtCompact } from "@/components/app/charts";
 import { ApiError } from "@/lib/api/client";
 import { uploadLeaseDocument } from "@/lib/api/upload";
 import { qk } from "@/lib/query/keys";
-import { latestVersion, num, pct, pctToRatio, toRows, type Calc, type LeaseDetailDto, type ScheduleRowDto } from "@/lib/app/adapters/leases";
+import { CURRENCIES, latestVersion, num, pct, pctToRatio, toRows, type Calc, type LeaseDetailDto, type ScheduleRowDto } from "@/lib/app/adapters/leases";
 import {
   calculate, createLease, errText, patchLease, rateOverride, reviewersOf, submitLease, useCounterparties, useDuplicates, useLeaseRaw, useLeasesSetup, useSuggestedRate, useAddCounterparty,
 } from "@/lib/hooks/leases";
@@ -32,7 +32,6 @@ const str = (x: unknown) => (x == null ? "" : String(x));
 const dec = (s: string) => s.replace(/,/g, "").trim() || "0";
 
 /** Currencies offered for the rent; any other three-letter code arrives through imports. */
-const CURRENCIES = ["USD", "EUR", "GBP", "RWF", "KES", "UGX", "TZS", "BIF", "CDF", "ZAR", "NGN", "GHS", "XOF", "XAF", "ETB", "AED", "CNY", "INR", "CHF", "JPY"];
 
 /** Sale and leaseback facts (terms.saleLeaseback), as form strings. */
 function slbOf(x: unknown) {
@@ -49,7 +48,7 @@ function formOf(d?: LeaseDetailDto) {
   const v = d && latestVersion(d), t = (v?.terms ?? {}) as Rec, a = (v?.assessment ?? {}) as Rec, rule = (t.paymentRule ?? {}) as Rec;
   return {
     name: d?.name ?? "", counterparty: d?.counterparty ?? "", currency: d?.currency ?? "", cls: d?.assetClass || "property", location: d?.location ?? "",
-    start: str(t.commencementDate), end: str(t.endDate), payment: str(rule.amount), frequency: str(rule.frequency) || "monthly", timing: rule.timing === "advance" ? "advance" : "arrears",
+    start: str(t.commencementDate), end: str(t.endDate), payment: str(rule.amount).replace(/^0(\.0+)?$/, ""), frequency: str(rule.frequency) || "monthly", timing: rule.timing === "advance" ? "advance" : "arrears",
     idc: str(t.initialDirectCosts).replace(/^0$/, ""),
     esc: escOf(rule.escalation),
     identified: a.identifiedAsset !== false, control: a.rightToControl !== false, exemption: str(a.exemption).replace(/-/g, "_") || "none", rationale: str(a.termRationale), valueNew: str(a.valueWhenNew),
@@ -145,6 +144,8 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const slbCalc = ((calc?.computation?.segments as Rec[] | undefined)?.[0]?.slb ?? null) as Rec | null;
   const rateNum = Number(f.override);
   const ibrPct = pct(ibr.data?.value);
+  // the curve answers "" when it has no points in this currency (IFRS 16.26 wants the rate in the lease's currency): no rate, not 0%
+  const noIbr = !ibr.data?.value ? (ibr.data?.curveVersion != null ? `The company rate curve has no ${cur} rate. Enter your own rate, or ask an admin to add ${cur} points to the curve in Setup` : "No company rate for these dates yet. Enter your own rate, or ask an admin to add one in Setup") : null;
   const rateErr = f.src === "override" && (!f.override.trim() || !Number.isFinite(rateNum) || rateNum <= 0 || rateNum > 30) ? "Enter a rate between 0.01 and 30" : undefined;
   const reasonErr = f.src === "override" && f.reason.trim().length < 10 ? "Give a reason of at least 10 characters" : undefined;
   const evidenceErr = f.src === "override" && !evidence ? "Attach the evidence for the override" : undefined;
@@ -155,7 +156,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const escNum = Number(f.esc.replace(/,/g, ""));
   const escErr = f.esc.trim() && (!Number.isFinite(escNum) || escNum <= 0 || escNum > 50) ? "Enter a yearly increase between 0.01% and 50%, or leave it empty" : undefined;
   // A normal lease with the company rate available skips the two expert steps (they stay one click away).
-  const quick = step === "payments" && !!ibr.data && f.src === "ibr" && !f.slbOn;
+  const quick = step === "payments" && !noIbr && f.src === "ibr" && !f.slbOn;
   // IFRS for SMEs 20.32: the sale is always recognised; the leaseback's class (finance or operating) decides the profit
   const smes = setup?.book?.framework === "SMES";
   const slbSale = smes || f.slbSale;
@@ -170,7 +171,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
     step === "basics" ? (!f.name.trim() || !f.counterparty.trim() ? "Enter the lease name and the landlord" : !datesOk ? "The end date must be after the start date" : undefined)
     : step === "payments" ? (!(num(f.payment.replace(/,/g, "")) > 0) ? "Enter the rent" : escErr)
     : step === "assessment" ? (lowErr ?? (exempt && !f.rationale.trim() ? "Say why this lease is short or low value" : slbErr))
-    : step === "rate" ? (f.src === "ibr" && !ibr.data && !exempt ? "No company rate for these dates yet. Enter your own rate, or ask an admin to add one in Setup" : rateErr || reasonErr || evidenceErr ? "Fix the highlighted fields first" : undefined)
+    : step === "rate" ? (f.src === "ibr" && noIbr && !exempt ? noIbr : rateErr || reasonErr || evidenceErr ? "Fix the highlighted fields first" : undefined)
     : step === "calculate" ? (!shown?.checksOk ? "Calculate first" : undefined)
     : undefined;
 
@@ -289,7 +290,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
           )}
           {step === "payments" && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={`Rent per payment (${cur}) *`} hint="The amount on each invoice, before any increase"><Input inputMode="decimal" value={f.payment} onChange={(e) => set({ payment: e.target.value })} /></Field>
+              <Field label={`Rent per payment (${cur}) *`} hint="The amount on each invoice, before any increase"><Input inputMode="decimal" placeholder="0" value={f.payment} onChange={(e) => set({ payment: e.target.value })} /></Field>
               <Field label="How often do you pay?"><Select value={f.frequency} onChange={(e) => set({ frequency: e.target.value })}><option value="monthly">Every month</option><option value="quarterly">Every 3 months</option><option value="semiannual">Every 6 months</option><option value="annual">Once a year</option></Select></Field>
               <Field label="When is it paid?"><Select value={f.timing} onChange={(e) => set({ timing: e.target.value })}><option value="advance">At the start of each period (in advance)</option><option value="arrears">At the end of each period (in arrears)</option></Select></Field>
               <Field label="Yearly rent increase (%)" hint="Leave empty if the rent stays the same" error={escErr}><Input inputMode="decimal" value={f.esc} aria-invalid={!!escErr} onChange={(e) => set({ esc: e.target.value })} /></Field>
@@ -349,7 +350,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
                 <p className="mt-2 flex items-center gap-1.5 font-ui text-xs text-body"><Info aria-hidden className="size-3.5 text-blue" />The rate implicit in the lease is not supported yet. Use the company rate or your own.</p>
               </fieldset>
               <p className="border border-line bg-fill px-3 py-2 font-mono text-xs">
-                {ibr.isLoading ? "Looking up the company rate…" : ibrPct != null ? <>Company borrowing rate (IBR) for {ibr.data!.termYears} years: {ibrPct.toFixed(2)}% · curve v{ibr.data!.curveVersion ?? "-"} · <Link href="/leases/setup" className="text-blue hover:underline">Setup</Link></> : <>No company rate for these dates yet. Add a rate curve in <Link href="/leases/setup" className="text-blue hover:underline">Setup</Link> or use an override.</>}
+                {ibr.isLoading ? "Looking up the company rate…" : ibrPct != null ? <>Company borrowing rate (IBR) for {ibr.data!.termYears} years: {ibrPct.toFixed(2)}% · curve v{ibr.data!.curveVersion ?? "-"} · <Link href="/leases/setup" className="text-blue hover:underline">Setup</Link></> : ibr.data?.curveVersion != null ? <>The company rate curve (v{ibr.data.curveVersion}) has no {cur} rate. Add {cur} points in <Link href="/leases/setup" className="text-blue hover:underline">Setup</Link> or use your own rate.</> : <>No company rate for these dates yet. Add a rate curve in <Link href="/leases/setup" className="text-blue hover:underline">Setup</Link> or use an override.</>}
               </p>
               {f.src === "override" && (
                 <>
@@ -372,7 +373,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
             busy && !calc ? <p className="font-ui text-sm text-body" aria-live="polite">The engine is calculating the schedule…</p>
             : rows.length ? (
               <div className="grid gap-4">
-                {slbCalc && <SaleLeaseback s={slbCalc} cur={cur} />}
+                {slbCalc && <SaleLeaseback s={slbCalc} cur={cur} home={home} />}
                 {slbCalc?.isSale !== false && <Plain rows={rows} cur={cur} liability={shown?.liability} rou={shown?.rou} />}
                 <p className="font-ui text-xs text-body">Accountant or auditor? <Link href={href("assessment")} className={linkCls}>Review the expert checks</Link> or the <Link href={href("rate")} className={linkCls}>discount rate</Link>.</p>
                 <div className="-mx-5"><ScheduleTable rows={rows} pageSize={12} openFirst={false} note={calc?.checksOk ? "All checks passed" : "Checks failed: review the inputs"} /></div>
@@ -419,7 +420,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
 
 /** The result in sentences, for people who don't work with IFRS 16 every day. */
 /** What a sale and leaseback did, in words, from the engine's segment 0. */
-function SaleLeaseback({ s, cur }: { s: Rec; cur: string }) {
+function SaleLeaseback({ s, cur, home }: { s: Rec; cur: string; home: string }) {
   const n = (k: string) => num(str(s[k]) || "0"), m = (k: string) => `${cur} ${fmt(Math.abs(n(k)))}`;
   if (s.isSale === false) return (
     <div className="grid gap-2 border border-line bg-wash/40 p-4 font-ui text-sm text-ink">
@@ -429,7 +430,7 @@ function SaleLeaseback({ s, cur }: { s: Rec; cur: string }) {
   );
   return (
     <div className="grid gap-2 border border-line bg-wash/40 p-4 font-ui text-sm text-ink">
-      <p>You sold the asset for <b>{m("proceeds")}</b>. It was worth {m("fairValue")} and was in your books at {m("carryingAmount")}.</p>
+      <p>You sold the asset for <b>{m("proceeds")}</b>. It was worth {m("fairValue")} and was in your books at {str(s.carryingFunctional) && home && home !== cur ? <>{home} {fmt(n("carryingFunctional"))} ({m("carryingAmount")} at {str(s.carryingRate)} {home} for one {cur} on the date of sale)</> : m("carryingAmount")}.</p>
       <p>You keep a right-of-use asset of <b>{m("rou")}</b>: the part of the old carrying amount that the leaseback keeps. The {n("gain") < 0 ? "loss" : "gain"} you recognise now is <b>{m("gain")}</b>, only on the rights you passed to the buyer (IFRS 16.100(a)).</p>
       {n("financing") > 0 && <p>The price was {m("financing")} above fair value. That’s a <b>loan from the buyer</b>, repaid out of the rent: part of each payment repays it with interest instead of reducing the lease (IFRS 16.101(b)).</p>}
       {n("prepayment") > 0 && <p>The price was {m("prepayment")} below fair value. That’s <b>rent paid in advance</b>, so it’s part of the right-of-use asset (IFRS 16.101(a)).</p>}

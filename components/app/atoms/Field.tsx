@@ -1,24 +1,34 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { createContext, useContext, useId, useRef, useState } from "react";
 import { Calendar, Check, ChevronDown, Minus, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Kbd } from "./Numbers";
 
 const BOX = "h-9 w-full border border-line-2 bg-white px-3 font-ui text-sm text-ink placeholder:text-subtle outline-none transition-colors hover:border-ink/40 focus:border-blue focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-blue aria-invalid:border-bad disabled:bg-fill disabled:text-subtle";
 
-/** Label + control + hint/error. Pass the control as children; `id` links the label. */
+/** The Field a control sits in: its id (so the label names it) and the hint or error that describes it. */
+const FieldCtx = createContext<{ id: string; describedBy?: string; invalid: boolean } | null>(null);
+/** A control's id, description and invalid state from its Field, unless the caller set them. */
+function useFieldProps(rest: { id?: string; "aria-describedby"?: string; "aria-invalid"?: React.AriaAttributes["aria-invalid"] }) {
+  const f = useContext(FieldCtx);
+  return { id: rest.id ?? f?.id, "aria-describedby": rest["aria-describedby"] ?? f?.describedBy, "aria-invalid": rest["aria-invalid"] ?? (f?.invalid || undefined) };
+}
+
+/** Label + control + hint/error. Pass the control as children; the label names it (its own id, or `id`), and the hint or error describes it. */
 export function Field({ label, hint, error, id, children, className }: { label?: React.ReactNode; hint?: React.ReactNode; error?: React.ReactNode; id?: string; children: React.ReactNode; className?: string }) {
+  const auto = useId();
+  const fid = id ?? auto, note = error || hint ? `${fid}-note` : undefined;
   return (
     <div className={cn("grid gap-1.5", className)}>
-      {label && <label htmlFor={id} className="font-ui text-[0.8rem] text-body">{label}</label>}
-      {children}
-      {(error || hint) && <p className={cn("font-ui text-xs", error ? "text-bad" : "text-subtle")}>{error ?? hint}</p>}
+      {label && <label htmlFor={fid} className="font-ui text-[0.8rem] text-body">{label}</label>}
+      <FieldCtx.Provider value={{ id: fid, describedBy: note, invalid: !!error }}>{children}</FieldCtx.Provider>
+      {(error || hint) && <p id={note} className={cn("font-ui text-xs", error ? "text-bad" : "text-subtle")}>{error ?? hint}</p>}
     </div>
   );
 }
 
 export function Input({ className, ...rest }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...rest} className={cn(BOX, className)} />;
+  return <input {...rest} {...useFieldProps(rest)} className={cn(BOX, className)} />;
 }
 
 /** Search field with a key hint ("/" or "⌘K") on the right. */
@@ -36,7 +46,7 @@ export function Select({ className, children, ...rest }: React.SelectHTMLAttribu
   // min-w keeps the value visible when a flex row squeezes the field (padding alone ate the 46px it got).
   return (
     <span className={cn("relative flex min-w-22 items-center", className)}>
-      <select {...rest} className={cn(BOX, "min-w-0 appearance-none truncate pr-8")}>{children}</select>
+      <select {...rest} {...useFieldProps(rest)} className={cn(BOX, "min-w-0 appearance-none truncate pr-8")}>{children}</select>
       <ChevronDown aria-hidden strokeWidth={1.5} className="pointer-events-none absolute right-2.5 size-4 text-body" />
     </span>
   );
@@ -73,6 +83,7 @@ export function DateField({ className, value, defaultValue = "", onValueChange, 
   const picker = useRef<HTMLInputElement>(null);
   const set = (v: string) => (setInner(v), onValueChange?.(v));
   const bad = text != null && text.trim() !== "" && !parseDate(text);
+  const fp = useFieldProps(rest);
   return (
     <span className={cn("relative flex items-stretch", className)}>
       <input
@@ -81,7 +92,9 @@ export function DateField({ className, value, defaultValue = "", onValueChange, 
         autoComplete="off"
         placeholder="31 Dec 2026"
         {...rest}
-        aria-invalid={rest["aria-invalid"] || bad || undefined}
+        id={fp.id}
+        aria-describedby={fp["aria-describedby"]}
+        aria-invalid={fp["aria-invalid"] || bad || undefined}
         value={text ?? fmtDate(iso)}
         onChange={(e) => setText(e.target.value)}
         onBlur={(e) => {
@@ -103,7 +116,7 @@ export function Textarea({ className, maxLength, onChange, defaultValue, ...rest
   const [n, setN] = useState(String(rest.value ?? defaultValue ?? "").length);
   return (
     <span className={cn("relative block", className)}>
-      <textarea {...rest} defaultValue={defaultValue} maxLength={maxLength} onChange={(e) => (setN(e.target.value.length), onChange?.(e))} className={cn(BOX, "h-auto min-h-20 resize-y py-2")} />
+      <textarea {...rest} {...useFieldProps(rest)} defaultValue={defaultValue} maxLength={maxLength} onChange={(e) => (setN(e.target.value.length), onChange?.(e))} className={cn(BOX, "h-auto min-h-20 resize-y py-2")} />
       {maxLength && <span className="pointer-events-none absolute right-2 bottom-1.5 font-mono text-[0.65rem] text-subtle tabular-nums">{n} / {maxLength}</span>}
     </span>
   );

@@ -194,6 +194,7 @@ export function LeaseRegister({ view: initialView }: { view: View }) {
           {rows.length > 0 && (
             <tfoot><tr className="font-medium">
               <td className={td} /><td className={cn(td, "font-mono uppercase")} colSpan={6}>{d.total} lease{d.total === 1 ? "" : "s"} · total liability{rows.some((l) => l.fx) && d.currency && <span className="ml-1 normal-case font-ui text-xs font-normal text-subtle">(in {d.currency}, other currencies at the latest closing rate)</span>}
+                {rows.some((l) => !l.onBooks && l.liability) && <span className="block normal-case font-ui text-xs font-normal text-subtle">Leases waiting for their first approval are not on the books yet, so they are left out</span>}
                 {d.untranslated.length > 0 && <span className="block normal-case font-ui text-xs font-normal text-s2-ink">Leaves out leases in {d.untranslated.join(", ")}: add a closing rate in Settings under exchange rates</span>}</td>
               <td className={cn(td, NUM)}>{fmt(d.totalLiability)}</td><td className={td} colSpan={3} />
             </tr></tfoot>

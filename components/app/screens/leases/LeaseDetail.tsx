@@ -58,6 +58,8 @@ export function LeaseDetail({ id }: { id: string }) {
   const pts = s.slice(0, n).filter((_, i) => i % every === 0 || i === n - 1).map((r) => ({ label: r.period.replace(/ 20/, " "), value: r.closing, compare: r.rouClosing }));
   const live = l.active && s.length > 0;
   const cur = l.currency;
+  // the lease's own currency on every amount: a lease in another currency must not read as one in yours
+  const inCur = (v: React.ReactNode) => <>{cur && <span className="mr-1 text-sm font-normal text-body">{cur}</span>}{v}</>;
   const onFiles = (files: FileList | null) => {
     const f = files?.[0];
     if (!f) return;
@@ -107,7 +109,7 @@ export function LeaseDetail({ id }: { id: string }) {
         items={[{ value: "summary", label: "Summary" }, { value: "schedule", label: "Schedule" }, { value: "versions", label: "Versions", count: l.versions.length }, { value: "documents", label: "Documents", count: l.docs.length }, { value: "audit", label: "Audit" }]} />
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[["What you owe today", live ? fmt(s[0].opening) : fmt(l.liability)], ["Right-of-use asset today", live ? fmt(s[0].rouOpening) : fmt(l.rou)], ["Rent", l.payment != null ? <>{fmt(l.payment)} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
+        {[["What you owe today", inCur(live ? fmt(s[0].opening) : fmt(l.liability))], ["Right-of-use asset today", inCur(live ? fmt(s[0].rouOpening) : fmt(l.rou))], ["Rent", l.payment != null ? <>{inCur(fmt(l.payment))} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
           <div key={String(k)} className="min-w-0 border border-line bg-white p-4"><dt className="font-mono text-[0.7rem] tracking-[0.06em] text-body uppercase">{k}</dt><dd className="mt-1 truncate font-mono text-xl text-ink tabular-nums">{v}</dd></div>
         ))}
       </dl>

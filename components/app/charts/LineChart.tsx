@@ -28,6 +28,10 @@ export function LineChart({ data, height = 170, area, highlight, format = (v) =>
   const y = scaleLinear().domain([Math.min(...vals), Math.max(...vals)]).nice(2).range([height - M.b, M.t]);
   const x = scalePoint<number>().domain(data.map((_, i) => i)).range([M.l + 6, w - M.r - 6]);
   const ticks = y.ticks(2).slice(-3);
+  // x labels that fit: every k-th one, k from the widest label (10px mono is about 6.2px a character) and the space per point
+  const labelW = Math.max(0, ...data.map((d) => d.label.length)) * 6.2 + 10;
+  const every = Math.max(1, Math.ceil(labelW / Math.max(1, x.step())));
+  const shown = (i: number) => i % every === 0;
   const ln = line<number>().x((_, i) => x(i)!).y((v) => y(v)).curve(curveMonotoneX);
   const hasCmp = data.some((d) => d.compare != null);
   const pill = active ?? highlight;
@@ -51,10 +55,10 @@ export function LineChart({ data, height = 170, area, highlight, format = (v) =>
               <g key={i}>
                 {pill === i ? (
                   <g>
-                    <rect x={x(i)! - 14} y={height - 17} width={28} height={15} fill={C.blue} />
+                    <rect x={x(i)! - (d.label.length * 6.2 + 8) / 2} y={height - 17} width={d.label.length * 6.2 + 8} height={15} fill={C.blue} />
                     <text x={x(i)} y={height - 6.5} textAnchor="middle" className="fill-white font-mono text-[10px] uppercase">{d.label}</text>
                   </g>
-                ) : (
+                ) : pill != null && Math.abs(pill - i) < every ? null : !shown(i) ? null : (
                   <text x={x(i)} y={height - 6.5} textAnchor="middle" className="fill-subtle font-mono text-[10px]">{d.label}</text>
                 )}
                 <rect {...pt(i, setActive, `${d.label}: ${format(d.value)}`)} x={x(i)! - x.step() / 2} y={M.t} width={x.step()} height={height - M.t - M.b} fill="transparent" />

@@ -18,6 +18,8 @@ const ACCOUNTS: Record<string, string> = {
   slb_deferred_gain: "Deferred gain on sale and leaseback", slb_deferred_loss: "Deferred loss on sale and leaseback",
 };
 export const accountLabel = (k: string) => ACCOUNTS[k] ?? k;
+/** Every account the engine can post to, in the order above: the GL mapping offers them all, not only the ones mapped so far. */
+export const ACCOUNT_KEYS = Object.keys(ACCOUNTS);
 export const fmt = (n: number | null | undefined, d = 2) => (n == null ? "-" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 /** Routes take the server id; the code is display-only. */
 export const leaseHref = (id: string) => `/leases/${id}`;

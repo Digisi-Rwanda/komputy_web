@@ -7,6 +7,7 @@ import { Bell, ChevronsLeft, ChevronsRight, CircleHelp, FileText, Menu as MenuIc
 import { cn } from "@/lib/cn";
 import { useSession } from "@/lib/auth/session";
 import { useCurrentWorkspace, useLockedServices, useUnreadCount } from "@/lib/hooks/shell";
+import { useLeaseRaw } from "@/lib/hooks/leases";
 import { Avatar } from "../atoms/Misc";
 import { LogoMark } from "@/components/atoms/Logo";
 import { GUTTER, Floating } from "../atoms/Frame";
@@ -84,7 +85,10 @@ export function AppShell({ children, banners }: { children: React.ReactNode; ban
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
-  const crumbs = crumbsFor(path);
+  // a lease page's last crumb is its code, not the server id in the URL (the same query the page loads, so no extra request)
+  const leaseId = /^\/leases\/([0-9A-HJKMNP-TV-Z]{26})(?:\/|$)/.exec(path)?.[1] ?? "";
+  const leaseCode = useLeaseRaw(leaseId).data?.code;
+  const crumbs = crumbsFor(path).map((c) => (leaseCode && c.label === leaseId ? { ...c, label: leaseCode } : c));
   const railActive = activeHref(path, RAIL.map((r) => r.href));
 
   return (

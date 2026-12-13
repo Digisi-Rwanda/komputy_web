@@ -13,7 +13,7 @@ import { Modal } from "@/components/app/molecules/Overlays";
 import { Dropzone, FileRow } from "@/components/app/molecules/Upload";
 import { toast } from "@/components/app/molecules/Toast";
 import { cn } from "@/lib/cn";
-import { dateLabel, eventLabel, fileSize, intakeModelName, pct, pctToRatio, type InboxItem, type IntakeItem, type IntakeValue, type SetupVersion } from "@/lib/app/adapters/leases";
+import { CURRENCIES, dateLabel, eventLabel, fileSize, intakeModelName, pct, pctToRatio, type InboxItem, type IntakeItem, type IntakeValue, type SetupVersion } from "@/lib/app/adapters/leases";
 import {
   errText, FRAMEWORK_LABEL, type Framework, importErrors, intakeTemplate, memberNameOf, openUrl, reportUrl, useImport, useImportAction, useImportFields, useImports,
   useInbox, useIntakeAction, useIntakeBatch, useIntakeHistory, useIntakeSettings, useItemDraft, useLeaseDecision, useLeasesSetup, useOpenPeriod, usePeriods, useReportKinds,
@@ -22,7 +22,7 @@ import {
 import { useRulesInUse } from "@/lib/platform/rulebook";
 import { ChangeReview } from "./ChangeReview";
 import { LeaseNotesCell } from "./Notes";
-import { Cell, Failed, LeasesHeader, Loading, NUM, TD, TH, when } from "./parts";
+import { ACCOUNT_KEYS, accountLabel, Cell, Failed, LeasesHeader, Loading, NUM, TD, TH, when } from "./parts";
 
 const Page = ({ children }: { children: React.ReactNode }) => <div className="mx-auto grid max-w-[1100px] gap-4">{children}</div>;
 const chip = (s: string): Status => (["committed", "done", "posted", "approved", "created", "validated", "ready"].includes(s) ? "approved" : ["failed", "error", "cancelled", "rejected", "needs_fixing"].includes(s) ? "terminated" : ["draft"].includes(s) ? "draft" : "pending");
@@ -476,12 +476,17 @@ function SetupKindCell({ kind, versions, name, canDecide, meId, onEdit }: { kind
   const d = approved ? dataOf(approved) : {};
   return (
     <Cell title={TITLE[kind]} sub={approved ? `v${approved.version} · effective ${dateLabel(approved.effectiveFrom)} · approved by ${name(approved.approvedBy)}` : "Not set up"} right={<Button size="sm" disabledReason={pending.length ? "A version is already in review" : undefined} onClick={onEdit}>New version</Button>}>
-      {kind === "curves" && Array.isArray(d.points) && (
-        <div className="-mx-5 overflow-x-auto"><table className="w-full min-w-[420px] font-ui text-sm">
-          <thead><tr>{(d.points as { termYears: number }[]).map((p) => <th key={p.termYears} className={cn(TH, "text-right")}>{p.termYears} yr</th>)}</tr></thead>
-          <tbody><tr>{(d.points as { rate: string; termYears: number }[]).map((p) => <td key={p.termYears} className={cn(TD, NUM)}>{pct(p.rate)?.toFixed(2)}%</td>)}</tr></tbody>
-        </table></div>
-      )}
+      {kind === "curves" && Array.isArray(d.points) && (() => {
+        // one row per currency: a lease is discounted at the rate in its own currency (IFRS 16.26)
+        const pts = d.points as { rate: string; currency: string; termYears: number }[];
+        const terms = [...new Set(pts.map((p) => p.termYears))].sort((a, b) => a - b), curs = [...new Set(pts.map((p) => p.currency))].sort();
+        return (
+          <div className="-mx-5 overflow-x-auto"><table className="w-full min-w-[420px] font-ui text-sm">
+            <thead><tr><th className={TH}>Currency</th>{terms.map((y) => <th key={y} className={cn(TH, "text-right")}>{y} yr</th>)}</tr></thead>
+            <tbody>{curs.map((c) => <tr key={c}><td className={TD}>{c}</td>{terms.map((y) => { const p = pts.find((x) => x.currency === c && x.termYears === y); return <td key={y} className={cn(TD, NUM)}>{p ? `${pct(p.rate)?.toFixed(2)}%` : "-"}</td>; })}</tr>)}</tbody>
+          </table></div>
+        );
+      })()}
       {kind === "fx" && (
         Array.isArray(d.rates) && d.rates.length ? (
           <div className="-mx-5 overflow-x-auto"><table className="w-full min-w-[420px] font-ui text-sm">
@@ -490,7 +495,7 @@ function SetupKindCell({ kind, versions, name, canDecide, meId, onEdit }: { kind
           </table><p className="px-5 pt-2 font-ui text-xs text-body">Latest 12 shown · source: {String(d.source ?? "")}</p></div>
         ) : <p className="font-ui text-sm text-body">Only needed for leases in another currency. Each month needs a closing rate (for what you owe) and an average rate (for the month&rsquo;s rent and interest) (IAS 21).</p>
       )}
-      {kind === "gl" && typeof d.accounts === "object" && <ul className="grid gap-1 font-mono text-sm sm:grid-cols-2">{Object.entries(d.accounts as Record<string, string>).map(([k, v]) => <li key={k}>{v} · <span className="text-body">{k.replace(/_/g, " ")}</span></li>)}</ul>}
+      {kind === "gl" && typeof d.accounts === "object" && <ul className="grid gap-1 font-mono text-sm sm:grid-cols-2">{Object.entries(d.accounts as Record<string, string>).map(([k, v]) => <li key={k}>{v} · <span className="font-ui text-body">{accountLabel(k)}</span></li>)}</ul>}
       {kind === "policies" && <dl className="grid gap-1 font-ui text-sm sm:grid-cols-2">{Object.entries(d).map(([k, v]) => <div key={k} className="flex gap-2"><dt className="text-body">{k.replace(/([A-Z])/g, " $1").toLowerCase()}</dt><dd className="font-mono">{Array.isArray(v) ? v.join(", ") || "-" : String(v)}</dd></div>)}</dl>}
       {pending.map((v) => (
         <Banner key={v.version} tone="warning" className="mt-3" action={canDecide && v.createdBy !== meId ? <span className="flex gap-2">
@@ -509,8 +514,11 @@ function SetupEditor({ kind, base, functional, onClose }: { kind: Kind; base?: S
   const submit = useSubmitSetup();
   const d = base ? dataOf(base) : {};
   const [points, setPoints] = useState(() => ((d.points as { rate: string; currency: string; termYears: number }[] | undefined) ?? []).map((p) => ({ ...p, pctText: String(pct(p.rate) ?? "") })));
-  const [accounts, setAccounts] = useState(() => ({ ...((d.accounts as Record<string, string> | undefined) ?? {}) }));
+  // every engine account, so one the mapping never listed (exchange differences, a sale and leaseback) can be mapped too
+  const [accounts, setAccounts] = useState(() => { const was = (d.accounts as Record<string, string> | undefined) ?? {}; return { ...Object.fromEntries(ACCOUNT_KEYS.map((k) => [k, ""])), ...was }; });
   const [scalars, setScalars] = useState(() => Object.fromEntries(Object.entries(d).filter(([, v]) => typeof v === "string" || typeof v === "number" || typeof v === "boolean").map(([k, v]) => [k, String(v)])));
+  const [addCur, setAddCur] = useState("");
+  const curveCurs = [...new Set(points.map((p) => p.currency))];
   const [eff, setEff] = useState(new Date().toISOString().slice(0, 10));
   const [source, setSource] = useState(() => String(d.source ?? ""));
   const [rateText, setRateText] = useState(() => ((d.rates as FxRate[] | undefined) ?? []).map((r) => [r.currency, r.month, r.closing, r.average].join(", ")).join("\n"));
@@ -518,21 +526,33 @@ function SetupEditor({ kind, base, functional, onClose }: { kind: Kind; base?: S
   const fxErr = kind !== "fx" ? undefined : fxParsed.error ?? (!fxParsed.rates.length ? "Add at least one rate" : !source.trim() ? "Say where the rates come from" : undefined);
   const [reason, setReason] = useState("");
   const data =
-    kind === "curves" ? { ...d, points: points.map(({ pctText, ...p }) => ({ ...p, rate: pctToRatio(pctText) })) }
-    : kind === "gl" ? { ...d, accounts }
+    kind === "curves" ? { ...d, points: points.filter((p) => p.pctText.trim()).map(({ pctText, ...p }) => ({ ...p, rate: pctToRatio(pctText) })) } // a blank point is left out
+    : kind === "gl" ? { ...d, accounts: Object.fromEntries(Object.entries(accounts).filter(([, v]) => v.trim())) } // a blank one is an account you don't use
     : kind === "fx" ? { source: source.trim(), rates: fxParsed.rates }
     : { ...d, ...Object.fromEntries(Object.entries(scalars).map(([k, v]) => [k, typeof d[k] === "boolean" ? v === "true" : typeof d[k] === "number" ? Number(v) : v])) };
   return (
     <Modal open onOpenChange={(o) => !o && onClose()} title={`New version · ${TITLE[kind]}`} description="It takes effect once someone else approves it." width={560}>
       <form className="mt-4 grid max-h-[70vh] gap-3 overflow-y-auto" onSubmit={(e) => { e.preventDefault(); submit.mutate({ kind, data, effectiveFrom: eff, reason: reason.trim() }, { onSuccess: (r) => { toast(`v${r.version} sent for approval`); onClose(); }, onError: (er) => toast(errText(er)) }); }}>
-        {kind === "curves" && <div className="grid grid-cols-3 gap-2">{points.map((p, i) => <Field key={p.termYears} label={`${p.termYears} yr (%)`}><Input inputMode="decimal" value={p.pctText} onChange={(e) => setPoints(points.map((x, j) => (j === i ? { ...x, pctText: e.target.value } : x)))} /></Field>)}</div>}
+        {kind === "curves" && <>
+          {curveCurs.map((c) => (
+            <fieldset key={c} className="grid gap-2">
+              <legend className="mb-1 font-mono text-xs uppercase text-body">{c}</legend>
+              <div className="grid grid-cols-3 gap-2">{points.map((p, i) => p.currency !== c ? null : <Field key={`${c}-${p.termYears}`} label={`${p.termYears} yr (%)`}><Input inputMode="decimal" value={p.pctText} onChange={(e) => setPoints(points.map((x, j) => (j === i ? { ...x, pctText: e.target.value } : x)))} /></Field>)}</div>
+            </fieldset>
+          ))}
+          {/* a lease is discounted at a rate in its own currency (IFRS 16.26): a currency the curve lacks is added here */}
+          <div className="flex items-end gap-2">
+            <Field label="Add a currency" className="flex-1"><Select value={addCur} onChange={(e) => setAddCur(e.target.value)}><option value="">Choose…</option>{CURRENCIES.filter((c) => !curveCurs.includes(c)).map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
+            <Button type="button" disabledReason={addCur ? undefined : "Choose a currency"} onClick={() => { setPoints([...points, ...[1, 3, 5, 10].map((y) => ({ currency: addCur, termYears: y, rate: "", pctText: "" }))]); setAddCur(""); }}>Add</Button>
+          </div>
+        </>}
         {kind === "fx" && (<>
           <Field label="Where the rates come from *" hint="For example the central bank's published rates"><Input value={source} maxLength={300} onChange={(e) => setSource(e.target.value)} /></Field>
           <Field label={`Rates: ${functional || "your currency"} for one unit of the lease currency`} hint="One per line: currency, month, closing rate (last day of the month), average rate for the month" error={rateText.trim() ? fxParsed.error : undefined}>
             <Textarea rows={8} className="font-mono" value={rateText} placeholder={"USD, 2026-12, 1305.20, 1298.40"} onChange={(e) => setRateText(e.target.value)} />
           </Field>
         </>)}
-        {kind === "gl" && <div className="grid gap-2 sm:grid-cols-2">{Object.entries(accounts).map(([k, v]) => <Field key={k} label={k.replace(/_/g, " ")}><Input value={v} onChange={(e) => setAccounts({ ...accounts, [k]: e.target.value })} className="font-mono" /></Field>)}</div>}
+        {kind === "gl" && <div className="grid gap-2 sm:grid-cols-2">{Object.entries(accounts).map(([k, v]) => <Field key={k} label={accountLabel(k)}><Input value={v} onChange={(e) => setAccounts({ ...accounts, [k]: e.target.value })} className="font-mono" /></Field>)}</div>}
         {kind === "policies" && <div className="grid gap-2 sm:grid-cols-2">{Object.entries(scalars).map(([k, v]) => <Field key={k} label={k.replace(/([A-Z])/g, " $1").toLowerCase()}><Input value={v} onChange={(e) => setScalars({ ...scalars, [k]: e.target.value })} /></Field>)}</div>}
         {!base && kind !== "fx" && <p className="flex items-center gap-2 font-ui text-sm text-body"><AlertCircle aria-hidden className="size-4" />No earlier version to start from.</p>}
         <Field label="Effective from"><DateField value={eff} onValueChange={setEff} /></Field>

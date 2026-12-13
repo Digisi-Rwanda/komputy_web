@@ -30,6 +30,10 @@ export function RunMonth({ c, onPost, onLock, onGenerating }: { c: CloseView; on
   const sid = cur?.id;
   const is = (sid && c.issues[sid]) || { errors: [], warnings: [] };
   const batch = batches.find((b) => b.code === c.batchCode);
+  // a lease changed after the journals were produced while a later step is open (say, payments): running again regenerates
+  // them first, but the step that needs you has no run button of its own, so say so and offer it here
+  const staleWhy = c.issues.generate?.errors[0];
+  const stale = c.started && !c.locked && sid !== "generate" && !!staleWhy;
   const canApprove = (setup?.role === "administrator" || setup?.role === "reviewer") && !!batch && batch.createdBy !== setup?.meId;
 
   const say = (r: RunResult) => {
@@ -131,6 +135,12 @@ export function RunMonth({ c, onPost, onLock, onGenerating }: { c: CloseView; on
   return (
     <Cell className="mt-4">
       <SectionTitle right={c.started && !c.locked && <span className="font-mono text-xs tabular-nums">{c.done} / {c.total}</span>}>{c.locked ? "Month-end done" : "What needs you"}</SectionTitle>
+      {stale && (
+        <div className="mb-3 border border-line bg-wash/40 px-3 py-2 font-ui text-sm text-body">
+          <p><b>The journals are out of date.</b> {staleWhy}</p>
+          <div className="mt-2">{runButton("Regenerate journals")}</div>
+        </div>
+      )}
       <div className="font-ui text-sm text-body">{body}</div>
     </Cell>
   );

@@ -8,6 +8,8 @@ export type RegisterRow = {
   status: DtoStatus; exempt: string | null; createdBy: string; createdById: string; updatedAt: string | null; rev: number;
   /** The lease's own currency; for one in another currency, the latest closing rate and the amounts at it (null without a rate). */
   currency?: string; fxRate?: string | null; liabilityHome?: string | null; rouHome?: string | null;
+  /** The figures come from the approved schedule; false for a draft or a lease waiting for its first approval (a preview). */
+  onBooks?: boolean;
 };
 export type RegisterView = "all" | "active" | "drafts" | "submitted" | "expiring";
 export type RegisterFilter = { view: RegisterView; q?: string; assetClass?: string; status?: string; savedViewId?: string; page?: number; pageSize?: number };
@@ -148,7 +150,10 @@ export function dateLabel(iso: string | null | undefined) {
 }
 export const monthLong = (key: string) => new Date(`${key}-01T00:00:00Z`).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 /** "0.095" → 9.5 (percent). */
-export const pct = (ratio: string | null | undefined) => (ratio == null ? null : Math.round(Number(ratio) * 1e6) / 1e4);
+// an empty rate is "none" (the API answers "" when the curve has no points in the lease's currency), never 0%
+/** Currencies offered for a lease and for the borrowing rate curve. */
+export const CURRENCIES = ["USD", "EUR", "GBP", "RWF", "KES", "UGX", "TZS", "BIF", "CDF", "ZAR", "NGN", "GHS", "XOF", "XAF", "ETB", "AED", "CNY", "INR", "CHF", "JPY"];
+export const pct = (ratio: string | null | undefined) => (ratio == null || ratio === "" ? null : Math.round(Number(ratio) * 1e6) / 1e4);
 /** "9.5" (percent, as typed) → "0.095" by shifting the decimal point as text, no float maths. */
 export function pctToRatio(s: string) {
   const [i, f = ""] = s.trim().split(".");
@@ -163,6 +168,8 @@ export type Lease = {
   liability: number | null; rou: number | null; rate: number | null; status: LeaseStatus; active: boolean; rev: number; createdBy: string;
   /** Set only for a lease in another currency: its currency, and the amounts in yours (null until there is a closing rate). */
   fx: { currency: string; rate: number | null; liability: number | null; rou: number | null } | null;
+  /** On the books (approved schedule); a preview otherwise, left out of the total. */
+  onBooks: boolean;
 };
 export const toStatus = (s: string): LeaseStatus => (s === "submitted" || s === "in_review" ? "pending" : (["approved", "modified", "expiring", "draft", "terminated"].includes(s) ? s : "draft") as LeaseStatus);
 export function toLease(r: RegisterRow, home = ""): Lease {
@@ -172,7 +179,7 @@ export function toLease(r: RegisterRow, home = ""): Lease {
     id: r.id, code: r.code, name: r.name || "Untitled draft", counterparty: r.counterparty || "-", cls: r.assetClassLabel || r.assetClass, assetClass: r.assetClass,
     start: dateLabel(r.start), end: dateLabel(r.end), startIso: r.start, endIso: r.end,
     liability: r.liability == null ? null : num(r.liability), rou: r.rouAsset == null ? null : num(r.rouAsset), rate: pct(r.rate),
-    status: toStatus(r.status), active: ACTIVE.includes(r.status), rev: r.rev, createdBy: r.createdBy,
+    status: toStatus(r.status), active: ACTIVE.includes(r.status), rev: r.rev, createdBy: r.createdBy, onBooks: r.onBooks ?? true,
   };
 }
 export const toRegister = (d: RegisterList) => ({
