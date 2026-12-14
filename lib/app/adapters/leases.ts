@@ -34,9 +34,13 @@ export type ScheduleRowDto = { month: string; periodEnd?: string; liabOpening: s
 export type ScheduleDto = { exempt: boolean | null; engineVersion: string | null; computedAt: string | null; monthly: ScheduleRowDto[]; annual: ScheduleRowDto[]; journals: { date: string; memo: string; kind: string; account: string; debit: string; credit: string }[] };
 export type AuditRow = { at: string; actorId: string | null; actor: string; initials: string; action: string; object: string };
 export type Calc = { rev: number; versionId: string; liability: string | null; rou: string | null; checksOk: boolean; computation: Record<string, unknown> | null };
-export type EventKind = "index" | "term" | "modification" | "termination";
-export type EventIn = { rev: number; event: EventKind; effectiveDate: string; reason?: string; newAmount?: string; newEndDate?: string; rate?: Record<string, unknown>; scopeDecrease?: string; terminationPenalty?: string };
-export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[] };
+export type EventKind = "index" | "term" | "modification" | "termination" | "sublease";
+export type SubleaseIn = { sublessee: string; endDate: string; amount: string; frequency: string; timing: string; share?: string; classification?: "finance" | "operating"; classificationReason?: string };
+export type EventIn = { rev: number; event: EventKind; effectiveDate: string; reason?: string; newAmount?: string; newEndDate?: string; rate?: Record<string, unknown>; scopeDecrease?: string; terminationPenalty?: string; sublease?: SubleaseIn };
+/** A sublease as the head lease's terms store it (worker domain/sublease.py). */
+export type Sublease = { start: string; endDate: string; sublessee: string; amount: string; frequency: string; timing: string; share: string; classification: "finance" | "operating"; suggested: string; basis: string; override: string };
+export type SubleasePreview = Sublease & { netInvestment: string; gain: string; rouDerecognised: string };
+export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[]; sublease?: SubleasePreview | null };
 export type RateOut = { value: string; source: "curve"; curveVersion: number | null; termYears: number };
 
 export type Period = { key: string; status: string; lockedBy: string | null; lockedAt: string | null; reopenLog: unknown; closeStarted: boolean; batchCode: string | null };
@@ -203,7 +207,7 @@ export const toRows = (rows: ScheduleRowDto[]): Row[] =>
 /* ---------- lease detail ---------- */
 export const latestVersion = (d: LeaseDetailDto) => [...d.versions].sort((a, b) => b.n - a.n)[0] as Version | undefined;
 export const approvedVersion = (d: LeaseDetailDto) => [...d.versions].filter((v) => v.status === "approved").sort((a, b) => b.n - a.n)[0] as Version | undefined;
-const EVENT_LABEL: Record<string, string> = { initial: "Lease started", index: "Inflation (CPI) update", term: "Extended or shortened", modification: "Rent or space changed", termination: "Ended early" };
+const EVENT_LABEL: Record<string, string> = { initial: "Lease started", index: "Inflation (CPI) update", term: "Extended or shortened", modification: "Rent or space changed", termination: "Ended early", sublease: "Sublet" };
 export const eventLabel = (e: string) => EVENT_LABEL[e] ?? e;
 export function toDetail(d: LeaseDetailDto) {
   const v = approvedVersion(d) ?? latestVersion(d), t = (v?.terms ?? {}) as Record<string, unknown>, rule = (t.paymentRule ?? {}) as Record<string, unknown>;
@@ -217,6 +221,7 @@ export function toDetail(d: LeaseDetailDto) {
     version: v?.n ?? 1, approvedAt: v?.decidedAt ?? null, approvedBy: v?.decidedBy?.name ?? null,
     versions: [...d.versions].sort((a, b) => a.n - b.n).map((x) => ({ id: x.id, n: x.n, label: eventLabel(x.event), status: toStatus(x.status === "in_review" ? "submitted" : x.status), at: x.decidedAt ?? x.submittedAt ?? x.createdAt, effective: x.effectiveDate, reason: x.reason })),
     docs: d.docs.map((f) => ({ id: f.id, name: f.name, size: fileSize(f.size), at: f.uploadedAt })),
+    subleases: ((t.subleases ?? []) as Sublease[]),
   };
 }
 export type LeaseView = ReturnType<typeof toDetail>;

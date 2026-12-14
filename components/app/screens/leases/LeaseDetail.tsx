@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ChevronRight, Download, FileText, MoreVertical, Pencil, Calculator, RefreshCw, Trash2, Upload, XCircle } from "lucide-react";
+import { ArrowLeft, ChevronRight, Download, FileText, KeyRound, MoreVertical, Pencil, Calculator, RefreshCw, Trash2, Upload, XCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/app/atoms/Button";
 import { MonoId } from "@/components/app/atoms/Numbers";
@@ -12,7 +12,7 @@ import { Tabs } from "@/components/app/molecules/Controls";
 import { ConfirmModal, Menu } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
 import { LineChart, fmtCompact } from "@/components/app/charts";
-import { toRows, type EventKind } from "@/lib/app/adapters/leases";
+import { dateLabel, num, toRows, type EventKind } from "@/lib/app/adapters/leases";
 import { docUrl, errText, openUrl, useDeleteDoc, useDuplicateLease, useDuplicates, useLease, useLeaseAudit, useSchedule, useUploadDoc } from "@/lib/hooks/leases";
 import { Cell, Failed, Loading, SectionTitle, fmt, leaseHref, when } from "./parts";
 import { ScheduleTable } from "./Schedule";
@@ -26,9 +26,11 @@ const EVENTS: { kind: EventKind; icon: typeof Pencil; title: string; body: strin
   { kind: "modification", icon: Pencil, title: "Modify", body: "Change payments, scope or rate; previews the remeasurement before you save." },
   { kind: "term", icon: RefreshCw, title: "Extend / shorten", body: "New end date; shows the liability adjustment first." },
   { kind: "index", icon: Calculator, title: "Index change", body: "Payments reset by an index; remeasures the liability." },
+  { kind: "sublease", icon: KeyRound, title: "Sublet", body: "Rent all or part of it on to someone else; says whether it's a finance or operating sublease." },
   { kind: "termination", icon: XCircle, title: "Terminate", body: "End early; shows the gain or loss before you confirm.", danger: true },
 ];
-const KINDS: EventKind[] = ["modification", "term", "index", "termination"];
+const KINDS: EventKind[] = ["modification", "term", "index", "sublease", "termination"];
+const FREQ: Record<string, string> = { monthly: "a month", quarterly: "a quarter", semiannual: "every six months", annual: "a year" };
 
 export function LeaseDetail({ id }: { id: string }) {
   const router = useRouter();
@@ -130,6 +132,22 @@ export function LeaseDetail({ id }: { id: string }) {
             </dl></Cell>
           )}
           {tab === "summary" && <LeaseClassificationCell id={id} />}
+          {tab === "summary" && l.subleases.length > 0 && (
+            <Cell title="Sublet" sub="You are the lessor of these subleases (IFRS 16 B58)">
+              <ul className="divide-y divide-line font-ui text-sm">
+                {l.subleases.map((x, i) => (
+                  <li key={i} className="grid gap-1 py-2.5">
+                    <span className="flex flex-wrap items-center justify-between gap-2">
+                      <b>{x.sublessee}</b>
+                      <span className="font-mono text-xs uppercase">{x.classification} sublease</span>
+                    </span>
+                    <span className="text-body">{Number(x.share) < 1 ? `${Math.round(Number(x.share) * 100)}% of the space` : "All of it"}, {dateLabel(x.start)} to {dateLabel(x.endDate)}, {cur} {fmt(num(x.amount))} {FREQ[x.frequency] ?? x.frequency} {x.timing === "advance" ? "in advance" : "in arrears"}</span>
+                    <span className="text-xs text-subtle">{x.override ? `Komputy suggested ${x.suggested}; classified ${x.classification} because: ${x.override}` : x.basis}</span>
+                  </li>
+                ))}
+              </ul>
+            </Cell>
+          )}
           {tab === "versions" && <Cell title="Versions"><ol className="divide-y divide-line font-ui text-sm">{[...l.versions].reverse().map((v) => <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5"><span className="flex items-center gap-2"><b className="font-mono">v{v.n}</b> {v.label} <StatusChip status={v.status} /></span><span className="text-subtle">effective {v.effective} · {when(v.at)}</span>{v.reason && <p className="w-full text-xs text-body">{v.reason}</p>}</li>)}</ol></Cell>}
           {tab === "documents" && <Cell title="Documents">{docList}</Cell>}
           {tab === "audit" && <Cell title="Audit">{audit.isLoading ? <p className="font-ui text-sm text-body">Loading…</p> : <ol className="divide-y divide-line font-ui text-sm">{(audit.data ?? []).map((a, i) => <li key={i} className="flex flex-wrap justify-between gap-2 py-2.5"><span>{a.action} <span className="text-body">· {a.object}</span></span><span className="text-subtle">{a.actor} · {when(a.at)}</span></li>)}{!audit.data?.length && <li className="py-2.5 text-body">No audit entries yet.</li>}</ol>}</Cell>}

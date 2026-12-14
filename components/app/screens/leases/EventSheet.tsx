@@ -1,5 +1,5 @@
 "use client";
-// Lease events (modify, extend, index, terminate): the engine previews the remeasurement, then the event goes to an approver as a new version.
+// Lease events (modify, extend, index, sublet, terminate): the engine previews the effect, then the event goes to an approver as a new version.
 import { useState } from "react";
 import { Button } from "@/components/app/atoms/Button";
 import { DateField, Field, Input, Select, Textarea } from "@/components/app/atoms/Field";
@@ -13,12 +13,15 @@ export const EVENT_KINDS: { kind: EventKind; title: string; body: string }[] = [
   { kind: "modification", title: "Rent or space changed", body: "You agreed a new rent or gave up part of the space. We work out the effect and show it before you send it." },
   { kind: "term", title: "Lease extended or shortened", body: "The lease now ends on a different date. We show the effect first." },
   { kind: "index", title: "Inflation (CPI) update", body: "The rent went up or down in line with an index, as the contract allows. Keeps the original discount rate." },
+  { kind: "sublease", title: "Sublet to someone else", body: "You rent all or part of the space on to another tenant and stay on your own lease. We say whether it is a finance or an operating sublease, and why, before you send it." },
   { kind: "termination", title: "Lease ended early", body: "You are leaving before the end date. We show any gain or loss before you confirm." },
 ];
 
 type Seg = Record<string, string | undefined>;
 export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code: string; rev: number; currency: string }; kind: EventKind | null; onClose: () => void }) {
   const [eff, setEff] = useState(""), [amount, setAmount] = useState(""), [end, setEnd] = useState(""), [scope, setScope] = useState(""), [penalty, setPenalty] = useState(""), [rate, setRate] = useState(""), [reason, setReason] = useState("");
+  const [who, setWho] = useState(""), [subEnd, setSubEnd] = useState(""), [subRent, setSubRent] = useState(""), [freq, setFreq] = useState("monthly"), [timing, setTiming] = useState("advance"), [share, setShare] = useState("");
+  const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState("");
   const [preview, setPreview] = useState<EventPreview | null>(null);
   const [picked, setPicked] = useState("");
   const reviewers = reviewersOf(useLeasesSetup().data);
@@ -26,7 +29,8 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
   const previewM = usePreviewEvent(lease.id), addM = useAddEvent(lease.id);
   const k = kind ?? "modification";
   const meta = EVENT_KINDS.find((e) => e.kind === k)!;
-  const valid = /^\d{4}-\d{2}-\d{2}$/.test(eff) && reason.trim().length >= 5 && (k !== "term" || !!end) && (k !== "index" || !!amount.trim());
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(eff) && reason.trim().length >= 5 && (k !== "term" || !!end) && (k !== "index" || !!amount.trim())
+    && (k !== "sublease" || (!!who.trim() && !!subEnd && !!subRent.trim() && (!cls || clsWhy.trim().length >= 5)));
   const set = (f: (v: string) => void) => (v: string) => { f(v); setPreview(null); };
   const body = (): EventIn => ({
     rev: lease.rev, event: k, effectiveDate: eff, reason: reason.trim(),
@@ -35,10 +39,16 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
     ...(scope.trim() && k === "modification" && { scopeDecrease: pctToRatio(scope) }),
     ...(penalty.trim() && k === "termination" && { terminationPenalty: penalty.replace(/,/g, "").trim() }),
     ...(rate.trim() && (k === "term" || k === "modification") && { rate: { value: pctToRatio(rate), source: "override", reason: reason.trim() } }),
+    ...(k === "sublease" && { sublease: {
+      sublessee: who.trim(), endDate: subEnd, amount: subRent.replace(/,/g, "").trim(), frequency: freq, timing, share: share.trim() ? pctToRatio(share) : "1",
+      ...(cls && { classification: cls, classificationReason: clsWhy.trim() }),
+    } }),
   });
+  const sub = preview?.sublease ?? null;
   const close = () => { setPreview(null); onClose(); };
   const g = (preview?.segment ?? {}) as Seg;
   const rows: [string, string | undefined, string | undefined][] = [["What you owe", g.liabBefore, g.L0], ["Right-of-use asset", g.rouBefore, g.R0]];
+  const other = sub ? (sub.suggested === "finance" ? "operating" : "finance") : null;
 
   return (
     <Sheet open={!!kind} onOpenChange={(o) => !o && close()} title={`${meta.title} · ${lease.code}`} description={meta.body} width={520}
@@ -53,7 +63,17 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
         </div>
       }>
       <div className="grid gap-4">
-        <Field label="From which date? *"><DateField value={eff} onValueChange={set(setEff)} /></Field>
+        <Field label={k === "sublease" ? "Sublease starts on *" : "From which date? *"}><DateField value={eff} onValueChange={set(setEff)} /></Field>
+        {k === "sublease" && <>
+          <Field label="Subletting to *"><Input value={who} maxLength={200} onChange={(e) => set(setWho)(e.target.value)} /></Field>
+          <Field label="Sublease ends on *" hint="On or before your own lease ends"><DateField value={subEnd} onValueChange={set(setSubEnd)} /></Field>
+          <Field label={`Rent they pay you per payment (${lease.currency}) *`}><Input inputMode="decimal" value={subRent} onChange={(e) => set(setSubRent)(e.target.value)} /></Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="They pay"><Select value={freq} onChange={(e) => set(setFreq)(e.target.value)}><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="semiannual">Every six months</option><option value="annual">Yearly</option></Select></Field>
+            <Field label="Paid"><Select value={timing} onChange={(e) => set(setTiming)(e.target.value)}><option value="advance">In advance</option><option value="arrears">In arrears</option></Select></Field>
+          </div>
+          <Field label="Share of the space sublet (%)" hint="Leave empty if you sublet all of it"><Input inputMode="decimal" value={share} onChange={(e) => set(setShare)(e.target.value)} /></Field>
+        </>}
         {k === "term" && <Field label="New end date *"><DateField value={end} onValueChange={set(setEnd)} /></Field>}
         {(k === "index" || k === "modification") && <Field label={`New rent per payment (${lease.currency})${k === "index" ? " *" : ""}`}><Input inputMode="decimal" value={amount} onChange={(e) => set(setAmount)(e.target.value)} /></Field>}
         {k === "modification" && <Field label="Space given up (%)" hint="For example 25 if you gave back a quarter of the floor. Leave empty if none"><Input inputMode="decimal" value={scope} onChange={(e) => set(setScope)(e.target.value)} /></Field>}
@@ -63,7 +83,24 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
         <Field label="Who approves it?">
           <Select value={approver} onChange={(e) => setPicked(e.target.value)}>{reviewers.length ? reviewers.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.role}</option>) : <option value="">No reviewer available</option>}</Select>
         </Field>
-        {preview?.ok && (
+        {sub && (
+          <div aria-live="polite" className="border border-line bg-wash/40 p-4 font-ui text-sm">
+            <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">{sub.classification === "finance" ? "Finance sublease" : "Operating sublease"}</p>
+            <p className="mt-1 text-body">{sub.basis}</p>
+            <p className="mt-2 text-body">{sub.classification === "finance"
+              ? `The space you sublet leaves your books (${fmt(num(sub.rouDerecognised))} of the asset) and what they owe you comes on as a receivable of ${fmt(num(sub.netInvestment))}. You still owe your own landlord as before.`
+              : "The asset stays on your books and keeps being depreciated. Their rent is income, spread evenly over the sublease."}</p>
+            {sub.classification === "finance" && <p className="mt-1">Gain / (loss) now: <b className="font-mono tabular-nums">{fmt(num(sub.gain))}</b></p>}
+            <Field className="mt-3" label="Classify it as">
+              <Select value={cls} onChange={(e) => { setCls(e.target.value as typeof cls); setPreview(null); }}>
+                <option value="">{sub.suggested === "finance" ? "Finance" : "Operating"} (Komputy’s view)</option>
+                <option value={other!}>{other === "finance" ? "Finance" : "Operating"} (your judgement)</option>
+              </Select>
+            </Field>
+          </div>
+        )}
+        {k === "sublease" && cls && <Field label="Why do you classify it differently? *" hint="Shown to the approver and in the notes"><Textarea rows={2} maxLength={2000} value={clsWhy} onChange={(e) => set(setClsWhy)(e.target.value)} /></Field>}
+        {preview?.ok && k !== "sublease" && (
           <div aria-live="polite" className="border border-line bg-wash/40 p-4">
             <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">Effect of this change</p>
             <dl className="mt-2 divide-y divide-line font-mono text-sm">
