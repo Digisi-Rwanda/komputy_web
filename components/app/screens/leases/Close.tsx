@@ -12,7 +12,7 @@ import { Modal } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
 import { useStepUp } from "@/lib/auth/step-up";
 import { STEP_LABEL, currentPeriod, dateLabel, num, type JournalView } from "@/lib/app/adapters/leases";
-import { errText, exportBatch, memberNameOf, openUrl, useBatch, useBatches, useClose, useCloseAction, useLeasesSetup, usePeriods, usePostBatch, useRequestReport, useResolvePayment } from "@/lib/hooks/leases";
+import { errText, exportBatch, memberNameOf, openUrl, useBatch, useBatches, useClose, useCloseAction, useLeasesSetup, usePeriods, usePostBatch, useRegister, useRequestReport, useResolvePayment } from "@/lib/hooks/leases";
 import { Cell, Failed, Loading, NUM, SectionTitle, TD, TH, fmt, leaseHref, when } from "./parts";
 import { RunMonth } from "./RunMonth";
 
@@ -37,7 +37,8 @@ export function JournalTable({ j }: { j: JournalView }) {
   );
 }
 
-const RESOLUTIONS = [["accepted", "Accept as paid"], ["accrue", "Accrue the difference"], ["event", "Record as lease event"], ["not_lease", "Not a lease payment"]] as const;
+const RESOLUTIONS = [["accepted", "Accept as paid"], ["accrue", "Accrue the difference"], ["event", "Record as lease event"], ["not_lease", "Not a lease payment"], ["variable", "Variable rent (expense)"]] as const;
+type Resolution = (typeof RESOLUTIONS)[number][0];
 const MATCH: Record<string, string> = { matched: "Matched", different: "Amount differs", missing: "Missing", unmatched: "Unmatched", extra: "Not scheduled" };
 
 export function LeaseClose({ period: asked }: { period?: string }) {
@@ -54,6 +55,7 @@ export function LeaseClose({ period: asked }: { period?: string }) {
   const post = usePostBatch();
   const report = useRequestReport();
   const stepUp = useStepUp();
+  const [resolving, setResolving] = useState<{ pid: string; reference: string; resolution: Resolution; leaseCode: string | null; vendor: string } | null>(null);
   const [postOpen, setPostOpen] = useState(false);
   const [erpRef, setErpRef] = useState("");
   const [lockOpen, setLockOpen] = useState(false);
@@ -135,11 +137,15 @@ export function LeaseClose({ period: asked }: { period?: string }) {
                         <td className={TD}>{p.leaseId ? <Link href={leaseHref(p.leaseId)} className="font-mono text-blue hover:underline">{p.leaseCode}</Link> : <span className="text-subtle">-</span>}</td>
                         <td className={cn(TD, "max-w-48 truncate")}>{p.vendor}</td><td className={TD}>{dateLabel(p.date)}</td><td className={cn(TD, "font-mono text-xs")}>{p.reference}</td>
                         <td className={cn(TD, NUM)}>{p.currency && <span className="mr-1 text-xs text-subtle">{p.currency}</span>}{fmt(p.expected == null ? null : num(p.expected))}{p.expectedFunctional != null && <span className="block text-xs text-subtle">≈ {fmt(num(p.expectedFunctional))} at the month’s average rate</span>}</td>
-                        <td className={cn(TD, NUM)}>{p.currency && p.paidIn && <span className="mr-1 text-xs text-subtle">{p.paidIn}</span>}{fmt(num(p.amount))}</td>
+                        <td className={cn(TD, NUM)}>{(p.currency || p.match === "unmatched") && p.paidIn && <span className="mr-1 text-xs text-subtle">{p.paidIn}</span>}{fmt(num(p.amount))}</td>
                         <td className={TD}>
                           {p.match === "matched" || p.resolution ? <StatusChip status="approved">{p.resolution ? RESOLUTIONS.find(([v]) => v === p.resolution)?.[1] ?? p.resolution : "Matched"}</StatusChip>
                             : c.locked ? <StatusChip status="pending">{MATCH[p.match] ?? p.match}</StatusChip>
-                            : <Select aria-label={`Resolve ${p.reference}`} value="" className="h-8 w-48" onChange={(e) => resolve.mutate({ pid: p.id, resolution: e.target.value as never }, { onSuccess: () => toast(`${p.reference} resolved`), onError: (er) => toast(errText(er)) })}>
+                            : <Select aria-label={`Resolve ${p.reference}`} value="" className="h-8 w-48" onChange={(e) => {
+                                const r = e.target.value as Resolution;
+                                if (r === "accepted") resolve.mutate({ pid: p.id, resolution: r }, { onSuccess: () => toast(`${p.reference} resolved`), onError: (er) => toast(errText(er)) });
+                                else setResolving({ pid: p.id, reference: p.reference, resolution: r, leaseCode: p.leaseCode, vendor: p.vendor });
+                              }}>
                                 <option value="" disabled>{MATCH[p.match] ?? p.match} · resolve…</option>{RESOLUTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                               </Select>}
                         </td>
@@ -147,6 +153,7 @@ export function LeaseClose({ period: asked }: { period?: string }) {
                     ))}
                   </tbody>
                   <tfoot><tr className="font-medium"><td className={TD} colSpan={5}>Total paid{c.payments.some((p) => p.currency) && <span className="ml-1 text-xs font-normal text-subtle">(in your currency)</span>}{c.unresolved > 0 && <span className="ml-2 font-mono text-xs text-s2-ink uppercase">{c.unresolved} to resolve</span>}</td><td className={cn(TD, NUM)}>{fmt(c.paymentsTotal)}</td><td className={TD} /></tr>
+                    {c.paymentsVariable !== 0 && <tr><td className={cn(TD, "text-body")} colSpan={5}>Variable rent: an expense, not part of the lease liability <span className="text-xs text-subtle">(IFRS 16.38(b); {c.batchStatus === "draft" || !c.batchStatus ? "added to the journals when they’re approved" : "in the journals"})</span></td><td className={cn(TD, NUM)}>{fmt(c.paymentsVariable)}</td><td className={TD} /></tr>}
                     {c.paymentsFx !== 0 && <tr><td className={cn(TD, "text-body")} colSpan={5}>Exchange {c.paymentsFx > 0 ? "loss" : "gain"} on rent paid in your currency at the bank’s rate instead of the month’s average <span className="text-xs text-subtle">(IAS 21.28; {c.batchStatus === "draft" || !c.batchStatus ? "added to the journals when they’re approved" : "in the journals"})</span></td><td className={cn(TD, NUM)}>{fmt(Math.abs(c.paymentsFx))}</td><td className={TD} /></tr>}
                   </tfoot>
                 </table>
@@ -194,6 +201,7 @@ export function LeaseClose({ period: asked }: { period?: string }) {
 
       <JournalHistory current={key} onOpen={setPicked} />
 
+      {resolving && <ResolveDialog it={resolving} onClose={() => setResolving(null)} onSave={(b) => resolve.mutate({ pid: resolving.pid, ...b }, { onSuccess: () => { toast(`${resolving.reference} resolved`); setResolving(null); }, onError: (er) => toast(errText(er)) })} saving={resolve.isPending} />}
       <Modal open={postOpen} onOpenChange={setPostOpen} title={`Post ${c.batchCode}`} description="Enter the document reference from your ERP. You’ll confirm it’s you next.">
         <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); if (erpRef.trim()) doPost(); }}>
           <Field label="ERP reference"><Input autoFocus maxLength={100} value={erpRef} onChange={(e) => setErpRef(e.target.value)} placeholder="e.g. SAP 5100004412" className="font-mono" /></Field>
@@ -213,6 +221,38 @@ export function LeaseClose({ period: asked }: { period?: string }) {
         </form>
       </Modal>
     </div>
+  );
+}
+
+const RESOLVE_HELP: Record<string, string> = {
+  accrue: "The rent stays owed in payables until it is paid.",
+  event: "Something in the lease changed. Record the change on the lease too, so the schedule follows it.",
+  not_lease: "This payment is left out of the lease figures.",
+  variable: "Rent that depends on sales or use (IFRS 16.27). The part above the scheduled rent is an expense of this month, not part of the lease liability, and it is reported as variable lease payments (53(e)).",
+};
+
+/** A resolution other than "accept": a note for the audit trail and, for variable rent with no lease, the lease it is for. */
+function ResolveDialog({ it, onClose, onSave, saving }: { it: { reference: string; resolution: Resolution; leaseCode: string | null; vendor: string }; onClose: () => void; onSave: (b: { resolution: Resolution; note: string; leaseId?: string }) => void; saving: boolean }) {
+  const [note, setNote] = useState("");
+  const [leaseId, setLeaseId] = useState("");
+  const pickLease = it.resolution === "variable" && !it.leaseCode;
+  const leases = useRegister({ view: "active", pageSize: 500 }, pickLease).data?.raw ?? [];
+  const label = RESOLUTIONS.find(([v]) => v === it.resolution)?.[1] ?? it.resolution;
+  return (
+    <Modal open onOpenChange={(o) => { if (!o) onClose(); }} title={`${label}: ${it.reference}`} description={RESOLVE_HELP[it.resolution]}>
+      <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); if (note.trim()) onSave({ resolution: it.resolution, note: note.trim(), ...(pickLease && leaseId ? { leaseId } : {}) }); }}>
+        {pickLease && (
+          <Field label="Lease" hint={`Leave it to Komputy to find the lease from the landlord (${it.vendor}) when only one lease is with them.`}>
+            <Select value={leaseId} onChange={(e) => setLeaseId(e.target.value)}>
+              <option value="">Find it from the landlord</option>
+              {leases.map((l) => <option key={l.id} value={l.id}>{l.code} · {l.name}{l.counterparty ? ` · ${l.counterparty}` : ""}</option>)}
+            </Select>
+          </Field>
+        )}
+        <Field label="Note" hint="Goes to the audit trail."><Textarea autoFocus rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+        <Button type="submit" variant="primary" loading={saving} disabled={!note.trim()} className="justify-center">Resolve payment</Button>
+      </form>
+    </Modal>
   );
 }
 

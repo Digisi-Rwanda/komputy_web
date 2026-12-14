@@ -86,7 +86,7 @@ export function RunMonth({ c, onPost, onLock, onGenerating }: { c: CloseView; on
     body = <p className="flex items-center gap-2 text-ok"><CheckCircle2 aria-hidden className="size-4" />{c.long} is locked. Later changes post as catch-ups next month.</p>;
   } else if (!c.started) {
     body = <><p>Komputy checks the leases, rates and changes dated in {c.long}, produces the journals and matches your payments. It stops only when something needs you.</p><div className="mt-3">{runButton()}</div></>;
-  } else if (!sid) {
+  } else if (!sid || (sid === "post" && c.batchStatus === "posted")) { // the post step is done at lock: once posted, locking is what is left
     body = <><p>Every step is done and the journals are posted. Lock {c.long} so later changes post as catch-ups.</p><Button variant="primary" className="mt-3" onClick={onLock}><Lock aria-hidden className="size-3.5" />Lock {c.long}</Button></>;
   } else if (sid === "matching" && is.errors.length) {
     body = (

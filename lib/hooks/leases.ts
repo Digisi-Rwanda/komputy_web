@@ -45,8 +45,8 @@ export function useLeasesOverview() {
 }
 
 /* ---------- register ---------- */
-export const useRegister = (f: RegisterFilter) =>
-  useQuery({ queryKey: [...qk.leases.register, "list", f], queryFn: () => api.get<RegisterList>(`${R}?${qs(f)}`), placeholderData: keepPreviousData, select: (d) => ({ ...toRegister(d), raw: d.items }) });
+export const useRegister = (f: RegisterFilter, enabled = true) =>
+  useQuery({ queryKey: [...qk.leases.register, "list", f], queryFn: () => api.get<RegisterList>(`${R}?${qs(f)}`), placeholderData: keepPreviousData, select: (d) => ({ ...toRegister(d), raw: d.items }), enabled });
 /** The whole filtered register (no page), for CSV export. */
 export const fetchRegister = (f: RegisterFilter) => api.get<RegisterList>(`${R}?${qs({ ...f, page: undefined, pageSize: 500 })}`);
 export const useSavedViews = () => useQuery({ queryKey: qk.leases.views, queryFn: () => api.get<SavedView[]>(`${R}/views`) });
@@ -134,7 +134,7 @@ export type RunResult = { state: "generating" | "warning" | "blocked" | "payment
 export const useRunClose = (period: string) => useWrite(() => api.post<RunResult>(`/api/leases/close/${period}/run`, {}));
 export const useUploadPayments = (period: string) => useWrite((csv: string) => api.post<{ matched: number; unmatched: number }>(`/api/leases/close/${period}/payments`, { csv }));
 export const useResolvePayment = (period: string) =>
-  useWrite(({ pid, ...b }: { pid: string; resolution: "accrue" | "event" | "not_lease" | "accepted"; note?: string }) => api.patch(`/api/leases/close/${period}/payments/${pid}`, b));
+  useWrite(({ pid, ...b }: { pid: string; resolution: "accrue" | "event" | "not_lease" | "accepted" | "variable"; note?: string; leaseId?: string }) => api.patch(`/api/leases/close/${period}/payments/${pid}`, b));
 export const generated = (period: string) => waitForEvent((e) => e.type === "leases.close.generated" && (!e.data.period || e.data.period === period), 180_000);
 
 /* ---------- journals ---------- */

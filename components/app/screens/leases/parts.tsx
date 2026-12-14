@@ -14,7 +14,7 @@ const ACCOUNTS: Record<string, string> = {
   depreciation_expense: "Depreciation expense", cash_payable: "Cash / accounts payable", restoration_provision: "Restoration provision", idc_clearing: "One-off lease costs",
   incentive_receivable: "Lease incentive received", modification_gain_loss: "Gain / loss on lease change", lease_expense: "Lease expense",
   slb_asset: "Asset sold (carrying amount)", slb_financing: "Sale and leaseback loan", slb_interest: "Interest on sale and leaseback loan", slb_gain: "Gain / loss on sale and leaseback",
-  fx_gain_loss: "Exchange differences",
+  fx_gain_loss: "Exchange differences", variable_lease_expense: "Variable rent (not in the liability)",
   slb_deferred_gain: "Deferred gain on sale and leaseback", slb_deferred_loss: "Deferred loss on sale and leaseback",
 };
 export const accountLabel = (k: string) => ACCOUNTS[k] ?? k;
