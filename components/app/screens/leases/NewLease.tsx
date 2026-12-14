@@ -37,7 +37,7 @@ const dec = (s: string) => s.replace(/,/g, "").trim() || "0";
 function slbOf(x: unknown) {
   const s = (x && typeof x === "object" ? x : null) as Rec | null, on = !!s && s.isSale != null;
   return {
-    slbOn: on, slbSale: !on || s!.isSale !== false, slbProceeds: on ? str(s!.proceeds) : "", slbFv: on ? str(s!.fairValue) : "",
+    slbOn: on, slbSale: !on || s!.isSale !== false, slbProceeds: on ? str(s!.proceeds).replace(/^0(\.0+)?$/, "") : "", slbFv: on ? str(s!.fairValue).replace(/^0(\.0+)?$/, "") : "", // never 0: a 0 is "not entered yet"
     slbCa: on ? str(s!.carryingAmount) : "", slbRepurchase: on ? str(s!.repurchasePrice).replace(/^0$/, "") : "",
     slbBelowMarket: on && s!.rentBelowMarket === true, slbRate: on ? str(s!.carryingRate).replace(/^0$/, "") : "",
   };
@@ -161,7 +161,9 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const smes = setup?.book?.framework === "SMES";
   const slbSale = smes || f.slbSale;
   const amt = (s: string) => num(s.replace(/,/g, ""));
-  const slbErr = !f.slbOn ? undefined : exempt ? "A sale and leaseback can't be short-term or low value"
+  // an exempt leaseback (IFRS 16.5-6) still needs a rate: what the leaseback is worth decides how much of the gain waits (100(a))
+  const slbNeedsRate = f.slbOn && exempt && slbSale && !smes;
+  const slbErr = !f.slbOn ? undefined : exempt && !slbSale ? "When the transfer isn't a sale there's no leaseback to exempt: answer No to the short or low value question"
     : !(amt(f.slbProceeds) > 0) ? "Enter the sale price"
     : slbSale && !(amt(f.slbFv) > 0) ? "Enter the fair value on the date of sale"
     : slbSale && !(amt(f.slbCa) >= 0 && f.slbCa.trim()) ? "Enter what the asset was in your books for"
@@ -171,7 +173,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
     step === "basics" ? (!f.name.trim() || !f.counterparty.trim() ? "Enter the lease name and the landlord" : !datesOk ? "The end date must be after the start date" : undefined)
     : step === "payments" ? (!(num(f.payment.replace(/,/g, "")) > 0) ? "Enter the rent" : escErr)
     : step === "assessment" ? (lowErr ?? (exempt && !f.rationale.trim() ? "Say why this lease is short or low value" : slbErr))
-    : step === "rate" ? (f.src === "ibr" && noIbr && !exempt ? noIbr : rateErr || reasonErr || evidenceErr ? "Fix the highlighted fields first" : undefined)
+    : step === "rate" ? (f.src === "ibr" && noIbr && (!exempt || slbNeedsRate) ? noIbr : rateErr || reasonErr || evidenceErr ? "Fix the highlighted fields first" : undefined)
     : step === "calculate" ? (!shown?.checksOk ? "Calculate first" : undefined)
     : undefined;
 
@@ -379,7 +381,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
                 <div className="-mx-5"><ScheduleTable rows={rows} pageSize={12} openFirst={false} note={calc?.checksOk ? "All checks passed" : "Checks failed: review the inputs"} /></div>
               </div>
             )
-            : <div className="grid gap-3"><p className="font-ui text-sm text-body">{exempt ? "Exempt leases have no liability or ROU asset; payments are expensed." : "No schedule yet."}</p><Button onClick={() => void runCalc()} loading={busy} className="self-start">Calculate again</Button></div>
+            : <div className="grid gap-3">{slbCalc?.exempt ? <SaleLeaseback s={slbCalc} cur={cur} home={home} kind={f.exemption === "low_value" ? "low value" : "short-term"} /> : <p className="font-ui text-sm text-body">{exempt ? "Exempt leases have no liability or ROU asset; payments are expensed." : "No schedule yet."}</p>}<Button onClick={() => void runCalc()} loading={busy} className="self-start">Calculate again</Button></div>
           )}
           {step === "submit" && (
             <div className="grid gap-4">
@@ -420,8 +422,20 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
 
 /** The result in sentences, for people who don't work with IFRS 16 every day. */
 /** What a sale and leaseback did, in words, from the engine's segment 0. */
-function SaleLeaseback({ s, cur, home }: { s: Rec; cur: string; home: string }) {
+function SaleLeaseback({ s, cur, home, kind }: { s: Rec; cur: string; home: string; kind?: string }) {
   const n = (k: string) => num(str(s[k]) || "0"), m = (k: string) => `${cur} ${fmt(Math.abs(n(k)))}`;
+  const booksAt = str(s.carryingFunctional) && home && home !== cur ? <>{home} {fmt(n("carryingFunctional"))} ({m("carryingAmount")} at {str(s.carryingRate)} {home} for one {cur} on the date of sale)</> : m("carryingAmount");
+  if (s.exempt) return (
+    <div className="grid gap-2 border border-line bg-wash/40 p-4 font-ui text-sm text-ink">
+      <p>You sold the asset for <b>{m("proceeds")}</b>. It was worth {m("fairValue")} and was in your books at {booksAt}.</p>
+      <p>The leaseback is <b>{kind ?? "exempt"}</b>, so there’s no lease liability or right-of-use asset: the rent is an expense, spread evenly over the leaseback (IFRS 16.6).</p>
+      <p>The {n("gain") < 0 ? "loss" : "gain"} you recognise now is <b>{m("gain")}</b>, only on the rights you passed to the buyer (IFRS 16.100(a)).{" "}
+        {n("deferred") > 0 ? <>The other <b>{m("deferred")}</b> relates to the rights you kept: it waits, and reduces the rent expense over the leaseback.</>
+          : n("deferred") < 0 ? <><b>{m("deferred")}</b> relating to the rights you kept{n("prepayment") > 0 ? " and the rent paid in advance" : ""} is added to the rent expense over the leaseback.</> : null}</p>
+      {n("financing") > 0 && <p>The price was {m("financing")} above fair value. That’s a <b>loan from the buyer</b>, repaid out of the rent with interest (IFRS 16.101(b)).</p>}
+      {n("prepayment") > 0 && <p>The price was {m("prepayment")} below fair value. That’s <b>rent paid in advance</b>, expensed with the rent (IFRS 16.101(a)).</p>}
+    </div>
+  );
   if (s.isSale === false) return (
     <div className="grid gap-2 border border-line bg-wash/40 p-4 font-ui text-sm text-ink">
       <p>The buyer doesn’t take control, so this <b>isn’t a sale</b> (IFRS 16.103). The asset stays in your books and the <b>{m("proceeds")}</b> you received is a <b>loan</b>, repaid by the rent and any repurchase price at an effective rate of <b>{(n("rate") * 100).toFixed(2)}%</b>.</p>
@@ -430,7 +444,7 @@ function SaleLeaseback({ s, cur, home }: { s: Rec; cur: string; home: string }) 
   );
   return (
     <div className="grid gap-2 border border-line bg-wash/40 p-4 font-ui text-sm text-ink">
-      <p>You sold the asset for <b>{m("proceeds")}</b>. It was worth {m("fairValue")} and was in your books at {str(s.carryingFunctional) && home && home !== cur ? <>{home} {fmt(n("carryingFunctional"))} ({m("carryingAmount")} at {str(s.carryingRate)} {home} for one {cur} on the date of sale)</> : m("carryingAmount")}.</p>
+      <p>You sold the asset for <b>{m("proceeds")}</b>. It was worth {m("fairValue")} and was in your books at {booksAt}.</p>
       <p>You keep a right-of-use asset of <b>{m("rou")}</b>: the part of the old carrying amount that the leaseback keeps. The {n("gain") < 0 ? "loss" : "gain"} you recognise now is <b>{m("gain")}</b>, only on the rights you passed to the buyer (IFRS 16.100(a)).</p>
       {n("financing") > 0 && <p>The price was {m("financing")} above fair value. That’s a <b>loan from the buyer</b>, repaid out of the rent: part of each payment repays it with interest instead of reducing the lease (IFRS 16.101(b)).</p>}
       {n("prepayment") > 0 && <p>The price was {m("prepayment")} below fair value. That’s <b>rent paid in advance</b>, so it’s part of the right-of-use asset (IFRS 16.101(a)).</p>}
