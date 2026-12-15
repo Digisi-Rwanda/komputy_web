@@ -16,7 +16,7 @@ import { dateLabel, num, toRows, type EventKind } from "@/lib/app/adapters/lease
 import { docUrl, errText, openUrl, useDeleteDoc, useDuplicateLease, useDuplicates, useLease, useLeaseAudit, useSchedule, useUploadDoc } from "@/lib/hooks/leases";
 import { Cell, Failed, Loading, SectionTitle, fmt, leaseHref, when } from "./parts";
 import { ScheduleTable } from "./Schedule";
-import { EventSheet } from "./EventSheet";
+import { EXPENSED_BODY, EventSheet } from "./EventSheet";
 import { LeaseClassificationCell } from "./Classification";
 import { downloadSchedule } from "./Register";
 
@@ -160,7 +160,7 @@ export function LeaseDetail({ id }: { id: string }) {
               {EVENTS.map((e) => (
                 <li key={e.kind}><button type="button" onClick={() => setEvent(e.kind)} disabled={!l.active} title={l.active ? undefined : "Only active leases take events"} className={cn("flex w-full items-start gap-3 border p-3 text-left hover:border-ink focus-visible:outline-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-50", e.danger ? "border-s3/40" : "border-line-2")}>
                   <e.icon aria-hidden strokeWidth={1.5} className={cn("mt-0.5 size-5 shrink-0", e.danger ? "text-bad" : "text-blue")} />
-                  <span className="flex-1"><span className={cn("block font-mono text-[0.75rem] uppercase", e.danger && "text-bad")}>{e.title}</span><span className="block font-ui text-xs text-body">{e.body}</span></span>
+                  <span className="flex-1"><span className={cn("block font-mono text-[0.75rem] uppercase", e.danger && "text-bad")}>{e.title}</span><span className="block font-ui text-xs text-body">{raw.exempt ? EXPENSED_BODY[e.kind] : e.body}</span></span>
                   <ChevronRight aria-hidden className="size-4 self-center" />
                 </button></li>
               ))}
@@ -181,7 +181,7 @@ export function LeaseDetail({ id }: { id: string }) {
           </Cell>
         </aside>
       </div>
-      <EventSheet key={event ?? "none"} lease={{ id, code: l.code, rev: l.rev, currency: cur }} kind={event} onClose={() => setEvent(null)} />
+      <EventSheet key={event ?? "none"} lease={{ id, code: l.code, rev: l.rev, currency: cur, exempt: raw.exempt }} kind={event} onClose={() => setEvent(null)} />
       <ConfirmModal open={!!delDoc} onOpenChange={(o) => !o && setDelDoc(null)} danger title={`Delete ${delDoc?.name}?`} description="The file is removed from this lease. The audit trail keeps a record." confirmLabel="Delete"
         onConfirm={() => delDoc && del.mutate(delDoc.id, { onSuccess: () => toast(`${delDoc.name} deleted`), onError: (e) => toast(errText(e)) })} />
     </div>

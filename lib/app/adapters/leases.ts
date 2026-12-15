@@ -42,7 +42,9 @@ export type Sublease = { start: string; endDate: string; sublessee: string; amou
   /** Per cent a year, on each anniversary of the sublease. */ escalationPct?: string;
   /** Set when the classification follows from the head lease (a short-term lease, IFRS 16 B58(a)): no choice to offer. */ fixed?: boolean };
 export type SubleasePreview = Sublease & { netInvestment: string; gain: string; rouDerecognised: string };
-export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[]; sublease?: SubleasePreview | null };
+export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[]; sublease?: SubleasePreview | null;
+  /** A lease expensed under the exemption: the expense still to come from the date of the change, before and after it. */
+  expense?: { before: string; after: string; endDate: string } | null };
 export type RateOut = { value: string; source: "curve"; curveVersion: number | null; termYears: number };
 
 export type Period = { key: string; status: string; lockedBy: string | null; lockedAt: string | null; reopenLog: unknown; closeStarted: boolean; batchCode: string | null };

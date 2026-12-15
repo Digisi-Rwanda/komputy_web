@@ -5,7 +5,7 @@ import { Button } from "@/components/app/atoms/Button";
 import { DateField, Field, Input, Select, Textarea } from "@/components/app/atoms/Field";
 import { Sheet } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
-import { num, pctToRatio, type EventIn, type EventKind, type EventPreview } from "@/lib/app/adapters/leases";
+import { dateLabel, num, pctToRatio, type EventIn, type EventKind, type EventPreview } from "@/lib/app/adapters/leases";
 import { errText, reviewersOf, useAddEvent, useLeasesSetup, usePreviewEvent } from "@/lib/hooks/leases";
 import { accountLabel, fmt } from "./parts";
 
@@ -17,13 +17,22 @@ export const EVENT_KINDS: { kind: EventKind; title: string; body: string }[] = [
   { kind: "termination", title: "Lease ended early", body: "You are leaving before the end date. We show any gain or loss before you confirm." },
 ];
 
+/** What each change means on a lease that is expensed (short-term or low-value, IFRS 16.6-7): there is no liability to remeasure. */
+export const EXPENSED_BODY: Record<EventKind, string> = {
+  modification: "The rent changed. What you already expensed stays; the rest is spread evenly over the time left.",
+  term: "You are staying longer or leaving sooner. A short-term lease must still run 12 months or less from the date of the change.",
+  index: "The rent went up or down in line with an index, as the contract allows.",
+  sublease: "You rent all or part of the space on to another tenant and stay on your own lease.",
+  termination: "You are leaving before the end date. The expense stops there, plus any penalty.",
+};
+
 type Seg = Record<string, string | undefined>;
-export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code: string; rev: number; currency: string }; kind: EventKind | null; onClose: () => void }) {
+export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code: string; rev: number; currency: string; exempt?: boolean }; kind: EventKind | null; onClose: () => void }) {
   const [eff, setEff] = useState(""), [amount, setAmount] = useState(""), [end, setEnd] = useState(""), [scope, setScope] = useState(""), [penalty, setPenalty] = useState(""), [rate, setRate] = useState(""), [reason, setReason] = useState("");
   const [who, setWho] = useState(""), [subEnd, setSubEnd] = useState(""), [subRent, setSubRent] = useState(""), [freq, setFreq] = useState("monthly"), [timing, setTiming] = useState("advance"), [share, setShare] = useState("");
   const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState(""), [rise, setRise] = useState("");
   const [preview, setPreview] = useState<EventPreview | null>(null);
-  const [picked, setPicked] = useState("");
+  const [picked, setPicked] = useState(""), [problem, setProblem] = useState("");
   const reviewers = reviewersOf(useLeasesSetup().data);
   const approver = picked || reviewers[0]?.id || "";
   const previewM = usePreviewEvent(lease.id), addM = useAddEvent(lease.id);
@@ -31,7 +40,7 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
   const meta = EVENT_KINDS.find((e) => e.kind === k)!;
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(eff) && reason.trim().length >= 5 && (k !== "term" || !!end) && (k !== "index" || !!amount.trim())
     && (k !== "sublease" || (!!who.trim() && !!subEnd && !!subRent.trim() && (!cls || clsWhy.trim().length >= 5)));
-  const set = (f: (v: string) => void) => (v: string) => { f(v); setPreview(null); };
+  const set = (f: (v: string) => void) => (v: string) => { f(v); setPreview(null); setProblem(""); };
   const body = (): EventIn => ({
     rev: lease.rev, event: k, effectiveDate: eff, reason: reason.trim(),
     ...(amount.trim() && (k === "index" || k === "modification") && { newAmount: amount.replace(/,/g, "").trim() }),
@@ -45,19 +54,19 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
     } }),
   });
   const sub = preview?.sublease ?? null;
-  const close = () => { setPreview(null); onClose(); };
+  const close = () => { setPreview(null); setProblem(""); onClose(); };
   const g = (preview?.segment ?? {}) as Seg;
   const rows: [string, string | undefined, string | undefined][] = [["What you owe", g.liabBefore, g.L0], ["Right-of-use asset", g.rouBefore, g.R0]];
   const other = sub ? (sub.suggested === "finance" ? "operating" : "finance") : null;
 
   return (
-    <Sheet open={!!kind} onOpenChange={(o) => !o && close()} title={`${meta.title} · ${lease.code}`} description={meta.body} width={520}
+    <Sheet open={!!kind} onOpenChange={(o) => !o && close()} title={`${meta.title} · ${lease.code}`} description={lease.exempt ? EXPENSED_BODY[k] : meta.body} width={520}
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button onClick={close}>Cancel</Button>
           {!preview?.ok
             ? <Button variant="primary" loading={previewM.isPending} disabledReason={valid ? undefined : "Fill the effective date, reason (5+ characters) and required fields"}
-                onClick={() => previewM.mutate(body(), { onSuccess: (p) => (p.ok && (p.segment || p.sublease) ? setPreview(p) : toast("The engine couldn’t preview this event. Check the dates and amounts.")), onError: (e) => toast(errText(e)) })}>Preview</Button>
+                onClick={() => previewM.mutate(body(), { onSuccess: (p) => (p.ok && (p.segment || p.sublease || p.expense) ? (setProblem(""), setPreview(p)) : setProblem("The engine couldn’t preview this event. Check the dates and amounts.")), onError: (e) => setProblem(errText(e)) })}>Preview</Button>
             : <Button variant={k === "termination" ? "danger" : "primary"} loading={addM.isPending} disabledReason={approver ? undefined : "No reviewer available"}
                 onClick={() => addM.mutate({ ...body(), approverId: approver }, { onSuccess: () => { toast(`${meta.title} on ${lease.code} sent for approval`); close(); }, onError: (e) => toast(errText(e)) })}>Submit for approval</Button>}
         </div>
@@ -79,13 +88,14 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
         </>}
         {k === "term" && <Field label="New end date *"><DateField value={end} onValueChange={set(setEnd)} /></Field>}
         {(k === "index" || k === "modification") && <Field label={`New rent per payment (${lease.currency})${k === "index" ? " *" : ""}`}><Input inputMode="decimal" value={amount} onChange={(e) => set(setAmount)(e.target.value)} /></Field>}
-        {k === "modification" && <Field label="Space given up (%)" hint="For example 25 if you gave back a quarter of the floor. Leave empty if none"><Input inputMode="decimal" value={scope} onChange={(e) => set(setScope)(e.target.value)} /></Field>}
-        {(k === "term" || k === "modification") && <Field label="New discount rate (% per year)" hint="Leave empty and we use the company rate"><Input inputMode="decimal" value={rate} onChange={(e) => set(setRate)(e.target.value)} /></Field>}
+        {k === "modification" && !lease.exempt && <Field label="Space given up (%)" hint="For example 25 if you gave back a quarter of the floor. Leave empty if none"><Input inputMode="decimal" value={scope} onChange={(e) => set(setScope)(e.target.value)} /></Field>}
+        {(k === "term" || k === "modification") && !lease.exempt && <Field label="New discount rate (% per year)" hint="Leave empty and we use the company rate"><Input inputMode="decimal" value={rate} onChange={(e) => set(setRate)(e.target.value)} /></Field>}
         {k === "termination" && <Field label={`Penalty paid for leaving early (${lease.currency})`}><Input inputMode="decimal" value={penalty} onChange={(e) => set(setPenalty)(e.target.value)} /></Field>}
         <Field label="What happened? *" hint="A short note, e.g. “Addendum signed 3 March”. Shown to the approver"><Textarea rows={3} maxLength={2000} value={reason} onChange={(e) => set(setReason)(e.target.value)} /></Field>
         <Field label="Who approves it?">
           <Select value={approver} onChange={(e) => setPicked(e.target.value)}>{reviewers.length ? reviewers.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.role}</option>) : <option value="">No reviewer available</option>}</Select>
         </Field>
+        {problem && <p role="alert" ref={(el) => el?.scrollIntoView({ block: "nearest" })} className="border border-bad/40 bg-bad/5 p-3 font-ui text-sm text-ink">{problem}</p>}
         {sub && (
           <div aria-live="polite" className="border border-line bg-wash/40 p-4 font-ui text-sm">
             <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">{sub.classification === "finance" ? "Finance sublease" : "Operating sublease"}</p>
@@ -104,7 +114,16 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
           </div>
         )}
         {k === "sublease" && cls && <Field label="Why do you classify it differently? *" hint="Shown to the approver and in the notes"><Textarea rows={2} maxLength={2000} value={clsWhy} onChange={(e) => set(setClsWhy)(e.target.value)} /></Field>}
-        {preview?.ok && k !== "sublease" && (
+        {preview?.ok && preview.expense && (
+          <div aria-live="polite" className="border border-line bg-wash/40 p-4">
+            <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">Effect of this change</p>
+            <dl className="mt-2 font-mono text-sm"><div className="flex justify-between gap-3 py-1.5"><dt className="font-ui">Expense still to come</dt><dd className="tabular-nums">{fmt(num(preview.expense.before))} → {fmt(num(preview.expense.after))}</dd></div></dl>
+            <p className="mt-1 font-ui text-sm text-body">{k === "termination"
+              ? "Booked in the month you leave: rent for the days not used that you already paid, and any penalty."
+              : `Spread evenly from the date of the change to ${dateLabel(preview.expense.endDate)}. Nothing comes onto the balance sheet.`}</p>
+          </div>
+        )}
+        {preview?.ok && k !== "sublease" && !preview.expense && (
           <div aria-live="polite" className="border border-line bg-wash/40 p-4">
             <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">Effect of this change</p>
             <dl className="mt-2 divide-y divide-line font-mono text-sm">
