@@ -34,14 +34,17 @@ export type ScheduleRowDto = { month: string; periodEnd?: string; liabOpening: s
 export type ScheduleDto = { exempt: boolean | null; engineVersion: string | null; computedAt: string | null; monthly: ScheduleRowDto[]; annual: ScheduleRowDto[]; journals: { date: string; memo: string; kind: string; account: string; debit: string; credit: string }[] };
 export type AuditRow = { at: string; actorId: string | null; actor: string; initials: string; action: string; object: string };
 export type Calc = { rev: number; versionId: string; liability: string | null; rou: string | null; checksOk: boolean; computation: Record<string, unknown> | null };
-export type EventKind = "index" | "term" | "modification" | "termination" | "sublease";
+export type EventKind = "index" | "term" | "modification" | "termination" | "sublease" | "sublease_end";
 export type SubleaseIn = { sublessee: string; endDate: string; amount: string; frequency: string; timing: string; share?: string; escalationPct?: string; classification?: "finance" | "operating"; classificationReason?: string };
-export type EventIn = { rev: number; event: EventKind; effectiveDate: string; reason?: string; newAmount?: string; newEndDate?: string; rate?: Record<string, unknown>; scopeDecrease?: string; terminationPenalty?: string; sublease?: SubleaseIn };
+export type EventIn = { rev: number; event: EventKind; effectiveDate: string; reason?: string; newAmount?: string; newEndDate?: string; rate?: Record<string, unknown>; scopeDecrease?: string; terminationPenalty?: string; sublease?: SubleaseIn;
+  /** A sublease that ended early: its place in the lease's list, and what was paid on leaving (negative: paid to the sublessee). */ subleaseEnd?: { index: number; fee: string } };
 /** A sublease as the head lease's terms store it (worker domain/sublease.py). */
 export type Sublease = { start: string; endDate: string; sublessee: string; amount: string; frequency: string; timing: string; share: string; classification: "finance" | "operating"; suggested: string; basis: string; override: string;
   /** Per cent a year, on each anniversary of the sublease. */ escalationPct?: string;
-  /** Set when the classification follows from the head lease (a short-term lease, IFRS 16 B58(a)): no choice to offer. */ fixed?: boolean };
-export type SubleasePreview = Sublease & { netInvestment: string; gain: string; rouDerecognised: string };
+  /** Set when the classification follows from the head lease (a short-term lease, IFRS 16 B58(a)): no choice to offer. */ fixed?: boolean;
+  /** Ended early: the first day the space is back, and what the sublessee paid on leaving (negative: paid to them). */ ended?: string; endFee?: string };
+export type SubleasePreview = Sublease & { netInvestment: string; gain: string; rouDerecognised: string;
+  /** Ending one early: rent earned but not yet received at the end of the month before (negative: received ahead). */ accruedBefore?: string };
 export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[]; sublease?: SubleasePreview | null;
   /** A lease expensed under the exemption: the expense still to come from the date of the change, before and after it. */
   expense?: { before: string; after: string; endDate: string } | null };
@@ -211,7 +214,7 @@ export const toRows = (rows: ScheduleRowDto[]): Row[] =>
 /* ---------- lease detail ---------- */
 export const latestVersion = (d: LeaseDetailDto) => [...d.versions].sort((a, b) => b.n - a.n)[0] as Version | undefined;
 export const approvedVersion = (d: LeaseDetailDto) => [...d.versions].filter((v) => v.status === "approved").sort((a, b) => b.n - a.n)[0] as Version | undefined;
-const EVENT_LABEL: Record<string, string> = { initial: "Lease started", index: "Inflation (CPI) update", term: "Extended or shortened", modification: "Rent or space changed", termination: "Ended early", sublease: "Sublet" };
+const EVENT_LABEL: Record<string, string> = { initial: "Lease started", index: "Inflation (CPI) update", term: "Extended or shortened", modification: "Rent or space changed", termination: "Ended early", sublease: "Sublet", sublease_end: "Sublease ended early" };
 export const eventLabel = (e: string) => EVENT_LABEL[e] ?? e;
 export function toDetail(d: LeaseDetailDto) {
   const v = approvedVersion(d) ?? latestVersion(d), t = (v?.terms ?? {}) as Record<string, unknown>, rule = (t.paymentRule ?? {}) as Record<string, unknown>;

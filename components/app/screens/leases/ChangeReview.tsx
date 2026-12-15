@@ -92,7 +92,7 @@ export function ChangeReview({ code, it, leaseLabel, onClose }: { code: string; 
         <Field label="Type of change *">
           <Select value={kind} disabled={done} onChange={(e) => set("change_kind")(e.target.value)}>
             <option value="">Choose</option>
-            {EVENT_KINDS.map((e) => <option key={e.kind} value={e.kind}>{e.title}</option>)}
+            {EVENT_KINDS.filter((e) => e.kind !== "sublease_end").map((e) => <option key={e.kind} value={e.kind}>{e.title}</option>)}
           </Select>
         </Field>
         <Field label={kind === "termination" ? "Lease ends on *" : "Change takes effect *"} hint={evidence("effective_date")}>

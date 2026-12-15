@@ -42,6 +42,7 @@ export function LeaseDetail({ id }: { id: string }) {
   const dups = useDuplicates(l?.draft ? id : "").data ?? [];
   const [win, setWin] = useState<Win>("term");
   const [event, setEvent] = useState<EventKind | null>(() => KINDS.find((k) => k === sp.get("event")) ?? null);
+  const [ending, setEnding] = useState<{ index: number; sublessee: string; endDate: string } | null>(null);
   const [delDoc, setDelDoc] = useState<{ id: string; name: string } | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -139,9 +140,13 @@ export function LeaseDetail({ id }: { id: string }) {
                   <li key={i} className="grid gap-1 py-2.5">
                     <span className="flex flex-wrap items-center justify-between gap-2">
                       <b>{x.sublessee}</b>
-                      <span className="font-mono text-xs uppercase">{x.classification} sublease</span>
+                      <span className="flex items-center gap-3">
+                        <span className="font-mono text-xs uppercase">{x.ended ? "Ended early" : `${x.classification} sublease`}</span>
+                        {l.active && !x.ended && x.endDate >= new Date().toISOString().slice(0, 10) && <Button size="sm" aria-label={`End the sublease to ${x.sublessee} early`} onClick={() => { setEnding({ index: i, sublessee: x.sublessee, endDate: x.endDate }); setEvent("sublease_end"); }}>End early</Button>}
+                      </span>
                     </span>
                     <span className="text-body">{Number(x.share) < 1 ? `${Math.round(Number(x.share) * 100)}% of the space` : "All of it"}, {dateLabel(x.start)} to {dateLabel(x.endDate)}, {cur} {fmt(num(x.amount))} {FREQ[x.frequency] ?? x.frequency} {x.timing === "advance" ? "in advance" : "in arrears"}{Number(x.escalationPct || 0) > 0 ? `, rising ${x.escalationPct}% a year` : ""}</span>
+                    {x.ended && <span className="text-body">The space came back on {dateLabel(x.ended)}.{num(x.endFee ?? "0") !== 0 && ` ${num(x.endFee!) > 0 ? "They paid you" : "You paid them"} ${cur} ${fmt(Math.abs(num(x.endFee!)))} for leaving early.`}</span>}
                     <span className="text-xs text-subtle">{x.override ? `Komputy suggested ${x.suggested}; classified ${x.classification} because: ${x.override}` : x.basis}</span>
                   </li>
                 ))}
@@ -181,7 +186,7 @@ export function LeaseDetail({ id }: { id: string }) {
           </Cell>
         </aside>
       </div>
-      <EventSheet key={event ?? "none"} lease={{ id, code: l.code, rev: l.rev, currency: cur, exempt: raw.exempt }} kind={event} onClose={() => setEvent(null)} />
+      <EventSheet key={`${event ?? "none"}-${ending?.index ?? ""}`} ending={ending} lease={{ id, code: l.code, rev: l.rev, currency: cur, exempt: raw.exempt }} kind={event} onClose={() => { setEvent(null); setEnding(null); }} />
       <ConfirmModal open={!!delDoc} onOpenChange={(o) => !o && setDelDoc(null)} danger title={`Delete ${delDoc?.name}?`} description="The file is removed from this lease. The audit trail keeps a record." confirmLabel="Delete"
         onConfirm={() => delDoc && del.mutate(delDoc.id, { onSuccess: () => toast(`${delDoc.name} deleted`), onError: (e) => toast(errText(e)) })} />
     </div>
