@@ -125,7 +125,7 @@ export function LeaseDetail({ id }: { id: string }) {
                 tooltip={(p, i) => { const r = s[Math.min(i * every, n - 1)]; return <><div className="font-medium">{p.label}</div><div>Liability {fmtCompact(p.value)}</div><div>Asset {fmtCompact(p.compare ?? 0)}</div><div className="text-subtle">Interest {fmt(r.interest)}</div></>; }} /></div>
               <div className="mt-4 border-t border-line"><ScheduleTable rows={s} pageSize={12} note={l.rate != null ? `Interest uses the effective rate ${(l.rate / 12).toFixed(3)}% per month` : undefined} /></div>
             </Cell>
-          ) : <Cell title="Schedule"><p className="font-ui text-sm text-body">{l.status === "terminated" ? "This lease was terminated; no balances remain." : l.status === "pending" ? "The schedule is calculated once this version is approved." : all.length ? "The term has ended; no balances remain." : "No schedule has been calculated for this lease yet."}</p></Cell>)}
+          ) : <Cell title="Schedule"><p className="font-ui text-sm text-body">{l.status === "terminated" ? "This lease was terminated; no balances remain." : l.status === "pending" ? "The schedule is calculated once this version is approved." : all.length ? "The term has ended; no balances remain." : raw.exempt ? "This lease is expensed under the short-term or low-value exemption, so nothing is owed on the balance sheet and there is no schedule to show." : "No schedule has been calculated for this lease yet."}</p></Cell>)}
           {tab === "summary" && (
             <Cell title="Summary"><dl className="grid gap-x-6 gap-y-3 font-ui text-sm sm:grid-cols-2">
               {[["Landlord", l.counterparty], ["Asset type", l.cls], ["Location", l.location || "-"], ["Start date", l.start], ["End date", l.end], ["Discount rate", l.rate != null ? `${l.rate.toFixed(2)}% (${l.rateSource === "override" ? "own rate" : "company rate"})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}
@@ -141,7 +141,7 @@ export function LeaseDetail({ id }: { id: string }) {
                       <b>{x.sublessee}</b>
                       <span className="font-mono text-xs uppercase">{x.classification} sublease</span>
                     </span>
-                    <span className="text-body">{Number(x.share) < 1 ? `${Math.round(Number(x.share) * 100)}% of the space` : "All of it"}, {dateLabel(x.start)} to {dateLabel(x.endDate)}, {cur} {fmt(num(x.amount))} {FREQ[x.frequency] ?? x.frequency} {x.timing === "advance" ? "in advance" : "in arrears"}</span>
+                    <span className="text-body">{Number(x.share) < 1 ? `${Math.round(Number(x.share) * 100)}% of the space` : "All of it"}, {dateLabel(x.start)} to {dateLabel(x.endDate)}, {cur} {fmt(num(x.amount))} {FREQ[x.frequency] ?? x.frequency} {x.timing === "advance" ? "in advance" : "in arrears"}{Number(x.escalationPct || 0) > 0 ? `, rising ${x.escalationPct}% a year` : ""}</span>
                     <span className="text-xs text-subtle">{x.override ? `Komputy suggested ${x.suggested}; classified ${x.classification} because: ${x.override}` : x.basis}</span>
                   </li>
                 ))}

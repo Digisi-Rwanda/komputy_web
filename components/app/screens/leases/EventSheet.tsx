@@ -21,7 +21,7 @@ type Seg = Record<string, string | undefined>;
 export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code: string; rev: number; currency: string }; kind: EventKind | null; onClose: () => void }) {
   const [eff, setEff] = useState(""), [amount, setAmount] = useState(""), [end, setEnd] = useState(""), [scope, setScope] = useState(""), [penalty, setPenalty] = useState(""), [rate, setRate] = useState(""), [reason, setReason] = useState("");
   const [who, setWho] = useState(""), [subEnd, setSubEnd] = useState(""), [subRent, setSubRent] = useState(""), [freq, setFreq] = useState("monthly"), [timing, setTiming] = useState("advance"), [share, setShare] = useState("");
-  const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState("");
+  const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState(""), [rise, setRise] = useState("");
   const [preview, setPreview] = useState<EventPreview | null>(null);
   const [picked, setPicked] = useState("");
   const reviewers = reviewersOf(useLeasesSetup().data);
@@ -40,7 +40,7 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
     ...(penalty.trim() && k === "termination" && { terminationPenalty: penalty.replace(/,/g, "").trim() }),
     ...(rate.trim() && (k === "term" || k === "modification") && { rate: { value: pctToRatio(rate), source: "override", reason: reason.trim() } }),
     ...(k === "sublease" && { sublease: {
-      sublessee: who.trim(), endDate: subEnd, amount: subRent.replace(/,/g, "").trim(), frequency: freq, timing, share: share.trim() ? pctToRatio(share) : "1",
+      sublessee: who.trim(), endDate: subEnd, amount: subRent.replace(/,/g, "").trim(), frequency: freq, timing, share: share.trim() ? pctToRatio(share) : "1", escalationPct: rise.replace(/[,%\s]/g, "") || "0",
       ...(cls && { classification: cls, classificationReason: clsWhy.trim() }),
     } }),
   });
@@ -57,7 +57,7 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
           <Button onClick={close}>Cancel</Button>
           {!preview?.ok
             ? <Button variant="primary" loading={previewM.isPending} disabledReason={valid ? undefined : "Fill the effective date, reason (5+ characters) and required fields"}
-                onClick={() => previewM.mutate(body(), { onSuccess: (p) => (p.ok && p.segment ? setPreview(p) : toast("The engine couldn’t preview this event. Check the dates and amounts.")), onError: (e) => toast(errText(e)) })}>Preview</Button>
+                onClick={() => previewM.mutate(body(), { onSuccess: (p) => (p.ok && (p.segment || p.sublease) ? setPreview(p) : toast("The engine couldn’t preview this event. Check the dates and amounts.")), onError: (e) => toast(errText(e)) })}>Preview</Button>
             : <Button variant={k === "termination" ? "danger" : "primary"} loading={addM.isPending} disabledReason={approver ? undefined : "No reviewer available"}
                 onClick={() => addM.mutate({ ...body(), approverId: approver }, { onSuccess: () => { toast(`${meta.title} on ${lease.code} sent for approval`); close(); }, onError: (e) => toast(errText(e)) })}>Submit for approval</Button>}
         </div>
@@ -72,7 +72,10 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
             <Field label="They pay"><Select value={freq} onChange={(e) => set(setFreq)(e.target.value)}><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="semiannual">Every six months</option><option value="annual">Yearly</option></Select></Field>
             <Field label="Paid"><Select value={timing} onChange={(e) => set(setTiming)(e.target.value)}><option value="advance">In advance</option><option value="arrears">In arrears</option></Select></Field>
           </div>
-          <Field label="Share of the space sublet (%)" hint="Leave empty if you sublet all of it"><Input inputMode="decimal" value={share} onChange={(e) => set(setShare)(e.target.value)} /></Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Share of the space sublet (%)" hint="Leave empty if you sublet all of it"><Input inputMode="decimal" value={share} onChange={(e) => set(setShare)(e.target.value)} /></Field>
+            <Field label="Their rent rises each year by (%)" hint="Leave empty if it stays the same"><Input inputMode="decimal" value={rise} onChange={(e) => set(setRise)(e.target.value)} /></Field>
+          </div>
         </>}
         {k === "term" && <Field label="New end date *"><DateField value={end} onValueChange={set(setEnd)} /></Field>}
         {(k === "index" || k === "modification") && <Field label={`New rent per payment (${lease.currency})${k === "index" ? " *" : ""}`}><Input inputMode="decimal" value={amount} onChange={(e) => set(setAmount)(e.target.value)} /></Field>}
@@ -89,14 +92,15 @@ export function EventSheet({ lease, kind, onClose }: { lease: { id: string; code
             <p className="mt-1 text-body">{sub.basis}</p>
             <p className="mt-2 text-body">{sub.classification === "finance"
               ? `The space you sublet leaves your books (${fmt(num(sub.rouDerecognised))} of the asset) and what they owe you comes on as a receivable of ${fmt(num(sub.netInvestment))}. You still owe your own landlord as before.`
+              : sub.fixed ? "Your own lease stays expensed as before. Their rent is income, spread evenly over the sublease."
               : "The asset stays on your books and keeps being depreciated. Their rent is income, spread evenly over the sublease."}</p>
             {sub.classification === "finance" && <p className="mt-1">Gain / (loss) now: <b className="font-mono tabular-nums">{fmt(num(sub.gain))}</b></p>}
-            <Field className="mt-3" label="Classify it as">
+            {!sub.fixed && <Field className="mt-3" label="Classify it as">
               <Select value={cls} onChange={(e) => { setCls(e.target.value as typeof cls); setPreview(null); }}>
                 <option value="">{sub.suggested === "finance" ? "Finance" : "Operating"} (Komputy’s view)</option>
                 <option value={other!}>{other === "finance" ? "Finance" : "Operating"} (your judgement)</option>
               </Select>
-            </Field>
+            </Field>}
           </div>
         )}
         {k === "sublease" && cls && <Field label="Why do you classify it differently? *" hint="Shown to the approver and in the notes"><Textarea rows={2} maxLength={2000} value={clsWhy} onChange={(e) => set(setClsWhy)(e.target.value)} /></Field>}

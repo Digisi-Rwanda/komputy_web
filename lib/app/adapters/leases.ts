@@ -35,10 +35,12 @@ export type ScheduleDto = { exempt: boolean | null; engineVersion: string | null
 export type AuditRow = { at: string; actorId: string | null; actor: string; initials: string; action: string; object: string };
 export type Calc = { rev: number; versionId: string; liability: string | null; rou: string | null; checksOk: boolean; computation: Record<string, unknown> | null };
 export type EventKind = "index" | "term" | "modification" | "termination" | "sublease";
-export type SubleaseIn = { sublessee: string; endDate: string; amount: string; frequency: string; timing: string; share?: string; classification?: "finance" | "operating"; classificationReason?: string };
+export type SubleaseIn = { sublessee: string; endDate: string; amount: string; frequency: string; timing: string; share?: string; escalationPct?: string; classification?: "finance" | "operating"; classificationReason?: string };
 export type EventIn = { rev: number; event: EventKind; effectiveDate: string; reason?: string; newAmount?: string; newEndDate?: string; rate?: Record<string, unknown>; scopeDecrease?: string; terminationPenalty?: string; sublease?: SubleaseIn };
 /** A sublease as the head lease's terms store it (worker domain/sublease.py). */
-export type Sublease = { start: string; endDate: string; sublessee: string; amount: string; frequency: string; timing: string; share: string; classification: "finance" | "operating"; suggested: string; basis: string; override: string };
+export type Sublease = { start: string; endDate: string; sublessee: string; amount: string; frequency: string; timing: string; share: string; classification: "finance" | "operating"; suggested: string; basis: string; override: string;
+  /** Per cent a year, on each anniversary of the sublease. */ escalationPct?: string;
+  /** Set when the classification follows from the head lease (a short-term lease, IFRS 16 B58(a)): no choice to offer. */ fixed?: boolean };
 export type SubleasePreview = Sublease & { netInvestment: string; gain: string; rouDerecognised: string };
 export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[]; sublease?: SubleasePreview | null };
 export type RateOut = { value: string; source: "curve"; curveVersion: number | null; termYears: number };
