@@ -6,6 +6,7 @@ import { DateField, Field, Input, Select, Textarea } from "@/components/app/atom
 import { Sheet } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
 import { dateLabel, num, pctToRatio, type EventIn, type EventKind, type EventPreview } from "@/lib/app/adapters/leases";
+import { ApiError } from "@/lib/api/client";
 import { errText, reviewersOf, useAddEvent, useLeasesSetup, usePreviewEvent } from "@/lib/hooks/leases";
 import { accountLabel, fmt } from "./parts";
 
@@ -20,15 +21,15 @@ export const EVENT_KINDS: { kind: EventKind; title: string; body: string }[] = [
 
 /** What each change means on a lease that is expensed (short-term or low-value, IFRS 16.6-7): there is no liability to remeasure. */
 export const EXPENSED_BODY: Record<EventKind, string> = {
-  modification: "The rent changed. What you already expensed stays; the rest is spread evenly over the time left.",
-  term: "You are staying longer or leaving sooner. A short-term lease must still run 12 months or less from the date of the change.",
+  modification: "The rent changed. What you already expensed stays. If a short-term lease then runs more than 12 months, we put it on your balance sheet from that date.",
+  term: "You are staying longer or leaving sooner. If a short-term lease then runs more than 12 months from that date, we put it on your balance sheet and show you the amounts first.",
   index: "The rent went up or down in line with an index, as the contract allows.",
   sublease: "You rent all or part of the space on to another tenant and stay on your own lease.",
   sublease_end: "The tenant you sublet to left before the agreed date. Your own lease goes on.",
   termination: "You are leaving before the end date. The expense stops there, plus any penalty.",
 };
 
-type Seg = Record<string, string | undefined>;
+type Seg = Record<string, string | undefined> & { /** The change puts an expensed lease on the balance sheet (IFRS 16.7). */ moved?: boolean | string };
 export function EventSheet({ lease, kind, ending, onClose }: {
   lease: { id: string; code: string; rev: number; currency: string; exempt?: boolean }; kind: EventKind | null;
   /** The sublease that ended early ("sublease_end"): its place in the lease's list. */ ending?: { index: number; sublessee: string; endDate: string } | null; onClose: () => void;
@@ -36,6 +37,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
   const [eff, setEff] = useState(""), [amount, setAmount] = useState(""), [end, setEnd] = useState(""), [scope, setScope] = useState(""), [penalty, setPenalty] = useState(""), [rate, setRate] = useState(""), [reason, setReason] = useState("");
   const [who, setWho] = useState(""), [subEnd, setSubEnd] = useState(""), [subRent, setSubRent] = useState(""), [freq, setFreq] = useState("monthly"), [timing, setTiming] = useState("advance"), [share, setShare] = useState("");
   const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState(""), [rise, setRise] = useState("");
+  const [moves, setMoves] = useState(false); // an expensed lease that this change puts on the balance sheet: it needs a discount rate
   const [fee, setFee] = useState(""), [feeBy, setFeeBy] = useState<"them" | "us">("them");
   const [preview, setPreview] = useState<EventPreview | null>(null);
   const [picked, setPicked] = useState(""), [problem, setProblem] = useState("");
@@ -54,7 +56,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
     ...(end && k === "term" && { newEndDate: end }),
     ...(scope.trim() && k === "modification" && { scopeDecrease: pctToRatio(scope) }),
     ...(penalty.trim() && k === "termination" && { terminationPenalty: penalty.replace(/,/g, "").trim() }),
-    ...(rate.trim() && (k === "term" || k === "modification") && { rate: { value: pctToRatio(rate), source: "override", reason: reason.trim() } }),
+    ...(rate.trim() && (k === "term" || k === "modification" || moves) && { rate: { value: pctToRatio(rate), source: "override", reason: reason.trim() } }),
     ...(k === "sublease_end" && ending && { subleaseEnd: { index: ending.index, fee: (feeBy === "us" && Number(fee.replace(/[,\s]/g, "")) > 0 ? "-" : "") + (fee.replace(/[,\s]/g, "") || "0") } }),
     ...(k === "sublease" && { sublease: {
       sublessee: who.trim(), endDate: subEnd, amount: subRent.replace(/,/g, "").trim(), frequency: freq, timing, share: share.trim() ? pctToRatio(share) : "1", escalationPct: rise.replace(/[,%\s]/g, "") || "0",
@@ -74,7 +76,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
           <Button onClick={close}>Cancel</Button>
           {!preview?.ok
             ? <Button variant="primary" loading={previewM.isPending} disabledReason={valid ? undefined : "Fill the effective date, reason (5+ characters) and required fields"}
-                onClick={() => previewM.mutate(body(), { onSuccess: (p) => (p.ok && (p.segment || p.sublease || p.expense) ? (setProblem(""), setPreview(p)) : setProblem("The engine couldn’t preview this event. Check the dates and amounts.")), onError: (e) => setProblem(errText(e)) })}>Preview</Button>
+                onClick={() => previewM.mutate(body(), { onSuccess: (p) => (p.ok && (p.segment || p.sublease || p.expense) ? (setProblem(""), setPreview(p), setMoves(!!(p.segment as Seg | null)?.moved || p.sublease?.headRou != null)) : setProblem("The engine couldn’t preview this event. Check the dates and amounts.")), onError: (e) => { setProblem(errText(e)); if (lease.exempt && e instanceof ApiError && e.fields?.rate) setMoves(true); } })}>Preview</Button>
             : <Button variant={k === "termination" ? "danger" : "primary"} loading={addM.isPending} disabledReason={approver ? undefined : "No reviewer available"}
                 onClick={() => addM.mutate({ ...body(), approverId: approver }, { onSuccess: () => { toast(`${meta.title} on ${lease.code} sent for approval`); close(); }, onError: (e) => toast(errText(e)) })}>Submit for approval</Button>}
         </div>
@@ -103,13 +105,19 @@ export function EventSheet({ lease, kind, ending, onClose }: {
         {k === "term" && <Field label="New end date *"><DateField value={end} onValueChange={set(setEnd)} /></Field>}
         {(k === "index" || k === "modification") && <Field label={`New rent per payment (${lease.currency})${k === "index" ? " *" : ""}`}><Input inputMode="decimal" value={amount} onChange={(e) => set(setAmount)(e.target.value)} /></Field>}
         {k === "modification" && !lease.exempt && <Field label="Space given up (%)" hint="For example 25 if you gave back a quarter of the floor. Leave empty if none"><Input inputMode="decimal" value={scope} onChange={(e) => set(setScope)(e.target.value)} /></Field>}
-        {(k === "term" || k === "modification") && !lease.exempt && <Field label="New discount rate (% per year)" hint="Leave empty and we use the company rate"><Input inputMode="decimal" value={rate} onChange={(e) => set(setRate)(e.target.value)} /></Field>}
+        {(moves || ((k === "term" || k === "modification") && !lease.exempt)) && <Field label="New discount rate (% per year)" hint="Leave empty and we use the company rate"><Input inputMode="decimal" value={rate} onChange={(e) => set(setRate)(e.target.value)} /></Field>}
         {k === "termination" && <Field label={`Penalty paid for leaving early (${lease.currency})`}><Input inputMode="decimal" value={penalty} onChange={(e) => set(setPenalty)(e.target.value)} /></Field>}
         <Field label="What happened? *" hint="A short note, e.g. “Addendum signed 3 March”. Shown to the approver"><Textarea rows={3} maxLength={2000} value={reason} onChange={(e) => set(setReason)(e.target.value)} /></Field>
         <Field label="Who approves it?">
           <Select value={approver} onChange={(e) => setPicked(e.target.value)}>{reviewers.length ? reviewers.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.role}</option>) : <option value="">No reviewer available</option>}</Select>
         </Field>
         {problem && <p role="alert" ref={(el) => el?.scrollIntoView({ block: "nearest" })} className="border border-bad/40 bg-bad/5 p-3 font-ui text-sm text-ink">{problem}</p>}
+        {sub?.headRou != null && (
+          <div aria-live="polite" className="border border-line bg-wash/40 p-4 font-ui text-sm">
+            <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">Your own lease goes onto the balance sheet</p>
+            <p className="mt-1 text-body">A lease you sublet can’t stay expensed as low value (IFRS 16 B7). From {dateLabel(eff)} it shows {fmt(num(sub.headLiability))} owed to your landlord and an asset of {fmt(num(sub.headRou))}. What you already expensed stays.</p>
+          </div>
+        )}
         {sub && k === "sublease_end" && (
           <div aria-live="polite" className="border border-line bg-wash/40 p-4 font-ui text-sm">
             <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">Effect of this change</p>
@@ -149,10 +157,13 @@ export function EventSheet({ lease, kind, ending, onClose }: {
         )}
         {preview?.ok && !sub && !preview.expense && (
           <div aria-live="polite" className="border border-line bg-wash/40 p-4">
-            <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">Effect of this change</p>
+            <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">{g.moved ? "This lease goes onto the balance sheet" : "Effect of this change"}</p>
+            {g.moved && <p className="mt-1 font-ui text-sm text-body">It no longer qualifies as a short-term lease, so from {dateLabel(eff)} it counts as a new lease (IFRS 16.7). What you already expensed stays.{num(g.carried) !== 0 && (num(g.carried) > 0
+              ? ` The ${fmt(num(g.carried))} of rent you paid but haven’t expensed yet is part of the asset.`
+              : ` The ${fmt(-num(g.carried))} you expensed but haven’t paid yet comes off the asset.`)} We discounted the rent still to pay at {(num(g.rate) * 100).toFixed(2)}%.</p>}
             <dl className="mt-2 divide-y divide-line font-mono text-sm">
               {rows.map(([l, a, b]) => <div key={l} className="flex justify-between gap-3 py-1.5"><dt className="font-ui">{l}</dt><dd className="tabular-nums">{fmt(a == null ? null : num(a))} → {fmt(b == null ? null : num(b))}</dd></div>)}
-              {g.gainLoss != null && <div className="flex justify-between py-1.5"><dt className="font-ui">Gain / (loss) in profit and loss</dt><dd className="tabular-nums">{fmt(num(g.gainLoss))}</dd></div>}
+              {g.gainLoss != null && !g.moved && <div className="flex justify-between py-1.5"><dt className="font-ui">Gain / (loss) in profit and loss</dt><dd className="tabular-nums">{fmt(num(g.gainLoss))}</dd></div>}
             </dl>
             {preview.journals.length > 0 && (
               <ul className="mt-2 grid gap-0.5 font-mono text-xs text-body">

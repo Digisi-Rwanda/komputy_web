@@ -44,7 +44,8 @@ export type Sublease = { start: string; endDate: string; sublessee: string; amou
   /** Set when the classification follows from the head lease (a short-term lease, IFRS 16 B58(a)): no choice to offer. */ fixed?: boolean;
   /** Ended early: the first day the space is back, and what the sublessee paid on leaving (negative: paid to them). */ ended?: string; endFee?: string };
 export type SubleasePreview = Sublease & { netInvestment: string; gain: string; rouDerecognised: string;
-  /** Ending one early: rent earned but not yet received at the end of the month before (negative: received ahead). */ accruedBefore?: string };
+  /** Ending one early: rent earned but not yet received at the end of the month before (negative: received ahead). */ accruedBefore?: string;
+  /** Set when subletting puts your own low-value lease on the balance sheet (IFRS 16 B7): what you owe and the asset then. */ headLiability?: string; headRou?: string };
 export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[]; sublease?: SubleasePreview | null;
   /** A lease expensed under the exemption: the expense still to come from the date of the change, before and after it. */
   expense?: { before: string; after: string; endDate: string } | null };
