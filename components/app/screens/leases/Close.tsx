@@ -39,7 +39,7 @@ export function JournalTable({ j }: { j: JournalView }) {
 
 const RESOLUTIONS = [["accepted", "Accept as paid"], ["accrue", "Accrue the difference"], ["event", "Record as lease event"], ["not_lease", "Not a lease payment"], ["variable", "Variable rent (expense)"]] as const;
 type Resolution = (typeof RESOLUTIONS)[number][0];
-const MATCH: Record<string, string> = { matched: "Matched", different: "Amount differs", missing: "Missing", unmatched: "Unmatched", extra: "Not scheduled" };
+const MATCH: Record<string, string> = { late: "Not paid yet", matched: "Matched", different: "Amount differs", missing: "Missing", unmatched: "Unmatched", extra: "Not scheduled" };
 
 export function LeaseClose({ period: asked }: { period?: string }) {
   const periods = usePeriods();
