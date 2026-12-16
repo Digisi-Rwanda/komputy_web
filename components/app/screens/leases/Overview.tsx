@@ -9,7 +9,7 @@ import { Banner, KpiCard } from "@/components/app/molecules/Cards";
 import { Segmented } from "@/components/app/molecules/Controls";
 import { Halftone } from "@/components/app/molecules/Halftone";
 import { LineChart, fmtCompact } from "@/components/app/charts";
-import { STEP_LABEL } from "@/lib/app/adapters/leases";
+import { STEP_LABEL, dateLabel } from "@/lib/app/adapters/leases";
 import { useLeasesOverview } from "@/lib/hooks/leases";
 import { Cell, Failed, LeasesHeader, Loading, fmt } from "./parts";
 import { LeaseRegister, type View } from "./Register";
@@ -51,7 +51,7 @@ export function LeasesOverview({ view = "all" }: { view?: View }) {
         <KpiCard icon={Scale} label="What you owe (lease liability)" caption={d.lastLiability != null ? `${cur} ${fmt(d.lastLiability, 0)} last month` : "From the latest calculation"} value={`${cur} ${fmt(d.liability, 0)}`} footer={dl != null ? <Delta value={dl} suffix="vs last month" /> : undefined} />
         <KpiCard icon={Layers} label="Right-of-use assets" caption={d.lastRou != null ? `${cur} ${fmt(d.lastRou, 0)} last month` : "Net of depreciation"} value={`${cur} ${fmt(d.rou, 0)}`} footer={dr != null ? <Delta value={dr} suffix="vs last month" /> : undefined} />
         <KpiCard icon={Clock} label="Active leases" caption={d.limit != null ? `Approved, modified or expiring · of ${d.limit}` : "Approved, modified or expiring"} value={d.active} footer={<span className="inline-flex items-center gap-1.5 bg-s2-wash px-1.5 text-s2-ink"><span aria-hidden className="size-2 bg-s2" />{d.expiring.length} expiring within 12 months</span>} />
-        <KpiCard icon={CalendarDays} label="Payments next 30 days" caption={d.next30 ? `${d.next30.count} lease${d.next30.count === 1 ? "" : "s"}${d.next30.due ? ` · due by ${d.next30.due}` : ""}` : "Not available"} value={`${cur} ${fmt(d.next30?.amount, 0)}`} />
+        <KpiCard icon={CalendarDays} label="Payments next 30 days" caption={d.next30 ? `${d.next30.count} lease${d.next30.count === 1 ? "" : "s"}${d.next30.due ? ` · first due ${dateLabel(d.next30.due)}` : ""}` : "Not available"} value={`${cur} ${fmt(d.next30?.amount, 0)}`} />
       </div>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-[1.6fr_1fr]">
