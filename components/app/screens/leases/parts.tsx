@@ -17,6 +17,7 @@ const ACCOUNTS: Record<string, string> = {
   fx_gain_loss: "Exchange differences", variable_lease_expense: "Variable rent (not in the liability)",
   sublease_receivable: "Net investment in subleases", sublease_accrued: "Sublease rent accrued", sublease_cash: "Cash / receivable: sublease rent",
   sublease_income: "Sublease income", sublease_finance_income: "Finance income on subleases", sublease_gain_loss: "Gain / loss on finance subleases",
+  impairment_loss: "Impairment of leased assets",
   slb_deferred_gain: "Deferred gain on sale and leaseback", slb_deferred_loss: "Deferred loss on sale and leaseback",
 };
 export const accountLabel = (k: string) => ACCOUNTS[k] ?? k;

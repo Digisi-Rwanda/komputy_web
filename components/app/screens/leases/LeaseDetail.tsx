@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ChevronRight, Download, FileText, KeyRound, MoreVertical, Pencil, Calculator, RefreshCw, Trash2, Upload, XCircle } from "lucide-react";
+import { ArrowLeft, ChevronRight, Download, FileText, KeyRound, MoreVertical, Pencil, Calculator, RefreshCw, Trash2, TrendingDown, Upload, XCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/app/atoms/Button";
 import { MonoId } from "@/components/app/atoms/Numbers";
@@ -27,9 +27,10 @@ const EVENTS: { kind: EventKind; icon: typeof Pencil; title: string; body: strin
   { kind: "term", icon: RefreshCw, title: "Extend / shorten", body: "New end date; shows the liability adjustment first." },
   { kind: "index", icon: Calculator, title: "Index change", body: "Payments reset by an index; remeasures the liability." },
   { kind: "sublease", icon: KeyRound, title: "Sublet", body: "Rent all or part of it on to someone else; says whether it's a finance or operating sublease." },
+  { kind: "impairment", icon: TrendingDown, title: "Write down", body: "The asset is worth less to you than its book value, for example an empty shop. Writes it down; what you owe stays." },
   { kind: "termination", icon: XCircle, title: "Terminate", body: "End early; shows the gain or loss before you confirm.", danger: true },
 ];
-const KINDS: EventKind[] = ["modification", "term", "index", "sublease", "termination"];
+const KINDS: EventKind[] = ["modification", "term", "index", "sublease", "impairment", "termination"];
 const FREQ: Record<string, string> = { monthly: "a month", quarterly: "a quarter", semiannual: "every six months", annual: "a year" };
 
 export function LeaseDetail({ id }: { id: string }) {
@@ -168,7 +169,7 @@ export function LeaseDetail({ id }: { id: string }) {
           <Cell>
             <SectionTitle>Events</SectionTitle>
             <ul className="grid gap-2">
-              {EVENTS.map((e) => (
+              {EVENTS.filter((e) => e.kind !== "impairment" || !events.expensed).map((e) => (
                 <li key={e.kind}><button type="button" onClick={() => setEvent(e.kind)} disabled={!l.active} title={l.active ? undefined : "Only active leases take events"} className={cn("flex w-full items-start gap-3 border p-3 text-left hover:border-ink focus-visible:outline-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-50", e.danger ? "border-s3/40" : "border-line-2")}>
                   <e.icon aria-hidden strokeWidth={1.5} className={cn("mt-0.5 size-5 shrink-0", e.danger ? "text-bad" : "text-blue")} />
                   <span className="flex-1"><span className={cn("block font-mono text-[0.75rem] uppercase", e.danger && "text-bad")}>{e.title}</span><span className="block font-ui text-xs text-body">{events.body(e.kind, e.body)}</span></span>

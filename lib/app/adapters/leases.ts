@@ -30,14 +30,17 @@ export type LeaseDetailDto = {
   location: string; currency: string; ownerId: string; costCentre: string | null; status: string; exempt: boolean; versions: Version[]; docs: LeaseDoc[];
   wizardStep: number | string | null; createdAt: string | null; updatedAt: string | null; rev: number; verificationFailed?: boolean;
 };
-export type ScheduleRowDto = { month: string; periodEnd?: string; liabOpening: string; interest: string; payments: string; liabClosing: string; depreciation: string; rouOpening?: string; rouClosing: string; hasEvent?: boolean };
+export type ScheduleRowDto = { month: string; periodEnd?: string; liabOpening: string; interest: string; payments: string; liabClosing: string; depreciation: string; rouOpening?: string; rouClosing: string; hasEvent?: boolean; /** Only on a lease whose asset was written down. */ impairment?: string };
 export type ScheduleDto = { exempt: boolean | null; engineVersion: string | null; computedAt: string | null; monthly: ScheduleRowDto[]; annual: ScheduleRowDto[]; journals: { date: string; memo: string; kind: string; account: string; debit: string; credit: string }[] };
 export type AuditRow = { at: string; actorId: string | null; actor: string; initials: string; action: string; object: string };
 export type Calc = { rev: number; versionId: string; liability: string | null; rou: string | null; checksOk: boolean; computation: Record<string, unknown> | null };
-export type EventKind = "index" | "term" | "modification" | "termination" | "sublease" | "sublease_end";
+export type EventKind = "index" | "term" | "modification" | "termination" | "sublease" | "sublease_end" | "impairment";
 export type SubleaseIn = { sublessee: string; endDate: string; amount: string; frequency: string; timing: string; share?: string; escalationPct?: string; classification?: "finance" | "operating"; classificationReason?: string };
 export type EventIn = { rev: number; event: EventKind; effectiveDate: string; reason?: string; newAmount?: string; newEndDate?: string; rate?: Record<string, unknown>; scopeDecrease?: string; terminationPenalty?: string; sublease?: SubleaseIn;
-  /** A sublease that ended early: its place in the lease's list, and what was paid on leaving (negative: paid to the sublessee). */ subleaseEnd?: { index: number; fee: string } };
+  /** A sublease that ended early: its place in the lease's list, and what was paid on leaving (negative: paid to the sublessee). */ subleaseEnd?: { index: number; fee: string };
+  /** The leased asset written down (IAS 36), in your currency: what it is worth now, or its loss. */ impairment?: { basis: "worth" | "loss"; amount: string; method?: "use" | "sell" } };
+/** What the worker worked out, in your currency; a negative loss takes back an earlier one, "limited" when it stops at what the asset would have stood at. */
+export type ImpairmentPreview = { before: string; after: string; limited: boolean; currency: string };
 /** A sublease as the head lease's terms store it (worker domain/sublease.py). */
 export type Sublease = { start: string; endDate: string; sublessee: string; amount: string; frequency: string; timing: string; share: string; classification: "finance" | "operating"; suggested: string; basis: string; override: string;
   /** Per cent a year, on each anniversary of the sublease. */ escalationPct?: string;
@@ -48,7 +51,8 @@ export type SubleasePreview = Sublease & { netInvestment: string; gain: string; 
   /** Set when subletting puts your own low-value lease on the balance sheet (IFRS 16 B7): what you owe and the asset then. */ headLiability?: string; headRou?: string };
 export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[]; sublease?: SubleasePreview | null;
   /** A lease expensed under the exemption: the expense still to come from the date of the change, before and after it. */
-  expense?: { before: string; after: string; endDate: string } | null };
+  expense?: { before: string; after: string; endDate: string } | null;
+  impairment?: ImpairmentPreview | null };
 export type RateOut = { value: string; source: "curve"; curveVersion: number | null; termYears: number };
 
 export type Period = { key: string; status: string; lockedBy: string | null; lockedAt: string | null; reopenLog: unknown; closeStarted: boolean; batchCode: string | null };
@@ -210,14 +214,14 @@ export function registerCsv(rows: RegisterRow[]) {
 }
 
 /* ---------- schedule ---------- */
-export type Row = { period: string; opening: number; interest: number; payment: number; closing: number; dep: number; rouOpening: number; rouClosing: number; hasEvent?: boolean };
+export type Row = { period: string; opening: number; interest: number; payment: number; closing: number; dep: number; rouOpening: number; rouClosing: number; hasEvent?: boolean; /** Written off the asset that period (negative: taken back). */ impairment?: number };
 export const toRows = (rows: ScheduleRowDto[]): Row[] =>
-  rows.map((r) => ({ period: dateLabel(r.month.slice(0, 7)), opening: num(r.liabOpening), interest: num(r.interest), payment: num(r.payments), closing: num(r.liabClosing), dep: num(r.depreciation), rouOpening: num(r.rouOpening), rouClosing: num(r.rouClosing), hasEvent: r.hasEvent }));
+  rows.map((r) => ({ period: dateLabel(r.month.slice(0, 7)), opening: num(r.liabOpening), interest: num(r.interest), payment: num(r.payments), closing: num(r.liabClosing), dep: num(r.depreciation), rouOpening: num(r.rouOpening), rouClosing: num(r.rouClosing), hasEvent: r.hasEvent, ...(r.impairment != null && { impairment: num(r.impairment) }) }));
 
 /* ---------- lease detail ---------- */
 export const latestVersion = (d: LeaseDetailDto) => [...d.versions].sort((a, b) => b.n - a.n)[0] as Version | undefined;
 export const approvedVersion = (d: LeaseDetailDto) => [...d.versions].filter((v) => v.status === "approved").sort((a, b) => b.n - a.n)[0] as Version | undefined;
-const EVENT_LABEL: Record<string, string> = { initial: "Lease started", index: "Inflation (CPI) update", term: "Extended or shortened", modification: "Rent or space changed", termination: "Ended early", sublease: "Sublet", sublease_end: "Sublease ended early" };
+const EVENT_LABEL: Record<string, string> = { initial: "Lease started", index: "Inflation (CPI) update", term: "Extended or shortened", modification: "Rent or space changed", termination: "Ended early", sublease: "Sublet", sublease_end: "Sublease ended early", impairment: "Asset written down" };
 export const eventLabel = (e: string) => EVENT_LABEL[e] ?? e;
 /** The rent on a day: the last change that has started by then, or the first rent. A yearly rise in the contract isn't added. */
 export function rentOn(rule: Record<string, unknown>, day: string): number | null {

@@ -13,7 +13,8 @@ export function ScheduleTable({ rows, pageSize = 12, openFirst = true, note }: {
   // row reads 0 + interest − payment = closing and does not add up. Taken from the row itself, so every row reconciles.
   const moved = (r: Row) => { const v = Math.round((r.closing - r.opening - r.interest + r.payment) * 100) / 100; return Math.abs(v) < 0.005 ? 0 : v; };
   const anyMoved = rows.some((r) => moved(r) !== 0);
-  const heads = ["Period", "Opening liability", ...(anyMoved ? ["New or changed"] : []), "Interest", "Payment", "Closing liability", "ROU depreciation", "ROU closing"];
+  const impaired = rows.some((r) => r.impairment);
+  const heads = ["Period", "Opening liability", ...(anyMoved ? ["New or changed"] : []), "Interest", "Payment", "Closing liability", "ROU depreciation", ...(impaired ? ["ROU impairment"] : []), "ROU closing"];
   return (
     <div>
       <div className="overflow-x-auto">
@@ -26,7 +27,7 @@ export function ScheduleTable({ rows, pageSize = 12, openFirst = true, note }: {
               return (
                 <tr key={`${page}-${i}`} className={cn(open && "bg-wash")}>
                   <td className={td}>{r.period}{open && <span className="ml-2 border border-line-blue px-1.5 font-mono text-[0.62rem] text-blue uppercase">Open</span>}</td>
-                  {[r.opening, ...(anyMoved ? [moved(r)] : []), r.interest, r.payment, r.closing, r.dep, r.rouClosing].map((v, j) => <td key={j} className={cn(td, NUM)}>{fmt(v)}</td>)}
+                  {[r.opening, ...(anyMoved ? [moved(r)] : []), r.interest, r.payment, r.closing, r.dep, ...(impaired ? [r.impairment ?? 0] : []), r.rouClosing].map((v, j) => <td key={j} className={cn(td, NUM)}>{fmt(v)}</td>)}
                 </tr>
               );
             })}

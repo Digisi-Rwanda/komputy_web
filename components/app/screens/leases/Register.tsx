@@ -39,7 +39,7 @@ const download = (name: string, text: string) => {
 export async function downloadSchedule(id: string, code: string) {
   const s = await api.get<ScheduleDto | null>(`/api/leases/register/${id}/schedule`);
   if (!s?.monthly.length) return toast(`${code} has no calculated schedule yet`);
-  const cols = ["month", "liabOpening", "interest", "payments", "liabClosing", "depreciation", "rouClosing"] as const;
+  const cols = ["month", "liabOpening", "interest", "payments", "liabClosing", "depreciation", ...(s.monthly.some((r) => r.impairment != null) ? ["impairment" as const] : []), "rouClosing"] as const;
   download(`${code}-schedule.csv`, [cols.join(","), ...s.monthly.map((r) => cols.map((c) => r[c]).join(","))].join("\n"));
 }
 
