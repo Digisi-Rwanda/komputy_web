@@ -57,7 +57,8 @@ export function LeaseDetail({ id }: { id: string }) {
   const all = toRows(sched.data?.monthly ?? []);
   const today = new Date().toISOString().slice(0, 7);
   const firstOpen = (sched.data?.monthly ?? []).findIndex((r) => r.month.slice(0, 7) >= today);
-  const s = firstOpen < 0 ? [] : all.slice(firstOpen);
+  const offOn = events.offOn, off = !!offOn && offOn <= new Date().toISOString().slice(0, 10); // a finance lease until then, an operating lease since
+  const s = firstOpen < 0 || off ? [] : all.slice(firstOpen, offOn ? sched.data!.monthly.filter((r) => r.month.slice(0, 7) <= offOn.slice(0, 7)).length : undefined);
   const n = win === "term" ? s.length : Math.min(s.length, Number(win));
   const every = n > 24 ? 12 : 1; // yearly points over the term, monthly when zoomed in
   const pts = s.slice(0, n).filter((_, i) => i % every === 0 || i === n - 1).map((r) => ({ label: r.period.replace(/ 20/, " "), value: r.closing, compare: r.rouClosing }));
@@ -104,7 +105,7 @@ export function LeaseDetail({ id }: { id: string }) {
             {l.counterparty} · {l.cls} · {l.start} - {l.end}{live && <> · {s.length} months left</>}{rate != null && <> · discount rate {rate.toFixed(2)}% ({rateFrom})</>}{l.approvedAt && <> · approved by {l.approvedBy ?? "-"} {when(l.approvedAt)}</>}
           </p>
         </div>
-        <Button disabled={!live} onClick={() => void downloadSchedule(id, l.code).catch((e) => toast(errText(e)))}>Download schedule <Download aria-hidden className="size-3.5" /></Button>
+        <Button disabled={!live && !off} onClick={() => void downloadSchedule(id, l.code).catch((e) => toast(errText(e)))}>Download schedule <Download aria-hidden className="size-3.5" /></Button>
         <Menu trigger={<button type="button" aria-label="More actions" className="grid size-9 place-items-center border border-line-2 bg-white hover:border-ink focus-visible:outline-2 focus-visible:outline-blue"><MoreVertical aria-hidden className="size-4" /></button>}
           items={[
             { label: "Duplicate as draft", onSelect: () => dup.mutate(raw, { onSuccess: (c) => { toast(`${c.code} created from ${l.code}`); router.push(`/leases/new?id=${c.id}`); }, onError: (e) => toast(errText(e)) }) },
@@ -133,7 +134,7 @@ export function LeaseDetail({ id }: { id: string }) {
                 tooltip={(p, i) => { const r = s[Math.min(i * every, n - 1)]; return <><div className="font-medium">{p.label}</div><div>Liability {fmtCompact(p.value)}</div><div>Asset {fmtCompact(p.compare ?? 0)}</div><div className="text-subtle">Interest {fmt(r.interest)}</div></>; }} /></div>
               <div className="mt-4 border-t border-line"><ScheduleTable rows={s} pageSize={12} note={rate != null ? `Interest is ${(((1 + rate / 100) ** (1 / 12) - 1) * 100).toFixed(3)}% a month, which compounds to ${rate.toFixed(2)}% a year` : undefined} /></div>
             </Cell>
-          ) : <Cell title="Schedule"><p className="font-ui text-sm text-body">{l.status === "terminated" ? "This lease was terminated; no balances remain." : l.status === "pending" ? "The schedule is calculated once this version is approved." : all.length ? "The term has ended; no balances remain." : raw.exempt ? "This lease is expensed under the short-term or low-value exemption, so nothing is owed on the balance sheet and there is no schedule to show." : events.expensed ? "This is an operating lease, so its rent is an expense. Nothing is owed on the balance sheet and there is no schedule to show." : "No schedule has been calculated for this lease yet."}</p></Cell>)}
+          ) : <Cell title="Schedule"><p className="font-ui text-sm text-body">{l.status === "terminated" ? "This lease was terminated; no balances remain." : l.status === "pending" ? "The schedule is calculated once this version is approved." : off ? `This has been an operating lease since ${dateLabel(offOn)}, so its rent is an expense. Nothing is owed on the balance sheet any more. Download schedule has the months until then.` : all.length ? "The term has ended; no balances remain." : raw.exempt ? "This lease is expensed under the short-term or low-value exemption, so nothing is owed on the balance sheet and there is no schedule to show." : events.expensed ? "This is an operating lease, so its rent is an expense. Nothing is owed on the balance sheet and there is no schedule to show." : "No schedule has been calculated for this lease yet."}</p></Cell>)}
           {tab === "summary" && (
             <Cell title="Summary"><dl className="grid gap-x-6 gap-y-3 font-ui text-sm sm:grid-cols-2">
               {[["Landlord", l.counterparty], ["Asset type", l.cls], ["Location", l.location || "-"], ["Start date", l.start], ["End date", l.end], ["Discount rate", rate != null ? `${rate.toFixed(2)}% (${rateFrom})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}

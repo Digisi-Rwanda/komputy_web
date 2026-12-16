@@ -116,7 +116,7 @@ export type InboxDto = { waiting: InboxItem[]; submitted: InboxItem[]; done: Inb
 export type NoteTable = { title?: string; columns: string[]; rows: { label: string; values: string[]; kind?: string }[] };
 /** GET /api/leases/:id/classification (IFRS for SMEs Section 20). */
 export type ClassFacts = { transfersOwnership?: boolean; specialised?: boolean; economicLifeYears?: number | null; fairValue?: string | null; inflationLinked?: boolean;
-  /** An operating lease that is a finance lease from this agreed change (its version number), and the asset's fair value that day (20.8). */ changeFrom?: number | null; changeFairValue?: string | null; /** The last agreed change the reviewer's decision looked at. */ checkedTo?: number | null };
+  /** The agreed change (its version number) from which the lease is of the other class than the decision (20.8); the asset's fair value that day, when it became a finance lease. */ changeFrom?: number | null; changeFairValue?: string | null; /** The last agreed change the reviewer's decision looked at. */ checkedTo?: number | null };
 export type LeaseClassification = {
   framework: string; treatment: string | null;
   applied: { class: string; suggested: string; decided: boolean; reasons: string[]; inflationLinked: boolean;

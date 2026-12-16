@@ -4,10 +4,12 @@ import { Button } from "@/components/app/atoms/Button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/app/atoms/Field";
 import { toast } from "@/components/app/molecules/Toast";
 import { dateLabel, type ClassFacts, type LeaseClassification } from "@/lib/app/adapters/leases";
-import { errText, useClassification, useClassify } from "@/lib/hooks/leases";
+import { classPending, errText, useClassification, useClassify } from "@/lib/hooks/leases";
 import { Cell, when } from "./parts";
 
 const CLASS_LABEL: Record<string, string> = { finance: "Finance lease", operating: "Operating lease" };
+const A_CLASS: Record<string, string> = { finance: "a finance lease", operating: "an operating lease" };
+const other = (cls: string) => (cls === "finance" ? "operating" : "finance");
 const TREATMENT: Record<string, string> = {
   capitalised: "On the balance sheet: an asset and a liability, with interest and depreciation.",
   operating: "Expensed straight-line over the term. Nothing on the balance sheet.",
@@ -27,9 +29,10 @@ export function LeaseClassificationCell({ id }: { id: string }) {
   if (!d || d.framework !== "SMES") return null;
   const a = d.applied;
   const since = a?.changeFrom ? a.changeDate : null;
-  const pending = !!d.decision && (!a || a.class !== d.decision || !a.decided || (a.changeFrom ?? null) !== (d.facts.changeFrom ?? null));
+  const pending = classPending(d);
   // the last change the two sides agreed to since the class was decided: it has to be looked at again (20.8)
   const last = a?.changes?.at(-1), moved = since ? a?.changes?.find((c) => c.n === a.changeFrom) : undefined;
+  const now = since ? other(a!.class) : a?.class ?? "";
   const recheck = last && !since && last.n > (d.facts.checkedTo ?? 0) ? last : undefined;
   return (
     <Cell
@@ -42,20 +45,21 @@ export function LeaseClassificationCell({ id }: { id: string }) {
           {a ? (
             <>
               <p>
-                <b>{since ? `Finance lease since ${dateLabel(since)}` : CLASS_LABEL[a.class] ?? a.class}</b>{" "}
+                <b>{since ? `${CLASS_LABEL[now]} since ${dateLabel(since)}` : CLASS_LABEL[a.class] ?? a.class}</b>{" "}
                 <span className={a.decided ? "text-ok" : "text-ochre"}>{a.decided ? "· confirmed by a reviewer" : "· Komputy's suggestion, not yet confirmed"}</span>
               </p>
               {d.treatment && TREATMENT[d.treatment] && <p className="text-body">{TREATMENT[d.treatment]}</p>}
-              {since && <p className="text-body">An operating lease until then. The rent already expensed stays, and what was left to pay went onto the balance sheet that day at {(Number(a.changeRate) * 100).toFixed(2)}%{a.changeAtFairValue ? ", the rate that gives the asset’s fair value (20.9)" : ", your rate for the time left"}.</p>}
+              {since && now === "operating" && <p className="text-body">A finance lease until then. The asset and what you owed came off the balance sheet that day, the difference is a gain or loss, and what was left to pay is expensed over the rest of the term.</p>}
+              {since && now === "finance" && <p className="text-body">An operating lease until then. The rent already expensed stays, and what was left to pay went onto the balance sheet that day at {(Number(a.changeRate) * 100).toFixed(2)}%{a.changeAtFairValue ? ", the rate that gives the asset’s fair value (20.9)" : ", your rate for the time left"}.</p>}
               <ul className="list-disc space-y-1 pl-5 text-body">{(moved ?? a).reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
-              {moved && moved.suggested !== "finance" && <p className="text-xs text-subtle">On what is recorded, Komputy suggested it was still an operating lease; the reviewer decided otherwise.</p>}
+              {moved && moved.suggested !== now && <p className="text-xs text-subtle">On what is recorded, Komputy suggested it was still {A_CLASS[moved.suggested]}; the reviewer decided otherwise.</p>}
               {a.decided && !since && a.suggested !== a.class && <p className="text-xs text-subtle">Komputy suggested {CLASS_LABEL[a.suggested]?.toLowerCase()}; the reviewer decided otherwise.</p>}
             </>
           ) : <p className="text-body">The class appears once the lease is approved and calculated.</p>}
           {recheck && (
             <div className="border border-line bg-wash p-3">
               <p><b>The terms changed on {dateLabel(recheck.from)}. Look at the class again (20.8).</b></p>
-              <p className="mt-1 text-body">From then, Komputy suggests {recheck.suggested === "finance" ? "a finance lease" : "it is still an operating lease"}. {recheck.reasons.join(" ")}</p>
+              <p className="mt-1 text-body">From then, Komputy suggests it is {recheck.suggested === a?.class ? "still " : ""}{A_CLASS[recheck.suggested]}. {recheck.reasons.join(" ")}</p>
               <p className="mt-1 text-xs text-subtle">The books change only if a reviewer decides it. A simple renewal doesn’t need this.</p>
             </div>
           )}
@@ -69,7 +73,8 @@ export function LeaseClassificationCell({ id }: { id: string }) {
 
 function ClassifyForm({ id, d, onDone }: { id: string; d: LeaseClassification; onDone: () => void }) {
   const save = useClassify(id);
-  // "change:3": an operating lease until version 3, a finance lease from then
+  // "change:3": the class it had at the start until version 3, the other one from then
+  const start = (d.facts?.changeFrom ? d.decision : d.applied?.class) ?? "operating";
   const [decision, setDecision] = useState<string>(d.facts?.changeFrom ? `change:${d.facts.changeFrom}` : d.decision ?? "");
   const [fvThen, setFvThen] = useState(d.facts?.changeFairValue ?? "");
   const changes = d.applied?.changes ?? [];
@@ -85,11 +90,11 @@ function ClassifyForm({ id, d, onDone }: { id: string; d: LeaseClassification; o
     if (lifeN !== null && !(lifeN > 0)) return toast("Economic life must be a number of years above zero.");
     const fvS = fv.replace(/,/g, "").trim();
     if (fvS && !/^\d+(\.\d+)?$/.test(fvS)) return toast("Fair value must be an amount, for example 25000000.");
-    const thenS = change ? fvThen.replace(/,/g, "").trim() : "";
+    const thenS = change && start === "operating" ? fvThen.replace(/,/g, "").trim() : "";
     if (thenS && !/^\d+(\.\d+)?$/.test(thenS)) return toast("Fair value must be an amount, for example 25000000.");
     save.mutate(
       {
-        decision: change ? "operating" : (decision as "finance" | "operating" | "") || null, rationale,
+        decision: change ? (start as "finance" | "operating") : (decision as "finance" | "operating" | "") || null, rationale,
         facts: { ...f, economicLifeYears: lifeN, fairValue: fvS || null, changeFrom: change?.n ?? null, changeFairValue: thenS || null },
       },
       { onSuccess: () => { toast("Saved. The lease is being recalculated."); onDone(); }, onError: (e) => toast(errText(e)) },
@@ -113,12 +118,15 @@ function ClassifyForm({ id, d, onDone }: { id: string; d: LeaseClassification; o
             <option value="">Follow Komputy&apos;s suggestion</option>
             <option value="finance">Finance lease</option>
             <option value="operating">Operating lease</option>
-            {changes.map((c) => <option key={c.n} value={`change:${c.n}`}>Finance lease since the change on {dateLabel(c.from)}</option>)}
+            {changes.map((c) => <option key={c.n} value={`change:${c.n}`}>{CLASS_LABEL[other(start)]} since the change on {dateLabel(c.from)}</option>)}
           </Select>
         </Field>
         <Field label="Why" hint={decision ? "Required when you decide the class" : "Optional"}><Textarea value={rationale} maxLength={2000} onChange={(e) => setRationale(e.target.value)} /></Field>
       </div>
-      {change && (
+      {change && start === "finance" && (
+        <p className="border border-line bg-wash p-3 text-body">It stays a finance lease until {dateLabel(change.from)}. That day the asset and what you owe come off the balance sheet, the difference is a gain or loss, and the rent still to pay is expensed over the rest of the term. If that month is closed, the difference posts in the next month you close.</p>
+      )}
+      {change && start === "operating" && (
         <div className="space-y-3 border border-line bg-wash p-3">
           <p className="text-body">It stays an operating lease until {dateLabel(change.from)}. From then, what is left to pay goes onto the balance sheet. If that month is closed, the difference posts in the next month you close.</p>
           <Field label={`Fair value of the asset on ${dateLabel(change.from)}`} hint="Optional. If it is lower than the rent still to pay is worth, the lease is recorded at fair value (20.9)"><Input inputMode="decimal" value={fvThen} onChange={(e) => setFvThen(e.target.value)} /></Field>

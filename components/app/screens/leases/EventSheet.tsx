@@ -49,6 +49,7 @@ export function useEventBody(id: string, exempt?: boolean) {
   const smes = c?.framework === "SMES", operating = smes && c?.treatment ? c.treatment.startsWith("operating") : !!exempt;
   return {
     smes, /** The rate of a lease that became a finance lease at a change (20.8), in per cent. */ changeRate: smes && c?.applied?.changeRate ? Number(c.applied.changeRate) * 100 : null,
+    /** The day a finance lease became an operating lease (20.8): nothing is owed on the balance sheet from then. */ offOn: smes && c?.applied?.class === "finance" && c.applied.changeFrom ? c.applied.changeDate ?? null : null,
     expensed: smes ? operating : !!exempt, asPaid: c?.treatment === "operating_as_paid",
     body: (k: EventKind, normal: string) => smes ? (operating ? SMES_OPERATING_BODY[k] : SMES_FINANCE_BODY[k] ?? normal) : exempt ? EXPENSED_BODY[k] : normal,
   };

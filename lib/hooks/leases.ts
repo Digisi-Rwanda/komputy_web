@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 // Leases hooks: one query per endpoint, every write invalidates qk.leases.all (realtime does the same on leases.* events).
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError, withStepUp } from "@/lib/api/client";
@@ -80,10 +81,21 @@ export const useLease = (id: string) => {
   return { ...q, view: q.data ? toDetail(q.data) : undefined };
 };
 /** IFRS for SMEs: polls briefly after a decision until the recalculated books carry it. */
-export const useClassification = (id: string) => useQuery({
-  queryKey: qk.leases.classification(id), queryFn: () => api.get<LeaseClassification>(P(id, "/classification")), enabled: !!id,
-  refetchInterval: (q) => { const d = q.state.data; return d && d.framework === "SMES" && d.decision && (!d.applied || d.applied.class !== d.decision || !d.applied.decided || (d.applied.changeFrom ?? null) !== (d.facts.changeFrom ?? null)) ? 3000 : false; },
-});
+export const classPending = (d?: LeaseClassification) => !!d && d.framework === "SMES" && !!d.decision
+  && (!d.applied || d.applied.class !== d.decision || !d.applied.decided || (d.applied.changeFrom ?? null) !== (d.facts.changeFrom ?? null));
+export const useClassification = (id: string) => {
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: qk.leases.classification(id), queryFn: () => api.get<LeaseClassification>(P(id, "/classification")), enabled: !!id,
+    refetchInterval: (s) => (classPending(s.state.data) ? 3000 : false),
+  });
+  const pending = classPending(q.data), was = useRef(false);
+  useEffect(() => {
+    if (was.current && !pending) void qc.invalidateQueries({ queryKey: qk.leases.all }); // the books carry the decision: show the new schedule
+    was.current = pending;
+  }, [pending, qc]);
+  return q;
+};
 export const useClassify = (id: string) => useWrite((b: { decision: "finance" | "operating" | null; rationale: string; facts: ClassFacts }) => api.put<{ ok: true }>(P(id, "/classification"), b));
 export const useSchedule = (id: string, enabled = true) => useQuery({ queryKey: qk.leases.schedule(id), queryFn: () => api.get<ScheduleDto | null>(P(id, "/schedule")), enabled: !!id && enabled });
 export const useLeaseAudit = (id: string, enabled = true) => useQuery({ queryKey: qk.leases.audit(id), queryFn: () => api.get<AuditRow[]>(P(id, "/audit")), enabled: !!id && enabled });
