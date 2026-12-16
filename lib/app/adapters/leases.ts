@@ -217,6 +217,12 @@ export const latestVersion = (d: LeaseDetailDto) => [...d.versions].sort((a, b) 
 export const approvedVersion = (d: LeaseDetailDto) => [...d.versions].filter((v) => v.status === "approved").sort((a, b) => b.n - a.n)[0] as Version | undefined;
 const EVENT_LABEL: Record<string, string> = { initial: "Lease started", index: "Inflation (CPI) update", term: "Extended or shortened", modification: "Rent or space changed", termination: "Ended early", sublease: "Sublet", sublease_end: "Sublease ended early" };
 export const eventLabel = (e: string) => EVENT_LABEL[e] ?? e;
+/** The rent on a day: the last change that has started by then, or the first rent. A yearly rise in the contract isn't added. */
+export function rentOn(rule: Record<string, unknown>, day: string): number | null {
+  const steps = ((rule.amountSteps ?? []) as { from: string; amount: string }[]).filter((s) => s.from <= day).sort((a, b) => a.from.localeCompare(b.from));
+  const amount = steps.at(-1)?.amount ?? rule.amount;
+  return amount == null ? null : num(String(amount));
+}
 export function toDetail(d: LeaseDetailDto) {
   const v = approvedVersion(d) ?? latestVersion(d), t = (v?.terms ?? {}) as Record<string, unknown>, rule = (t.paymentRule ?? {}) as Record<string, unknown>;
   return {
@@ -224,7 +230,7 @@ export function toDetail(d: LeaseDetailDto) {
     status: toStatus(d.status), rawStatus: d.status, active: ACTIVE.includes(d.status as DtoStatus), draft: d.status === "draft",
     startIso: (t.commencementDate as string) || null, endIso: (t.endDate as string) || null,
     start: dateLabel(t.commencementDate as string), end: dateLabel(t.endDate as string), rate: pct(v?.rate?.value), rateSource: v?.rate?.source ?? null,
-    payment: rule.amount == null ? null : num(String(rule.amount)), frequency: (rule.frequency as string) ?? null, timing: (rule.timing as string) ?? null,
+    payment: rentOn(rule, new Date().toISOString().slice(0, 10)), frequency: (rule.frequency as string) ?? null, timing: (rule.timing as string) ?? null,
     liability: v?.calculated?.liability == null ? null : num(v.calculated.liability), rou: v?.calculated?.rou == null ? null : num(v.calculated.rou),
     version: v?.n ?? 1, approvedAt: v?.decidedAt ?? null, approvedBy: v?.decidedBy?.name ?? null,
     versions: [...d.versions].sort((a, b) => a.n - b.n).map((x) => ({ id: x.id, n: x.n, label: eventLabel(x.event), status: toStatus(x.status === "in_review" ? "submitted" : x.status), at: x.decidedAt ?? x.submittedAt ?? x.createdAt, effective: x.effectiveDate, reason: x.reason })),

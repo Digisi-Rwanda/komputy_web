@@ -1,7 +1,7 @@
 // self-check: node --experimental-strip-types lib/app/adapters/leases.test.ts
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
-import { composeOverview, currentPeriod, dateLabel, fromDashboard, toClose, pct, pctToRatio, registerCsv, toDetail, toLease, toRegister, toRows } from "./leases.ts";
+import { composeOverview, currentPeriod, dateLabel, fromDashboard, toClose, pct, pctToRatio, registerCsv, rentOn, toDetail, toLease, toRegister, toRows } from "./leases.ts";
 const rec = (f: string) => JSON.parse(readFileSync(new URL(`../../../contracts/recorded/${f}`, import.meta.url), "utf8")).data;
 
 const reg = rec("leases.register.json");
@@ -46,4 +46,8 @@ assert.equal(toClose(cl).paymentsTotal, 3700.3, "payments total comes from the s
 
 assert.equal(pctToRatio("9.5"), "0.095"); assert.equal(pctToRatio("10"), "0.10"); assert.equal(pct("0.095"), 9.5);
 assert.equal(dateLabel("2026-10"), "Oct 2026"); assert.equal(dateLabel(null), "-");
+// the rent in force on a day, after changes
+const rule = { amount: "1000", amountSteps: [{ from: "2027-01-01", amount: "1300" }, { from: "2026-07-01", amount: "1200" }] };
+assert.deepEqual(["2026-06-30", "2026-07-01", "2027-05-01"].map((d) => rentOn(rule, d)), [1000, 1200, 1300]);
+assert.equal(rentOn({ amount: "1000" }, "2026-01-01"), 1000); assert.equal(rentOn({}, "2026-01-01"), null);
 console.log("leases adapter ok");

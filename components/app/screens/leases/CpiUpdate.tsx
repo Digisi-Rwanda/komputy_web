@@ -1,6 +1,7 @@
 "use client";
 // Inflation (CPI) update for many leases in one go: one date, the new index value (or a percentage), the new rent per lease
-// worked out and editable, then each lease is remeasured at its original rate and sent to one reviewer.
+// worked out and editable, then each lease goes to one reviewer. On the balance sheet it is remeasured at its original rate;
+// an expensed lease only changes its expense.
 import { useMemo, useState } from "react";
 import { Button } from "@/components/app/atoms/Button";
 import { Checkbox, DateField, Field, Input, Select, Textarea } from "@/components/app/atoms/Field";
@@ -61,7 +62,7 @@ export function CpiUpdate({ open, onClose }: { open: boolean; onClose: () => voi
 
   return (
     <Modal open={open} onOpenChange={(o) => !o && !send.isPending && onClose()} width={980} title="Inflation (CPI) update"
-      description="Give the date and the new index value (or the inflation %). We work out each lease’s new rent; check it, then send them all for approval. Each lease is remeasured at its original discount rate.">
+      description="Give the date and the new index value (or the inflation %). We work out each lease’s new rent; check it, then send them all for approval. Leases on your balance sheet keep their original discount rate; for expensed leases only the expense changes.">
       {q.isLoading ? <p className="font-ui text-sm text-body">Loading leases…</p> : !all.length ? <p className="font-ui text-sm text-body">There are no active leases to update.</p> : <>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="New rents apply from *"><DateField value={eff} onValueChange={setEff} /></Field>

@@ -7,7 +7,7 @@ import { Sheet } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
 import { dateLabel, num, pctToRatio, type EventIn, type EventKind, type EventPreview } from "@/lib/app/adapters/leases";
 import { ApiError } from "@/lib/api/client";
-import { errText, reviewersOf, useAddEvent, useLeasesSetup, usePreviewEvent } from "@/lib/hooks/leases";
+import { errText, reviewersOf, useAddEvent, useClassification, useLeasesSetup, usePreviewEvent } from "@/lib/hooks/leases";
 import { accountLabel, fmt } from "./parts";
 
 export const EVENT_KINDS: { kind: EventKind; title: string; body: string }[] = [
@@ -29,6 +29,28 @@ export const EXPENSED_BODY: Record<EventKind, string> = {
   termination: "You are leaving before the end date. The expense stops there, plus any penalty.",
 };
 
+/** IFRS for SMEs Section 20, an operating lease: only the expense changes, and there is no 12-month limit. */
+const SMES_OPERATING_BODY: Record<EventKind, string> = {
+  ...EXPENSED_BODY,
+  modification: "The rent changed. What you already expensed stays, and the rest is worked out from the date of the change.",
+  term: "You are staying longer or leaving sooner. What you already expensed stays, and the rest is worked out to the new end date.",
+};
+/** A finance lease under Section 20: an index rise is an expense as it is paid (20.11), not part of what you owe. */
+const SMES_FINANCE_BODY: Partial<Record<EventKind, string>> = {
+  index: "The rent went up or down in line with an index, as the contract allows. What you owe stays the same; the difference is an expense as you pay it.",
+  sublease: "You rent all or part of the space on to another tenant and stay on your own lease. Their rent is income.",
+};
+
+/** What each change means for this lease: it depends on the framework and on whether the lease is on the balance sheet. */
+export function useEventBody(id: string, exempt?: boolean) {
+  const c = useClassification(id).data;
+  const smes = c?.framework === "SMES", operating = !!exempt || !!c?.treatment?.startsWith("operating");
+  return {
+    smes, expensed: smes ? operating : !!exempt, asPaid: c?.treatment === "operating_as_paid",
+    body: (k: EventKind, normal: string) => smes ? (operating ? SMES_OPERATING_BODY[k] : SMES_FINANCE_BODY[k] ?? normal) : exempt ? EXPENSED_BODY[k] : normal,
+  };
+}
+
 type Seg = Record<string, string | undefined> & { /** The change puts an expensed lease on the balance sheet (IFRS 16.7). */ moved?: boolean | string };
 export function EventSheet({ lease, kind, ending, onClose }: {
   lease: { id: string; code: string; rev: number; currency: string; exempt?: boolean }; kind: EventKind | null;
@@ -44,6 +66,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
   const reviewers = reviewersOf(useLeasesSetup().data);
   const approver = picked || reviewers[0]?.id || "";
   const previewM = usePreviewEvent(lease.id), addM = useAddEvent(lease.id);
+  const { smes, expensed, asPaid, body: bodyOf } = useEventBody(lease.id, lease.exempt);
   const k = kind ?? "modification";
   const meta = EVENT_KINDS.find((e) => e.kind === k)!;
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(eff) && reason.trim().length >= 5 && (k !== "term" || !!end) && (k !== "index" || !!amount.trim())
@@ -70,7 +93,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
   const other = sub && k === "sublease" ? (sub.suggested === "finance" ? "operating" : "finance") : null;
 
   return (
-    <Sheet open={!!kind} onOpenChange={(o) => !o && close()} title={`${meta.title} · ${k === "sublease_end" && ending ? ending.sublessee : lease.code}`} description={lease.exempt ? EXPENSED_BODY[k] : meta.body} width={520}
+    <Sheet open={!!kind} onOpenChange={(o) => !o && close()} title={`${meta.title} · ${k === "sublease_end" && ending ? ending.sublessee : lease.code}`} description={bodyOf(k, meta.body)} width={520}
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button onClick={close}>Cancel</Button>
@@ -104,8 +127,8 @@ export function EventSheet({ lease, kind, ending, onClose }: {
         )}
         {k === "term" && <Field label="New end date *"><DateField value={end} onValueChange={set(setEnd)} /></Field>}
         {(k === "index" || k === "modification") && <Field label={`New rent per payment (${lease.currency})${k === "index" ? " *" : ""}`}><Input inputMode="decimal" value={amount} onChange={(e) => set(setAmount)(e.target.value)} /></Field>}
-        {k === "modification" && !lease.exempt && <Field label="Space given up (%)" hint="For example 25 if you gave back a quarter of the floor. Leave empty if none"><Input inputMode="decimal" value={scope} onChange={(e) => set(setScope)(e.target.value)} /></Field>}
-        {(moves || ((k === "term" || k === "modification") && !lease.exempt)) && <Field label="New discount rate (% per year)" hint="Leave empty and we use the company rate"><Input inputMode="decimal" value={rate} onChange={(e) => set(setRate)(e.target.value)} /></Field>}
+        {k === "modification" && !expensed && <Field label="Space given up (%)" hint="For example 25 if you gave back a quarter of the floor. Leave empty if none"><Input inputMode="decimal" value={scope} onChange={(e) => set(setScope)(e.target.value)} /></Field>}
+        {(moves || ((k === "term" || k === "modification") && !expensed)) && <Field label="New discount rate (% per year)" hint="Leave empty and we use the company rate"><Input inputMode="decimal" value={rate} onChange={(e) => set(setRate)(e.target.value)} /></Field>}
         {k === "termination" && <Field label={`Penalty paid for leaving early (${lease.currency})`}><Input inputMode="decimal" value={penalty} onChange={(e) => set(setPenalty)(e.target.value)} /></Field>}
         <Field label="What happened? *" hint="A short note, e.g. “Addendum signed 3 March”. Shown to the approver"><Textarea rows={3} maxLength={2000} value={reason} onChange={(e) => set(setReason)(e.target.value)} /></Field>
         <Field label="Who approves it?">
@@ -134,7 +157,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
             <p className="mt-1 text-body">{sub.basis}</p>
             <p className="mt-2 text-body">{sub.classification === "finance"
               ? `The space you sublet leaves your books (${fmt(num(sub.rouDerecognised))} of the asset) and what they owe you comes on as a receivable of ${fmt(num(sub.netInvestment))}. You still owe your own landlord as before.`
-              : sub.fixed ? "Your own lease stays expensed as before. Their rent is income, spread evenly over the sublease."
+              : sub.fixed && expensed ? "Your own lease stays expensed as before. Their rent is income, spread evenly over the sublease."
               : "The asset stays on your books and keeps being depreciated. Their rent is income, spread evenly over the sublease."}</p>
             {sub.classification === "finance" && <p className="mt-1">Gain / (loss) now: <b className="font-mono tabular-nums">{fmt(num(sub.gain))}</b></p>}
             {!sub.fixed && <Field className="mt-3" label="Classify it as">
@@ -152,8 +175,12 @@ export function EventSheet({ lease, kind, ending, onClose }: {
             <dl className="mt-2 font-mono text-sm"><div className="flex justify-between gap-3 py-1.5"><dt className="font-ui">Expense still to come</dt><dd className="tabular-nums">{fmt(num(preview.expense.before))} → {fmt(num(preview.expense.after))}</dd></div></dl>
             <p className="mt-1 font-ui text-sm text-body">{k === "termination"
               ? "Booked in the month you leave: rent for the days not used that you already paid, and any penalty."
+              : asPaid ? `Expensed as the rent falls due, to ${dateLabel(preview.expense.endDate)}. Nothing comes onto the balance sheet.`
               : `Spread evenly from the date of the change to ${dateLabel(preview.expense.endDate)}. Nothing comes onto the balance sheet.`}</p>
           </div>
+        )}
+        {smes && preview?.ok && (k === "term" || k === "modification") && (
+          <p className="font-ui text-sm text-body">New terms mean checking again whether this is a finance or an operating lease (IFRS for SMEs 20.8). Once this is approved, confirm it on the lease’s Summary. Simply renewing doesn’t need it.</p>
         )}
         {preview?.ok && !sub && !preview.expense && (
           <div aria-live="polite" className="border border-line bg-wash/40 p-4">

@@ -16,7 +16,7 @@ import { dateLabel, num, toRows, type EventKind } from "@/lib/app/adapters/lease
 import { docUrl, errText, openUrl, useDeleteDoc, useDuplicateLease, useDuplicates, useLease, useLeaseAudit, useSchedule, useUploadDoc } from "@/lib/hooks/leases";
 import { Cell, Failed, Loading, SectionTitle, fmt, leaseHref, when } from "./parts";
 import { ScheduleTable } from "./Schedule";
-import { EXPENSED_BODY, EventSheet } from "./EventSheet";
+import { EventSheet, useEventBody } from "./EventSheet";
 import { LeaseClassificationCell } from "./Classification";
 import { downloadSchedule } from "./Register";
 
@@ -37,6 +37,7 @@ export function LeaseDetail({ id }: { id: string }) {
   const sp = useSearchParams();
   const { view: l, data: raw, isLoading, error, refetch } = useLease(id);
   const sched = useSchedule(id, !!l && !l.draft);
+  const events = useEventBody(id, raw?.exempt);
   const [tab, setTab] = useState<Tab>("schedule");
   const audit = useLeaseAudit(id, tab === "audit");
   const dups = useDuplicates(l?.draft ? id : "").data ?? [];
@@ -112,7 +113,7 @@ export function LeaseDetail({ id }: { id: string }) {
         items={[{ value: "summary", label: "Summary" }, { value: "schedule", label: "Schedule" }, { value: "versions", label: "Versions", count: l.versions.length }, { value: "documents", label: "Documents", count: l.docs.length }, { value: "audit", label: "Audit" }]} />
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[["What you owe today", inCur(live ? fmt(s[0].opening) : fmt(l.liability))], ["Right-of-use asset today", inCur(live ? fmt(s[0].rouOpening) : fmt(l.rou))], ["Rent", l.payment != null ? <>{inCur(fmt(l.payment))} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
+        {[["What you owe today", inCur(fmt(live ? s[0].opening : events.expensed ? 0 : l.liability))], ["Right-of-use asset today", inCur(fmt(live ? s[0].rouOpening : events.expensed ? 0 : l.rou))], ["Rent", l.payment != null ? <>{inCur(fmt(l.payment))} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
           <div key={String(k)} className="min-w-0 border border-line bg-white p-4"><dt className="font-mono text-[0.7rem] tracking-[0.06em] text-body uppercase">{k}</dt><dd className="mt-1 truncate font-mono text-xl text-ink tabular-nums">{v}</dd></div>
         ))}
       </dl>
@@ -126,7 +127,7 @@ export function LeaseDetail({ id }: { id: string }) {
                 tooltip={(p, i) => { const r = s[Math.min(i * every, n - 1)]; return <><div className="font-medium">{p.label}</div><div>Liability {fmtCompact(p.value)}</div><div>Asset {fmtCompact(p.compare ?? 0)}</div><div className="text-subtle">Interest {fmt(r.interest)}</div></>; }} /></div>
               <div className="mt-4 border-t border-line"><ScheduleTable rows={s} pageSize={12} note={l.rate != null ? `Interest uses the effective rate ${(l.rate / 12).toFixed(3)}% per month` : undefined} /></div>
             </Cell>
-          ) : <Cell title="Schedule"><p className="font-ui text-sm text-body">{l.status === "terminated" ? "This lease was terminated; no balances remain." : l.status === "pending" ? "The schedule is calculated once this version is approved." : all.length ? "The term has ended; no balances remain." : raw.exempt ? "This lease is expensed under the short-term or low-value exemption, so nothing is owed on the balance sheet and there is no schedule to show." : "No schedule has been calculated for this lease yet."}</p></Cell>)}
+          ) : <Cell title="Schedule"><p className="font-ui text-sm text-body">{l.status === "terminated" ? "This lease was terminated; no balances remain." : l.status === "pending" ? "The schedule is calculated once this version is approved." : all.length ? "The term has ended; no balances remain." : raw.exempt ? "This lease is expensed under the short-term or low-value exemption, so nothing is owed on the balance sheet and there is no schedule to show." : events.expensed ? "This is an operating lease, so its rent is an expense. Nothing is owed on the balance sheet and there is no schedule to show." : "No schedule has been calculated for this lease yet."}</p></Cell>)}
           {tab === "summary" && (
             <Cell title="Summary"><dl className="grid gap-x-6 gap-y-3 font-ui text-sm sm:grid-cols-2">
               {[["Landlord", l.counterparty], ["Asset type", l.cls], ["Location", l.location || "-"], ["Start date", l.start], ["End date", l.end], ["Discount rate", l.rate != null ? `${l.rate.toFixed(2)}% (${l.rateSource === "override" ? "own rate" : "company rate"})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}
@@ -134,20 +135,20 @@ export function LeaseDetail({ id }: { id: string }) {
           )}
           {tab === "summary" && <LeaseClassificationCell id={id} />}
           {tab === "summary" && l.subleases.length > 0 && (
-            <Cell title="Sublet" sub="You are the lessor of these subleases (IFRS 16 B58)">
+            <Cell title="Sublet" sub={`You are the lessor of these subleases (${events.smes ? "IFRS for SMEs 20.25" : "IFRS 16 B58"})`}>
               <ul className="divide-y divide-line font-ui text-sm">
                 {l.subleases.map((x, i) => (
                   <li key={i} className="grid gap-1 py-2.5">
                     <span className="flex flex-wrap items-center justify-between gap-2">
                       <b>{x.sublessee}</b>
                       <span className="flex items-center gap-3">
-                        <span className="font-mono text-xs uppercase">{x.ended ? "Ended early" : `${x.classification} sublease`}</span>
+                        <span className="font-mono text-xs uppercase">{x.ended ? "Ended early" : `${events.smes ? "operating" : x.classification} sublease`}</span>
                         {l.active && !x.ended && x.endDate >= new Date().toISOString().slice(0, 10) && <Button size="sm" aria-label={`End the sublease to ${x.sublessee} early`} onClick={() => { setEnding({ index: i, sublessee: x.sublessee, endDate: x.endDate }); setEvent("sublease_end"); }}>End early</Button>}
                       </span>
                     </span>
                     <span className="text-body">{Number(x.share) < 1 ? `${Math.round(Number(x.share) * 100)}% of the space` : "All of it"}, {dateLabel(x.start)} to {dateLabel(x.endDate)}, {cur} {fmt(num(x.amount))} {FREQ[x.frequency] ?? x.frequency} {x.timing === "advance" ? "in advance" : "in arrears"}{Number(x.escalationPct || 0) > 0 ? `, rising ${x.escalationPct}% a year` : ""}</span>
                     {x.ended && <span className="text-body">The space came back on {dateLabel(x.ended)}.{num(x.endFee ?? "0") !== 0 && ` ${num(x.endFee!) > 0 ? "They paid you" : "You paid them"} ${cur} ${fmt(Math.abs(num(x.endFee!)))} for leaving early.`}</span>}
-                    <span className="text-xs text-subtle">{x.override ? `Komputy suggested ${x.suggested}; classified ${x.classification} because: ${x.override}` : x.basis}</span>
+                    <span className="text-xs text-subtle">{events.smes && x.classification === "finance" ? "Recorded under IFRS 16 as a finance sublease. Under IFRS for SMEs Komputy books it as an operating lease." : x.override ? `Komputy suggested ${x.suggested}; classified ${x.classification} because: ${x.override}` : x.basis}</span>
                   </li>
                 ))}
               </ul>
@@ -165,7 +166,7 @@ export function LeaseDetail({ id }: { id: string }) {
               {EVENTS.map((e) => (
                 <li key={e.kind}><button type="button" onClick={() => setEvent(e.kind)} disabled={!l.active} title={l.active ? undefined : "Only active leases take events"} className={cn("flex w-full items-start gap-3 border p-3 text-left hover:border-ink focus-visible:outline-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-50", e.danger ? "border-s3/40" : "border-line-2")}>
                   <e.icon aria-hidden strokeWidth={1.5} className={cn("mt-0.5 size-5 shrink-0", e.danger ? "text-bad" : "text-blue")} />
-                  <span className="flex-1"><span className={cn("block font-mono text-[0.75rem] uppercase", e.danger && "text-bad")}>{e.title}</span><span className="block font-ui text-xs text-body">{raw.exempt ? EXPENSED_BODY[e.kind] : e.body}</span></span>
+                  <span className="flex-1"><span className={cn("block font-mono text-[0.75rem] uppercase", e.danger && "text-bad")}>{e.title}</span><span className="block font-ui text-xs text-body">{events.body(e.kind, e.body)}</span></span>
                   <ChevronRight aria-hidden className="size-4 self-center" />
                 </button></li>
               ))}
