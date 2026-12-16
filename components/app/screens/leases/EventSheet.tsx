@@ -44,9 +44,10 @@ const SMES_FINANCE_BODY: Partial<Record<EventKind, string>> = {
 /** What each change means for this lease: it depends on the framework and on whether the lease is on the balance sheet. */
 export function useEventBody(id: string, exempt?: boolean) {
   const c = useClassification(id).data;
-  const smes = c?.framework === "SMES", operating = !!exempt || !!c?.treatment?.startsWith("operating");
+  const smes = c?.framework === "SMES", operating = smes && c?.treatment ? c.treatment.startsWith("operating") : !!exempt;
   return {
-    smes, expensed: smes ? operating : !!exempt, asPaid: c?.treatment === "operating_as_paid",
+    smes, /** The rate of a lease that became a finance lease at a change (20.8), in per cent. */ changeRate: smes && c?.applied?.changeRate ? Number(c.applied.changeRate) * 100 : null,
+    expensed: smes ? operating : !!exempt, asPaid: c?.treatment === "operating_as_paid",
     body: (k: EventKind, normal: string) => smes ? (operating ? SMES_OPERATING_BODY[k] : SMES_FINANCE_BODY[k] ?? normal) : exempt ? EXPENSED_BODY[k] : normal,
   };
 }

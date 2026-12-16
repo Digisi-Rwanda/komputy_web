@@ -111,10 +111,12 @@ export type InboxDto = { waiting: InboxItem[]; submitted: InboxItem[]; done: Inb
 /** IFRS 16 notes for the financial statements (GET /leases/reports/notes). Values are 2dp strings, or a text such as "Not recorded in Komputy". */
 export type NoteTable = { title?: string; columns: string[]; rows: { label: string; values: string[]; kind?: string }[] };
 /** GET /api/leases/:id/classification (IFRS for SMEs Section 20). */
-export type ClassFacts = { transfersOwnership?: boolean; specialised?: boolean; economicLifeYears?: number | null; fairValue?: string | null; inflationLinked?: boolean };
+export type ClassFacts = { transfersOwnership?: boolean; specialised?: boolean; economicLifeYears?: number | null; fairValue?: string | null; inflationLinked?: boolean;
+  /** An operating lease that is a finance lease from this agreed change (its version number), and the asset's fair value that day (20.8). */ changeFrom?: number | null; changeFairValue?: string | null; /** The last agreed change the reviewer's decision looked at. */ checkedTo?: number | null };
 export type LeaseClassification = {
   framework: string; treatment: string | null;
-  applied: { class: string; suggested: string; decided: boolean; reasons: string[]; inflationLinked: boolean } | null;
+  applied: { class: string; suggested: string; decided: boolean; reasons: string[]; inflationLinked: boolean;
+    changes?: { n: number; from: string; event: string; suggested: string; reasons: string[] }[]; changeFrom?: number | null; changeDate?: string | null; changeRate?: string | null; changeAtFairValue?: boolean } | null;
   decision: "finance" | "operating" | null; rationale: string; facts: ClassFacts; decidedBy: string | null; decidedAt: string | null;
 };
 export type LeaseNotes = {

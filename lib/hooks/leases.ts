@@ -82,7 +82,7 @@ export const useLease = (id: string) => {
 /** IFRS for SMEs: polls briefly after a decision until the recalculated books carry it. */
 export const useClassification = (id: string) => useQuery({
   queryKey: qk.leases.classification(id), queryFn: () => api.get<LeaseClassification>(P(id, "/classification")), enabled: !!id,
-  refetchInterval: (q) => { const d = q.state.data; return d && d.framework === "SMES" && d.decision && (!d.applied || d.applied.class !== d.decision || !d.applied.decided) ? 3000 : false; },
+  refetchInterval: (q) => { const d = q.state.data; return d && d.framework === "SMES" && d.decision && (!d.applied || d.applied.class !== d.decision || !d.applied.decided || (d.applied.changeFrom ?? null) !== (d.facts.changeFrom ?? null)) ? 3000 : false; },
 });
 export const useClassify = (id: string) => useWrite((b: { decision: "finance" | "operating" | null; rationale: string; facts: ClassFacts }) => api.put<{ ok: true }>(P(id, "/classification"), b));
 export const useSchedule = (id: string, enabled = true) => useQuery({ queryKey: qk.leases.schedule(id), queryFn: () => api.get<ScheduleDto | null>(P(id, "/schedule")), enabled: !!id && enabled });

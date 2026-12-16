@@ -61,6 +61,11 @@ export function LeaseDetail({ id }: { id: string }) {
   const every = n > 24 ? 12 : 1; // yearly points over the term, monthly when zoomed in
   const pts = s.slice(0, n).filter((_, i) => i % every === 0 || i === n - 1).map((r) => ({ label: r.period.replace(/ 20/, " "), value: r.closing, compare: r.rouClosing }));
   const live = l.active && s.length > 0;
+  // what is owed today: the month's opening balance, or in the month the lease comes onto the balance sheet, what came on
+  const onNow = live && s[0].opening === 0 && sched.data!.monthly[firstOpen].month.slice(0, 7) === today;
+  const owed = live ? (onNow ? s[0].closing + s[0].payment - s[0].interest : s[0].opening) : 0;
+  const asset = live ? (onNow ? s[0].rouClosing + s[0].dep : s[0].rouOpening) : 0;
+  const rate = events.changeRate ?? l.rate, rateFrom = events.changeRate == null && l.rateSource === "override" ? "own rate" : "company rate";
   const cur = l.currency;
   // the lease's own currency on every amount: a lease in another currency must not read as one in yours
   const inCur = (v: React.ReactNode) => <>{cur && <span className="mr-1 text-sm font-normal text-body">{cur}</span>}{v}</>;
@@ -95,7 +100,7 @@ export function LeaseDetail({ id }: { id: string }) {
             <MonoId>{l.code}</MonoId><StatusChip status={l.status} /><span className="border border-line-blue px-1.5 font-mono text-xs text-blue">v{l.version}</span>
           </div>
           <p className="mt-1 font-mono text-[0.72rem] tracking-[0.04em] text-body uppercase">
-            {l.counterparty} · {l.cls} · {l.start} - {l.end}{live && <> · {s.length} months left</>}{l.rate != null && <> · discount rate {l.rate.toFixed(2)}% ({l.rateSource === "override" ? "own rate" : "company rate"})</>}{l.approvedAt && <> · approved by {l.approvedBy ?? "-"} {when(l.approvedAt)}</>}
+            {l.counterparty} · {l.cls} · {l.start} - {l.end}{live && <> · {s.length} months left</>}{rate != null && <> · discount rate {rate.toFixed(2)}% ({rateFrom})</>}{l.approvedAt && <> · approved by {l.approvedBy ?? "-"} {when(l.approvedAt)}</>}
           </p>
         </div>
         <Button disabled={!live} onClick={() => void downloadSchedule(id, l.code).catch((e) => toast(errText(e)))}>Download schedule <Download aria-hidden className="size-3.5" /></Button>
@@ -113,7 +118,7 @@ export function LeaseDetail({ id }: { id: string }) {
         items={[{ value: "summary", label: "Summary" }, { value: "schedule", label: "Schedule" }, { value: "versions", label: "Versions", count: l.versions.length }, { value: "documents", label: "Documents", count: l.docs.length }, { value: "audit", label: "Audit" }]} />
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[["What you owe today", inCur(fmt(live ? s[0].opening : events.expensed ? 0 : l.liability))], ["Right-of-use asset today", inCur(fmt(live ? s[0].rouOpening : events.expensed ? 0 : l.rou))], ["Rent", l.payment != null ? <>{inCur(fmt(l.payment))} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
+        {[["What you owe today", inCur(fmt(live ? owed : events.expensed ? 0 : l.liability))], ["Right-of-use asset today", inCur(fmt(live ? asset : events.expensed ? 0 : l.rou))], ["Rent", l.payment != null ? <>{inCur(fmt(l.payment))} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
           <div key={String(k)} className="min-w-0 border border-line bg-white p-4"><dt className="font-mono text-[0.7rem] tracking-[0.06em] text-body uppercase">{k}</dt><dd className="mt-1 truncate font-mono text-xl text-ink tabular-nums">{v}</dd></div>
         ))}
       </dl>
@@ -125,12 +130,12 @@ export function LeaseDetail({ id }: { id: string }) {
               right={<div role="radiogroup" aria-label="Window" className="flex gap-1">{(["term", "12", "3"] as Win[]).map((w) => <button key={w} type="button" role="radio" aria-checked={win === w} onClick={() => setWin(w)} className={cn("h-8 border px-3 font-mono text-[0.7rem] uppercase focus-visible:outline-2 focus-visible:outline-blue", win === w ? "border-blue bg-blue text-white" : "border-line-2 hover:border-ink")}>{w === "term" ? "Term" : `${w}M`}</button>)}</div>}>
               <div className="px-5"><LineChart title={`${l.code} liability and ROU rundown`} data={pts} height={220} legend={["What you owe (lease liability)", "Right-of-use asset"]} format={(v) => fmtCompact(v)}
                 tooltip={(p, i) => { const r = s[Math.min(i * every, n - 1)]; return <><div className="font-medium">{p.label}</div><div>Liability {fmtCompact(p.value)}</div><div>Asset {fmtCompact(p.compare ?? 0)}</div><div className="text-subtle">Interest {fmt(r.interest)}</div></>; }} /></div>
-              <div className="mt-4 border-t border-line"><ScheduleTable rows={s} pageSize={12} note={l.rate != null ? `Interest uses the effective rate ${(l.rate / 12).toFixed(3)}% per month` : undefined} /></div>
+              <div className="mt-4 border-t border-line"><ScheduleTable rows={s} pageSize={12} note={rate != null ? `Interest is ${(((1 + rate / 100) ** (1 / 12) - 1) * 100).toFixed(3)}% a month, which compounds to ${rate.toFixed(2)}% a year` : undefined} /></div>
             </Cell>
           ) : <Cell title="Schedule"><p className="font-ui text-sm text-body">{l.status === "terminated" ? "This lease was terminated; no balances remain." : l.status === "pending" ? "The schedule is calculated once this version is approved." : all.length ? "The term has ended; no balances remain." : raw.exempt ? "This lease is expensed under the short-term or low-value exemption, so nothing is owed on the balance sheet and there is no schedule to show." : events.expensed ? "This is an operating lease, so its rent is an expense. Nothing is owed on the balance sheet and there is no schedule to show." : "No schedule has been calculated for this lease yet."}</p></Cell>)}
           {tab === "summary" && (
             <Cell title="Summary"><dl className="grid gap-x-6 gap-y-3 font-ui text-sm sm:grid-cols-2">
-              {[["Landlord", l.counterparty], ["Asset type", l.cls], ["Location", l.location || "-"], ["Start date", l.start], ["End date", l.end], ["Discount rate", l.rate != null ? `${l.rate.toFixed(2)}% (${l.rateSource === "override" ? "own rate" : "company rate"})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}
+              {[["Landlord", l.counterparty], ["Asset type", l.cls], ["Location", l.location || "-"], ["Start date", l.start], ["End date", l.end], ["Discount rate", rate != null ? `${rate.toFixed(2)}% (${rateFrom})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}
             </dl></Cell>
           )}
           {tab === "summary" && <LeaseClassificationCell id={id} />}
