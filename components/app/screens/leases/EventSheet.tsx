@@ -62,7 +62,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
 }) {
   const [eff, setEff] = useState(""), [amount, setAmount] = useState(""), [end, setEnd] = useState(""), [scope, setScope] = useState(""), [penalty, setPenalty] = useState(""), [rate, setRate] = useState(""), [reason, setReason] = useState("");
   const [who, setWho] = useState(""), [subEnd, setSubEnd] = useState(""), [subRent, setSubRent] = useState(""), [freq, setFreq] = useState("monthly"), [timing, setTiming] = useState("advance"), [share, setShare] = useState("");
-  const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState(""), [rise, setRise] = useState(""), [subFv, setSubFv] = useState("");
+  const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState(""), [rise, setRise] = useState(""), [subFv, setSubFv] = useState(""), [subRv, setSubRv] = useState("");
   const [moves, setMoves] = useState(false); // an expensed lease that this change puts on the balance sheet: it needs a discount rate
   const [fee, setFee] = useState(""), [feeBy, setFeeBy] = useState<"them" | "us">("them");
   const [basis, setBasis] = useState<"worth" | "loss">("worth"), [worth, setWorth] = useState(""), [method, setMethod] = useState<"" | "use" | "sell">("");
@@ -93,6 +93,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
       sublessee: who.trim(), endDate: subEnd, amount: subRent.replace(/,/g, "").trim(), frequency: freq, timing, share: share.trim() ? pctToRatio(share) : "1", escalationPct: rise.replace(/[,%\s]/g, "") || "0",
       ...(cls && { classification: cls, classificationReason: clsWhy.trim() }),
       ...(smes && !expensed && subFv.trim() && { fairValue: subFv.replace(/[,\s]/g, "") }),
+      ...(smes && !expensed && subRv.trim() && { residualValue: subRv.replace(/[,\s]/g, "") }),
     } }),
   });
   const sub = preview?.sublease ?? null, imp = preview?.impairment ?? null;
@@ -129,6 +130,8 @@ export function EventSheet({ lease, kind, ending, onClose }: {
           </div>
           {smes && !expensed && <Field label={`What the part you sublet is worth today (${lease.currency})`} hint="Its fair value. Needed only if the sublease is a finance lease: we work out the rate in it from this (IFRS for SMEs 20.17)">
             <Input inputMode="decimal" value={subFv} onChange={(e) => set(setSubFv)(e.target.value)} /></Field>}
+          {smes && !expensed && subFv.trim() && <Field label={`What it will be worth when it comes back to you (${lease.currency})`} hint="If the sublease ends before your own lease, what the part you sublet will still be worth then. Leave empty if nothing (IFRS for SMEs 20.17(b))">
+            <Input inputMode="decimal" value={subRv} onChange={(e) => set(setSubRv)(e.target.value)} /></Field>}
         </>}
         {k === "sublease_end" && (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -176,7 +179,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
               : sub.fixed && expensed ? "Your own lease stays expensed as before. Their rent is income, spread evenly over the sublease."
               : "The asset stays on your books and keeps being depreciated. Their rent is income, spread evenly over the sublease."}</p>
             {sub.classification === "finance" && <p className="mt-1">Gain / (loss) now: <b className="font-mono tabular-nums">{fmt(num(sub.gain))}</b></p>}
-            {smes && sub.classification === "finance" && sub.rate && <p className="mt-1 text-body">Measured at the rate implicit in the sublease, {(num(sub.rate) * 100).toFixed(2)}% a year: the rate at which their rent is worth what you sublet (IFRS for SMEs 20.17).</p>}
+            {smes && sub.classification === "finance" && sub.rate && <p className="mt-1 text-body">Measured at the rate implicit in the sublease, {(num(sub.rate) * 100).toFixed(2)}% a year: the rate at which their rent{sub.residualValue ? " and what comes back at the end are" : " is"} worth what you sublet (IFRS for SMEs 20.17).{sub.residualValue && <> When it ends, {fmt(num(sub.residualValue))} goes back onto your asset.</>}</p>}
             {!sub.fixed && <Field className="mt-3" label="Classify it as">
               <Select value={cls} onChange={(e) => { setCls(e.target.value as typeof cls); setPreview(null); }}>
                 <option value="">{sub.suggested === "finance" ? "Finance" : "Operating"} (Komputy’s view)</option>

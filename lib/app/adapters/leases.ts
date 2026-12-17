@@ -36,7 +36,8 @@ export type AuditRow = { at: string; actorId: string | null; actor: string; init
 export type Calc = { rev: number; versionId: string; liability: string | null; rou: string | null; checksOk: boolean; computation: Record<string, unknown> | null };
 export type EventKind = "index" | "term" | "modification" | "termination" | "sublease" | "sublease_end" | "impairment";
 export type SubleaseIn = { sublessee: string; endDate: string; amount: string; frequency: string; timing: string; share?: string; escalationPct?: string; classification?: "finance" | "operating"; classificationReason?: string;
-  /** IFRS for SMEs: what the part sublet is worth on the day, for the rate implicit in a finance sublease (20.17). */ fairValue?: string };
+  /** IFRS for SMEs: what the part sublet is worth on the day, for the rate implicit in a finance sublease (20.17). */ fairValue?: string;
+  /** IFRS for SMEs: what it will be worth when it comes back, if before your own lease ends (unguaranteed residual value, 20.17(b)). */ residualValue?: string };
 export type EventIn = { rev: number; event: EventKind; effectiveDate: string; reason?: string; newAmount?: string; newEndDate?: string; rate?: Record<string, unknown>; scopeDecrease?: string; terminationPenalty?: string; sublease?: SubleaseIn;
   /** A sublease that ended early: its place in the lease's list, and what was paid on leaving (negative: paid to the sublessee). */ subleaseEnd?: { index: number; fee: string };
   /** The leased asset written down (IAS 36), in your currency: what it is worth now, or its loss. */ impairment?: { basis: "worth" | "loss"; amount: string; method?: "use" | "sell" } };
@@ -48,7 +49,7 @@ export type Sublease = { start: string; endDate: string; sublessee: string; amou
   /** Set when the classification follows from the head lease (a short-term lease, IFRS 16 B58(a)): no choice to offer. */ fixed?: boolean;
   /** Ended early: the first day the space is back, and what the sublessee paid on leaving (negative: paid to them). */ ended?: string; endFee?: string;
   /** The rate it is measured at: the head lease's (IFRS 16.68), or the rate implicit in it under IFRS for SMEs (20.17). */ rate?: string;
-  /** IFRS for SMEs, a finance sublease: what was sublet was worth on the day. */ fairValue?: string };
+  /** IFRS for SMEs, a finance sublease: what was sublet was worth on the day, and what it is expected to be worth when it comes back. */ fairValue?: string; residualValue?: string };
 export type SubleasePreview = Sublease & { netInvestment: string; gain: string; rouDerecognised: string;
   /** Ending one early: rent earned but not yet received at the end of the month before (negative: received ahead). */ accruedBefore?: string;
   /** Set when subletting puts your own low-value lease on the balance sheet (IFRS 16 B7): what you owe and the asset then. */ headLiability?: string; headRou?: string };
