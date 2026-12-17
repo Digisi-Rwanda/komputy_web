@@ -157,14 +157,16 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const escErr = f.esc.trim() && (!Number.isFinite(escNum) || escNum <= 0 || escNum > 50) ? "Enter a yearly increase between 0.01% and 50%, or leave it empty" : undefined;
   // A normal lease with the company rate available skips the two expert steps (they stay one click away).
   const quick = step === "payments" && !noIbr && f.src === "ibr" && !f.slbOn;
-  // IFRS for SMEs 20.32: the sale is always recognised; the leaseback's class (finance or operating) decides the profit
+  // IFRS for SMEs 20.32: the sale is recognised and the leaseback's class decides the profit, unless the company can buy
+  // the asset back: then it keeps control (23.51) and the price is a loan
   const smes = setup?.book?.framework === "SMES";
-  const slbSale = smes || f.slbSale;
+  const slbSale = f.slbSale;
   const amt = (s: string) => num(s.replace(/,/g, ""));
   // an exempt leaseback (IFRS 16.5-6) still needs a rate: what the leaseback is worth decides how much of the gain waits (100(a))
   const slbNeedsRate = f.slbOn && exempt && slbSale && !smes;
   const slbErr = !f.slbOn ? undefined : exempt && !slbSale ? "When the transfer isn't a sale there's no leaseback to exempt: answer No to the short or low value question"
     : !(amt(f.slbProceeds) > 0) ? "Enter the sale price"
+    : smes && !slbSale && !(amt(f.slbRepurchase) > 0) ? "Enter the price you can buy it back for"
     : slbSale && !(amt(f.slbFv) > 0) ? "Enter the fair value on the date of sale"
     : slbSale && !(amt(f.slbCa) >= 0 && f.slbCa.trim()) ? "Enter what the asset was in your books for"
     : foreign && slbSale && !(amt(ff.slbRate) > 0) ? `Enter the exchange rate on the date of sale (${home} for one ${cur})` : undefined;
@@ -320,6 +322,9 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
                   {!smes && <Field label="Did the buyer take control of the asset?" hint="If you must buy it back, or can choose to, it usually isn't a sale (IFRS 15)" className="sm:col-span-2">
                     <Select value={f.slbSale ? "yes" : "no"} onChange={(e) => set({ slbSale: e.target.value === "yes" })}><option value="yes">Yes: it’s a sale</option><option value="no">No: we keep control or buy it back, so it’s a loan</option></Select>
                   </Field>}
+                  {smes && <Field label="Can you buy the asset back?" hint="If you must buy it back, or can choose to, you keep control of it and it isn't a sale (IFRS for SMEs 23.51)" className="sm:col-span-2">
+                    <Select value={f.slbSale ? "yes" : "no"} onChange={(e) => set({ slbSale: e.target.value === "yes" })}><option value="yes">No: it’s a sale</option><option value="no">Yes: the asset stays ours and the price is a loan</option></Select>
+                  </Field>}
                   <Field label={`Sale price (${cur}) *`} hint="What the buyer paid you"><Input inputMode="decimal" value={f.slbProceeds} onChange={(e) => set({ slbProceeds: e.target.value })} /></Field>
                   {slbSale ? (<>
                     <Field label={`Fair value on the date of sale (${cur}) *`} hint="What the asset was worth. A different price means a loan or prepaid rent"><Input inputMode="decimal" value={f.slbFv} onChange={(e) => set({ slbFv: e.target.value })} /></Field>
@@ -334,7 +339,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
                       <div className="sm:col-span-2"><Checkbox label="The rent is below market to make up for the low price (the loss is then spread with the rent, 20.34)" checked={f.slbBelowMarket} onChange={(e) => set({ slbBelowMarket: e.currentTarget.checked })} /></div>
                     )}
                   </>) : (
-                    <Field label={`Repurchase price (${cur})`} hint="What you'll pay to buy it back at the end. Leave empty if none"><Input inputMode="decimal" value={f.slbRepurchase} onChange={(e) => set({ slbRepurchase: e.target.value })} /></Field>
+                    <Field label={`Repurchase price (${cur})${smes ? " *" : ""}`} hint={smes ? "What you'll pay to buy it back at the end" : "What you'll pay to buy it back at the end. Leave empty if none"}><Input inputMode="decimal" value={f.slbRepurchase} onChange={(e) => set({ slbRepurchase: e.target.value })} /></Field>
                   )}
                 </div>
               )}

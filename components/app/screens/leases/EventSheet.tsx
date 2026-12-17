@@ -65,6 +65,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
   const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState(""), [rise, setRise] = useState(""), [subFv, setSubFv] = useState(""), [subRv, setSubRv] = useState("");
   const [moves, setMoves] = useState(false); // an expensed lease that this change puts on the balance sheet: it needs a discount rate
   const [fee, setFee] = useState(""), [feeBy, setFeeBy] = useState<"them" | "us">("them");
+  const [slbOut, setSlbOut] = useState<"" | "kept" | "sold">(""), [slbCa, setSlbCa] = useState(""), [slbRate, setSlbRate] = useState("");
   const [basis, setBasis] = useState<"worth" | "loss">("worth"), [worth, setWorth] = useState(""), [method, setMethod] = useState<"" | "use" | "sell">("");
   const [preview, setPreview] = useState<EventPreview | null>(null);
   const [picked, setPicked] = useState(""), [problem, setProblem] = useState("");
@@ -73,11 +74,16 @@ export function EventSheet({ lease, kind, ending, onClose }: {
   const approver = picked || reviewers[0]?.id || "";
   const previewM = usePreviewEvent(lease.id), addM = useAddEvent(lease.id);
   const { smes, expensed, asPaid, body: bodyOf } = useEventBody(lease.id, lease.exempt);
-  const slb = !!useLease(lease.id).data?.versions.some((v) => v.terms?.saleLeaseback);
+  const versions = useLease(lease.id).data?.versions;
+  const slb = !!versions?.some((v) => v.terms?.saleLeaseback);
+  // a transfer that was not a sale (IFRS 16.103): the rent repays a loan from the buyer, and ending early needs to know what happened to the asset
+  const loan = !!versions?.some((v) => (v.terms?.saleLeaseback as { isSale?: boolean } | undefined)?.isSale === false);
+  const ending103 = (kind ?? "modification") === "termination" && loan;
   const k = kind ?? "modification";
   const meta = EVENT_KINDS.find((e) => e.kind === k)!;
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(eff) && reason.trim().length >= 5 && (k !== "term" || !!end) && (k !== "index" || !!amount.trim())
     && (k !== "sublease_end" || !!ending) && (k !== "impairment" || (!!worth.trim() && !!method))
+    && (!ending103 || slbOut === "kept" || (slbOut === "sold" && !!slbCa.trim() && (home === lease.currency || !!slbRate.trim())))
     && (k !== "sublease" || (!!who.trim() && !!subEnd && !!subRent.trim() && (!cls || clsWhy.trim().length >= 5)));
   const set = (f: (v: string) => void) => (v: string) => { f(v); setPreview(null); setProblem(""); };
   const body = (): EventIn => ({
@@ -88,6 +94,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
     ...(penalty.trim() && k === "termination" && { terminationPenalty: penalty.replace(/,/g, "").trim() }),
     ...(rate.trim() && (k === "term" || k === "modification" || moves) && { rate: { value: pctToRatio(rate), source: "override", reason: reason.trim() } }),
     ...(k === "impairment" && { impairment: { basis, amount: worth.replace(/[,\s]/g, ""), ...(method && { method }) } }),
+    ...(ending103 && slbOut && { slbEnd: { outcome: slbOut, ...(slbOut === "sold" && { carryingAmount: slbCa.replace(/[,\s]/g, ""), ...(home !== lease.currency && slbRate.trim() && { carryingRate: slbRate.replace(/[,\s]/g, "") }) }) } }),
     ...(k === "sublease_end" && ending && { subleaseEnd: { index: ending.index, fee: (feeBy === "us" && Number(fee.replace(/[,\s]/g, "")) > 0 ? "-" : "") + (fee.replace(/[,\s]/g, "") || "0") } }),
     ...(k === "sublease" && { sublease: {
       sublessee: who.trim(), endDate: subEnd, amount: subRent.replace(/,/g, "").trim(), frequency: freq, timing, share: share.trim() ? pctToRatio(share) : "1", escalationPct: rise.replace(/[,%\s]/g, "") || "0",
@@ -148,7 +155,13 @@ export function EventSheet({ lease, kind, ending, onClose }: {
         {(k === "index" || k === "modification") && <Field label={`New rent per payment (${lease.currency})${k === "index" ? " *" : ""}`}><Input inputMode="decimal" value={amount} onChange={(e) => set(setAmount)(e.target.value)} /></Field>}
         {k === "modification" && !expensed && <Field label="Space given up (%)" hint="For example 25 if you gave back a quarter of the floor. Leave empty if none"><Input inputMode="decimal" value={scope} onChange={(e) => set(setScope)(e.target.value)} /></Field>}
         {(moves || ((k === "term" || k === "modification") && !expensed)) && <Field label="New discount rate (% per year)" hint="Leave empty and we use the company rate"><Input inputMode="decimal" value={rate} onChange={(e) => set(setRate)(e.target.value)} /></Field>}
-        {k === "termination" && <Field label={`Penalty paid for leaving early (${lease.currency})`}><Input inputMode="decimal" value={penalty} onChange={(e) => set(setPenalty)(e.target.value)} /></Field>}
+        {ending103 && <Field label="What happened to the asset? *" hint="The transfer wasn't a sale, so the asset is still on your books and the rent repays a loan from the buyer (IFRS 16.103)">
+          <Select value={slbOut} onChange={(e) => { setSlbOut(e.target.value as typeof slbOut); setPreview(null); setProblem(""); }}>
+            <option value="">Choose</option><option value="kept">We paid the buyer off and keep the asset</option><option value="sold">The buyer keeps the asset: it is sold that day</option>
+          </Select></Field>}
+        {ending103 && slbOut === "sold" && <Field label={`What the asset stood at in your books that day (${home}) *`} hint="Its carrying amount. It leaves your books, sold to the buyer"><Input inputMode="decimal" value={slbCa} onChange={(e) => set(setSlbCa)(e.target.value)} /></Field>}
+        {ending103 && slbOut === "sold" && home !== lease.currency && <Field label={`Exchange rate that day (${home} for one ${lease.currency}) *`}><Input inputMode="decimal" value={slbRate} onChange={(e) => set(setSlbRate)(e.target.value)} /></Field>}
+        {k === "termination" && <Field label={ending103 ? `What you paid the buyer to end it (${lease.currency})` : `Penalty paid for leaving early (${lease.currency})`}><Input inputMode="decimal" value={penalty} onChange={(e) => set(setPenalty)(e.target.value)} /></Field>}
         <Field label="What happened? *" hint={k === "impairment" ? "What made it worth less, or more again. Shown to the approver and in the notes" : "A short note, e.g. “Addendum signed 3 March”. Shown to the approver"}><Textarea rows={3} maxLength={2000} value={reason} onChange={(e) => set(setReason)(e.target.value)} /></Field>
         <Field label="Who approves it?">
           <Select value={approver} onChange={(e) => setPicked(e.target.value)}>{reviewers.length ? reviewers.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.role}</option>) : <option value="">No reviewer available</option>}</Select>
@@ -223,8 +236,14 @@ export function EventSheet({ lease, kind, ending, onClose }: {
               : ` The ${fmt(-num(g.deferred))} from the sale that was still to be added to your rent is part of the asset.`)} We discounted the rent still to pay at {(num(g.rate) * 100).toFixed(2)}%.</p>}
             <dl className="mt-2 divide-y divide-line font-mono text-sm">
               {rows.map(([l, a, b]) => <div key={l} className="flex justify-between gap-3 py-1.5"><dt className="font-ui">{l}</dt><dd className="tabular-nums">{fmt(a == null ? null : num(a))} → {fmt(b == null ? null : num(b))}</dd></div>)}
-              {g.gainLoss != null && !g.moved && <div className="flex justify-between py-1.5"><dt className="font-ui">Gain / (loss) in profit and loss</dt><dd className="tabular-nums">{fmt(num(g.gainLoss))}</dd></div>}
+              {g.gainLoss != null && !g.moved && !preview.slbEnd && <div className="flex justify-between py-1.5"><dt className="font-ui">Gain / (loss) in profit and loss</dt><dd className="tabular-nums">{fmt(num(g.gainLoss))}</dd></div>}
             </dl>
+            {preview.slbEnd && <div className="mt-2 font-ui text-sm">
+            <p className="mt-1 text-body">{preview.slbEnd.outcome === "sold"
+              ? `The buyer keeps the asset, so it is sold that day: its ${fmt(num(preview.slbEnd.carryingAmount ?? "0"))} leaves your books, and the ${fmt(num(preview.slbEnd.loan))} still owed on the buyer's loan goes${num(preview.slbEnd.paid) ? `, with the ${fmt(num(preview.slbEnd.paid))} you paid` : ""}.`
+              : `You pay the buyer's loan off and keep the asset: the ${fmt(num(preview.slbEnd.loan))} still owed goes${num(preview.slbEnd.paid) ? ` against the ${fmt(num(preview.slbEnd.paid))} you paid` : ""}. The asset stays in your books as it is.`}</p>
+            <p className="mt-1">{preview.slbEnd.outcome === "sold" ? "Gain / (loss) on the sale" : "Gain / (loss) now"}: <b className="font-mono tabular-nums">{fmt(num(preview.slbEnd.gain))}</b></p>
+            </div>}
             {preview.journals.length > 0 && (
               <ul className="mt-2 grid gap-0.5 font-mono text-xs text-body">
                 {preview.journals.map((j, i) => { const r = j as { account: string; debit: string; credit: string }; return <li key={i}>{num(r.debit) ? `Dr ${accountLabel(r.account)} ${fmt(num(r.debit))}` : `Cr ${accountLabel(r.account)} ${fmt(num(r.credit))}`}</li>; })}

@@ -34,6 +34,11 @@ export function LeaseClassificationCell({ id }: { id: string }) {
   const last = a?.changes?.at(-1), moved = since ? a?.changes?.find((c) => c.n === a.changeFrom) : undefined;
   const now = since ? other(a!.class) : a?.class ?? "";
   const recheck = last && !since && last.n > (d.facts.checkedTo ?? 0) ? last : undefined;
+  if (a?.class === "financing") return ( // a sale and leaseback with a price to buy it back: no sale and no lease (23.51)
+    <Cell title="Not a lease: a loan from the buyer" sub="IFRS for SMEs 23.51 · you can buy the asset back, so you keep control of it">
+      <ul className="list-disc space-y-1 pl-5 font-ui text-sm text-body">{a.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+    </Cell>
+  );
   return (
     <Cell
       title="Finance or operating lease"

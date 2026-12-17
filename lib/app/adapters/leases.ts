@@ -40,7 +40,9 @@ export type SubleaseIn = { sublessee: string; endDate: string; amount: string; f
   /** IFRS for SMEs: what it will be worth when it comes back, if before your own lease ends (unguaranteed residual value, 20.17(b)). */ residualValue?: string };
 export type EventIn = { rev: number; event: EventKind; effectiveDate: string; reason?: string; newAmount?: string; newEndDate?: string; rate?: Record<string, unknown>; scopeDecrease?: string; terminationPenalty?: string; sublease?: SubleaseIn;
   /** A sublease that ended early: its place in the lease's list, and what was paid on leaving (negative: paid to the sublessee). */ subleaseEnd?: { index: number; fee: string };
-  /** The leased asset written down (IAS 36), in your currency: what it is worth now, or its loss. */ impairment?: { basis: "worth" | "loss"; amount: string; method?: "use" | "sell" } };
+  /** The leased asset written down (IAS 36), in your currency: what it is worth now, or its loss. */ impairment?: { basis: "worth" | "loss"; amount: string; method?: "use" | "sell" };
+  /** Ending early a sale and leaseback that was not a sale (IFRS 16.103): the loan paid off and the asset kept, or the buyer keeps it (its book value that day, in your currency). */
+  slbEnd?: { outcome: "kept" | "sold"; carryingAmount?: string; carryingRate?: string } };
 /** What the worker worked out, in your currency; a negative loss takes back an earlier one, "limited" when it stops at what the asset would have stood at. */
 export type ImpairmentPreview = { before: string; after: string; limited: boolean; currency: string };
 /** A sublease as the head lease's terms store it (worker domain/sublease.py). */
@@ -56,7 +58,9 @@ export type SubleasePreview = Sublease & { netInvestment: string; gain: string; 
 export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[]; sublease?: SubleasePreview | null;
   /** A lease expensed under the exemption: the expense still to come from the date of the change, before and after it. */
   expense?: { before: string; after: string; endDate: string; /** Sale and leaseback: what the changed rent no longer repays of the buyer's loan. */ loanReleased?: string } | null;
-  impairment?: ImpairmentPreview | null };
+  impairment?: ImpairmentPreview | null;
+  /** Ending early a sale and leaseback that was not a sale: the buyer's loan that goes, what was paid, the asset's book value if sold, and the gain or loss. */
+  slbEnd?: { outcome: "kept" | "sold"; loan: string; paid: string; carryingAmount: string | null; gain: string } | null };
 export type RateOut = { value: string; source: "curve"; curveVersion: number | null; termYears: number };
 
 export type Period = { key: string; status: string; lockedBy: string | null; lockedAt: string | null; reopenLog: unknown; closeStarted: boolean; batchCode: string | null };
