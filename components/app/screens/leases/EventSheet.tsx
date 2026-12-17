@@ -40,7 +40,7 @@ const SMES_OPERATING_BODY: Record<EventKind, string> = {
 /** A finance lease under Section 20: an index rise is an expense as it is paid (20.11), not part of what you owe. */
 const SMES_FINANCE_BODY: Partial<Record<EventKind, string>> = {
   index: "The rent went up or down in line with an index, as the contract allows. What you owe stays the same; the difference is an expense as you pay it.",
-  sublease: "You rent all or part of the space on to another tenant and stay on your own lease. Their rent is income.",
+  sublease: "You rent all or part of the asset on to someone else and stay on your own lease. If they have it for most of its life, it is a finance lease: that part leaves your books and what they owe you becomes a receivable.",
 };
 
 /** What each change means for this lease: it depends on the framework and on whether the lease is on the balance sheet. */
@@ -62,7 +62,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
 }) {
   const [eff, setEff] = useState(""), [amount, setAmount] = useState(""), [end, setEnd] = useState(""), [scope, setScope] = useState(""), [penalty, setPenalty] = useState(""), [rate, setRate] = useState(""), [reason, setReason] = useState("");
   const [who, setWho] = useState(""), [subEnd, setSubEnd] = useState(""), [subRent, setSubRent] = useState(""), [freq, setFreq] = useState("monthly"), [timing, setTiming] = useState("advance"), [share, setShare] = useState("");
-  const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState(""), [rise, setRise] = useState("");
+  const [cls, setCls] = useState<"" | "finance" | "operating">(""), [clsWhy, setClsWhy] = useState(""), [rise, setRise] = useState(""), [subFv, setSubFv] = useState("");
   const [moves, setMoves] = useState(false); // an expensed lease that this change puts on the balance sheet: it needs a discount rate
   const [fee, setFee] = useState(""), [feeBy, setFeeBy] = useState<"them" | "us">("them");
   const [basis, setBasis] = useState<"worth" | "loss">("worth"), [worth, setWorth] = useState(""), [method, setMethod] = useState<"" | "use" | "sell">("");
@@ -92,6 +92,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
     ...(k === "sublease" && { sublease: {
       sublessee: who.trim(), endDate: subEnd, amount: subRent.replace(/,/g, "").trim(), frequency: freq, timing, share: share.trim() ? pctToRatio(share) : "1", escalationPct: rise.replace(/[,%\s]/g, "") || "0",
       ...(cls && { classification: cls, classificationReason: clsWhy.trim() }),
+      ...(smes && !expensed && subFv.trim() && { fairValue: subFv.replace(/[,\s]/g, "") }),
     } }),
   });
   const sub = preview?.sublease ?? null, imp = preview?.impairment ?? null;
@@ -126,6 +127,8 @@ export function EventSheet({ lease, kind, ending, onClose }: {
             <Field label="Share of the space sublet (%)" hint="Leave empty if you sublet all of it"><Input inputMode="decimal" value={share} onChange={(e) => set(setShare)(e.target.value)} /></Field>
             <Field label="Their rent rises each year by (%)" hint="Leave empty if it stays the same"><Input inputMode="decimal" value={rise} onChange={(e) => set(setRise)(e.target.value)} /></Field>
           </div>
+          {smes && !expensed && <Field label={`What the part you sublet is worth today (${lease.currency})`} hint="Its fair value. Needed only if the sublease is a finance lease: we work out the rate in it from this (IFRS for SMEs 20.17)">
+            <Input inputMode="decimal" value={subFv} onChange={(e) => set(setSubFv)(e.target.value)} /></Field>}
         </>}
         {k === "sublease_end" && (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -173,6 +176,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
               : sub.fixed && expensed ? "Your own lease stays expensed as before. Their rent is income, spread evenly over the sublease."
               : "The asset stays on your books and keeps being depreciated. Their rent is income, spread evenly over the sublease."}</p>
             {sub.classification === "finance" && <p className="mt-1">Gain / (loss) now: <b className="font-mono tabular-nums">{fmt(num(sub.gain))}</b></p>}
+            {smes && sub.classification === "finance" && sub.rate && <p className="mt-1 text-body">Measured at the rate implicit in the sublease, {(num(sub.rate) * 100).toFixed(2)}% a year: the rate at which their rent is worth what you sublet (IFRS for SMEs 20.17).</p>}
             {!sub.fixed && <Field className="mt-3" label="Classify it as">
               <Select value={cls} onChange={(e) => { setCls(e.target.value as typeof cls); setPreview(null); }}>
                 <option value="">{sub.suggested === "finance" ? "Finance" : "Operating"} (Komputy’s view)</option>
