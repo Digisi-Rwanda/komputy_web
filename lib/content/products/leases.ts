@@ -89,7 +89,7 @@ export const leases: ProductCopy = {
     download: {
       label: "Download the template (XLSX)",
       href: "/downloads/komputy-lease-template.xlsx",
-    }, // TODO real file
+    },
   },
   features: {
     title: ["Built for the ", "whole life", " of a lease."],

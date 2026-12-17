@@ -51,7 +51,7 @@ export type SubleasePreview = Sublease & { netInvestment: string; gain: string; 
   /** Set when subletting puts your own low-value lease on the balance sheet (IFRS 16 B7): what you owe and the asset then. */ headLiability?: string; headRou?: string };
 export type EventPreview = { ok: boolean; segment: Record<string, unknown> | null; journals: Record<string, unknown>[]; sublease?: SubleasePreview | null;
   /** A lease expensed under the exemption: the expense still to come from the date of the change, before and after it. */
-  expense?: { before: string; after: string; endDate: string } | null;
+  expense?: { before: string; after: string; endDate: string; /** Sale and leaseback: what the changed rent no longer repays of the buyer's loan. */ loanReleased?: string } | null;
   impairment?: ImpairmentPreview | null };
 export type RateOut = { value: string; source: "curve"; curveVersion: number | null; termYears: number };
 

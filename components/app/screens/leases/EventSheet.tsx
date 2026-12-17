@@ -7,7 +7,7 @@ import { Sheet } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
 import { dateLabel, num, pctToRatio, type EventIn, type EventKind, type EventPreview } from "@/lib/app/adapters/leases";
 import { ApiError } from "@/lib/api/client";
-import { errText, reviewersOf, useAddEvent, useClassification, useLeasesSetup, usePreviewEvent } from "@/lib/hooks/leases";
+import { useLease, errText, reviewersOf, useAddEvent, useClassification, useLeasesSetup, usePreviewEvent } from "@/lib/hooks/leases";
 import { accountLabel, fmt } from "./parts";
 
 export const EVENT_KINDS: { kind: EventKind; title: string; body: string }[] = [
@@ -73,6 +73,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
   const approver = picked || reviewers[0]?.id || "";
   const previewM = usePreviewEvent(lease.id), addM = useAddEvent(lease.id);
   const { smes, expensed, asPaid, body: bodyOf } = useEventBody(lease.id, lease.exempt);
+  const slb = !!useLease(lease.id).data?.versions.some((v) => v.terms?.saleLeaseback);
   const k = kind ?? "modification";
   const meta = EVENT_KINDS.find((e) => e.kind === k)!;
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(eff) && reason.trim().length >= 5 && (k !== "term" || !!end) && (k !== "index" || !!amount.trim())
@@ -96,7 +97,7 @@ export function EventSheet({ lease, kind, ending, onClose }: {
   const sub = preview?.sublease ?? null, imp = preview?.impairment ?? null;
   const close = () => { setPreview(null); setProblem(""); onClose(); };
   const g = (preview?.segment ?? {}) as Seg;
-  const rows: [string, string | undefined, string | undefined][] = [["What you owe", g.liabBefore, g.L0], ["Right-of-use asset", g.rouBefore, g.R0]];
+  const rows: [string, string | undefined, string | undefined][] = [["What you owe", g.liabBefore, g.L0], ["Right-of-use asset", g.rouBefore, g.R0], ...(g.loanBefore != null ? [["Loan from the buyer", g.loanBefore, g.loanAfter] as [string, string, string]] : [])];
   const other = sub && k === "sublease" ? (sub.suggested === "finance" ? "operating" : "finance") : null;
 
   return (
@@ -186,9 +187,10 @@ export function EventSheet({ lease, kind, ending, onClose }: {
             <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">Effect of this change</p>
             <dl className="mt-2 font-mono text-sm"><div className="flex justify-between gap-3 py-1.5"><dt className="font-ui">Expense still to come</dt><dd className="tabular-nums">{fmt(num(preview.expense.before))} → {fmt(num(preview.expense.after))}</dd></div></dl>
             <p className="mt-1 font-ui text-sm text-body">{k === "termination"
-              ? "Booked in the month you leave: rent for the days not used that you already paid, and any penalty."
+              ? `Booked in the month you leave: rent for the days not used that you already paid, and any penalty${slb ? ", less what was still to come off your rent from the sale" : ""}.`
               : asPaid ? `Expensed as the rent falls due, to ${dateLabel(preview.expense.endDate)}. Nothing comes onto the balance sheet.`
               : `Spread evenly from the date of the change to ${dateLabel(preview.expense.endDate)}. Nothing comes onto the balance sheet.`}</p>
+            {preview.expense.loanReleased && num(preview.expense.loanReleased) !== 0 && <p className="mt-1 font-ui text-sm text-body">Your rent no longer repays {fmt(num(preview.expense.loanReleased))} of the buyer’s loan, so that part is a gain.</p>}
           </div>
         )}
         {smes && preview?.ok && (k === "term" || k === "modification") && (
@@ -209,7 +211,9 @@ export function EventSheet({ lease, kind, ending, onClose }: {
             <p className="font-mono text-[0.7rem] tracking-[0.06em] uppercase">{g.moved ? "This lease goes onto the balance sheet" : "Effect of this change"}</p>
             {g.moved && <p className="mt-1 font-ui text-sm text-body">It no longer qualifies as a short-term lease, so from {dateLabel(eff)} it counts as a new lease (IFRS 16.7). What you already expensed stays.{num(g.carried) !== 0 && (num(g.carried) > 0
               ? ` The ${fmt(num(g.carried))} of rent you paid but haven’t expensed yet is part of the asset.`
-              : ` The ${fmt(-num(g.carried))} you expensed but haven’t paid yet comes off the asset.`)} We discounted the rent still to pay at {(num(g.rate) * 100).toFixed(2)}%.</p>}
+              : ` The ${fmt(-num(g.carried))} you expensed but haven’t paid yet comes off the asset.`)}{num(g.deferred ?? "0") !== 0 && (num(g.deferred) > 0
+              ? ` The ${fmt(num(g.deferred))} of the gain on the sale that was still to come off your rent comes off the asset instead.`
+              : ` The ${fmt(-num(g.deferred))} from the sale that was still to be added to your rent is part of the asset.`)} We discounted the rent still to pay at {(num(g.rate) * 100).toFixed(2)}%.</p>}
             <dl className="mt-2 divide-y divide-line font-mono text-sm">
               {rows.map(([l, a, b]) => <div key={l} className="flex justify-between gap-3 py-1.5"><dt className="font-ui">{l}</dt><dd className="tabular-nums">{fmt(a == null ? null : num(a))} → {fmt(b == null ? null : num(b))}</dd></div>)}
               {g.gainLoss != null && !g.moved && <div className="flex justify-between py-1.5"><dt className="font-ui">Gain / (loss) in profit and loss</dt><dd className="tabular-nums">{fmt(num(g.gainLoss))}</dd></div>}
