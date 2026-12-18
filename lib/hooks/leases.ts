@@ -123,6 +123,8 @@ export const useDuplicateLease = () =>
 
 /* ---------- setup (approvers, versioned policies) ---------- */
 export const useLeasesSetup = () => useQuery({ queryKey: qk.leases.setup, queryFn: () => api.get<Setup>("/api/leases/setup") });
+/** The standard the company reports under, in words. */
+export const standardName = (s?: Setup) => (s?.book?.framework === "SMES" ? "IFRS for SMEs" : "IFRS 16");
 /** Approvers for a maker-checker submit: reviewer/poster/administrator, never yourself. */
 export const reviewersOf = (s?: Setup) => (s?.members ?? []).filter((m) => m.id !== s?.meId && ["reviewer", "poster", "administrator"].includes(m.role));
 export const memberNameOf = (s?: Setup) => (id?: string | null) => (id ? (s?.members.find((m) => m.id === id)?.name ?? id) : "");

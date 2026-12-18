@@ -37,12 +37,14 @@ const uuid = () => globalThis.crypto.randomUUID();
 
 const fieldsOf = (d?: Detail) => Object.fromEntries((d ?? []).map((x) => [String(x.loc.at(-1) ?? ""), x.msg]));
 
-let refreshing: Promise<boolean> | null = null;
-/** One shared refresh for every concurrent 401 (browser only; the server can't rotate the user's cookies). */
+let refreshing: Promise<number> | null = null;
+/** One shared refresh for every concurrent 401 (browser only; the server can't rotate the user's cookies). Resolves to the
+ *  HTTP status, 0 when the API couldn't be reached. A refresh token works once and the API ends the session if one comes
+ *  back twice, so tabs take turns (the lock) and leaving the page doesn't lose the answer (keepalive). */
 function refresh() {
-  refreshing ??= fetch("/api/auth/refresh", { method: "POST", credentials: "include", headers: { "x-request-id": uuid() } })
-    .then((r) => r.ok)
-    .catch(() => false)
+  const post = () => fetch("/api/auth/refresh", { method: "POST", credentials: "include", keepalive: true, headers: { "x-request-id": uuid() } }).then((r) => r.status);
+  refreshing ??= Promise.resolve(navigator.locks ? navigator.locks.request("komputy-refresh", post) : post())
+    .catch(() => 0)
     .finally(() => { refreshing = null; });
   return refreshing;
 }
@@ -61,8 +63,9 @@ async function request<T>(method: string, path: string, body?: unknown, o: ApiOp
 
   if (res.status === 401 && !isServer && !o.noRefresh && !path.includes("/auth/refresh")) {
     // Same idempotency key on retry so a write the API already applied is not applied twice.
-    if (await refresh()) return request<T>(method, path, body, { ...o, idempotencyKey: headers["idempotency-key"], noRefresh: true });
-    window.dispatchEvent(new Event("auth:expired"));
+    const status = await refresh();
+    if (status >= 200 && status < 300) return request<T>(method, path, body, { ...o, idempotencyKey: headers["idempotency-key"], noRefresh: true });
+    if (status === 401) window.dispatchEvent(new Event("auth:expired")); // anything else is the API being away, not a session that ended
   }
 
   const env = (await res.json().catch(() => null)) as Envelope<T> | null;

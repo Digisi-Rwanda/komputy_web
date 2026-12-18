@@ -9,10 +9,11 @@ const FALLBACK: [(s: number) => boolean, string][] = [
   [(s) => s === 429, "Too many attempts. Please wait a minute and try again."],
 ];
 
-/** Public call (sign-in, forms): a wrong password is a 401, so never try to refresh. Network failures become ApiError(0). */
-export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+/** Public call (sign-in, forms): a wrong password is a 401, so it doesn't try to refresh unless asked to (`refresh`, for the
+ *  workspace forms, which need a session). Network failures become ApiError(0). */
+export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal; refresh?: boolean } = {}): Promise<T> {
   const method = (init.method ?? (init.body !== undefined ? "POST" : "GET")).toUpperCase();
-  const o = { noRefresh: true, signal: init.signal };
+  const o = { noRefresh: !init.refresh, signal: init.signal };
   try {
     return await (method === "GET" ? api.get<T>(path, o) : method === "DELETE" ? api.del<T>(path, o)
       : method === "PATCH" ? api.patch<T>(path, init.body, o) : method === "PUT" ? api.put<T>(path, init.body, o) : api.post<T>(path, init.body, o));

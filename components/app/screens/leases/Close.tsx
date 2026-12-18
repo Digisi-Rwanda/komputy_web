@@ -12,7 +12,7 @@ import { Modal } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
 import { useStepUp } from "@/lib/auth/step-up";
 import { STEP_LABEL, currentPeriod, dateLabel, num, type JournalView } from "@/lib/app/adapters/leases";
-import { errText, exportBatch, memberNameOf, openUrl, useBatch, useBatches, useClose, useCloseAction, useLeasesSetup, usePeriods, usePostBatch, useRegister, useRequestReport, useResolvePayment } from "@/lib/hooks/leases";
+import { errText, exportBatch, memberNameOf, openUrl, standardName, useBatch, useBatches, useClose, useCloseAction, useLeasesSetup, usePeriods, usePostBatch, useRegister, useRequestReport, useResolvePayment } from "@/lib/hooks/leases";
 import { Cell, Failed, Loading, NUM, SectionTitle, TD, TH, fmt, leaseHref, when } from "./parts";
 import { RunMonth } from "./RunMonth";
 
@@ -83,7 +83,7 @@ export function LeaseClose({ period: asked }: { period?: string }) {
       <header className="flex flex-wrap items-start gap-4">
         <Button variant="icon" href="/leases" aria-label="Back to leases" className="size-10"><ArrowLeft aria-hidden className="size-4" /></Button>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 font-mono text-[0.72rem] tracking-[0.06em] uppercase"><span aria-hidden className="size-2 bg-blue" />IFRS 16 · Month-end</p>
+          <p className="flex items-center gap-2 font-mono text-[0.72rem] tracking-[0.06em] uppercase"><span aria-hidden className="size-2 bg-blue" />{standardName(setup)} · Month-end</p>
           <h1 className="font-display text-[30px] leading-tight tracking-[-0.03em] text-ink">Month-end · {c.long}</h1>
           <p className="font-ui text-sm text-body">{c.payments.length} payment{c.payments.length === 1 ? "" : "s"} in scope{c.started && <> · started by {name(c.startedBy)} {when(c.startedAt)}</>}</p>
         </div>

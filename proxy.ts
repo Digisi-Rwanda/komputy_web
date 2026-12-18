@@ -14,8 +14,10 @@ export async function proxy(req: NextRequest) {
   const ok = claims?.typ === "access" && (!pathname.startsWith("/platform") || !!claims.staff);
   if (ok) return NextResponse.next();
   if (claims && pathname.startsWith("/platform")) return NextResponse.redirect(new URL("/hub", req.url));
-  // Expired/missing access but a refresh cookie: let it through, the client refreshes on the first 401.
-  if (!claims && req.cookies.has("komputy_refresh")) return NextResponse.next();
+  // Expired/missing access in a browser that is still signed in: let it through, the client refreshes on the first 401.
+  // The refresh cookie itself is only sent to /api/auth, so the API sets this marker beside it (core/auth/cookies.ts).
+  // Not for the staff console: staff have no workspace session limit, so there an expired access cookie means signing in.
+  if (!claims && !pathname.startsWith("/platform") && req.cookies.has("komputy_signed_in")) return NextResponse.next();
   const url = new URL("/sign-in", req.url);
   url.searchParams.set("next", pathname + search);
   return NextResponse.redirect(url);

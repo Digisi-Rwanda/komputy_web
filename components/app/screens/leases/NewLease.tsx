@@ -16,9 +16,9 @@ import { LineChart, fmtCompact } from "@/components/app/charts";
 import { ApiError } from "@/lib/api/client";
 import { uploadLeaseDocument } from "@/lib/api/upload";
 import { qk } from "@/lib/query/keys";
-import { CURRENCIES, latestVersion, num, pct, pctToRatio, toRows, type Calc, type LeaseDetailDto, type ScheduleRowDto } from "@/lib/app/adapters/leases";
+import { CURRENCIES, latestVersion, num, pct, pctToRatio, toLoanRows, toRows, type Calc, type LeaseDetailDto, type ScheduleRowDto } from "@/lib/app/adapters/leases";
 import {
-  calculate, createLease, errText, patchLease, rateOverride, reviewersOf, submitLease, useCounterparties, useDuplicates, useLeaseRaw, useLeasesSetup, useSuggestedRate, useAddCounterparty,
+  calculate, createLease, errText, patchLease, rateOverride, reviewersOf, standardName, submitLease, useCounterparties, useDuplicates, useLeaseRaw, useLeasesSetup, useSuggestedRate, useAddCounterparty,
 } from "@/lib/hooks/leases";
 import { Cell, Failed, Loading, SectionTitle, fmt, linkCls } from "./parts";
 import { ScheduleTable } from "./Schedule";
@@ -140,8 +140,11 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
 
   const latest = d && latestVersion(d);
   const shown = calc ?? (latest?.calculated ? { liability: latest.calculated.liability ?? null, rou: latest.calculated.rou ?? null, checksOk: !!latest.calculated.checksOk, computation: null } : null);
-  const rows = toRows(((calc?.computation?.rows as ScheduleRowDto[] | undefined) ?? []));
   const slbCalc = ((calc?.computation?.segments as Rec[] | undefined)?.[0]?.slb ?? null) as Rec | null;
+  // the transfer isn't a sale: what is owed is the loan from the buyer, not a lease
+  const loan = f.slbOn && !f.slbSale;
+  const rows = (loan ? toLoanRows : toRows)((calc?.computation?.rows as ScheduleRowDto[] | undefined) ?? []);
+  const owed = loan ? (rows.length ? rows[0].closing + rows[0].payment - rows[0].interest : null) : shown?.liability == null ? null : num(shown.liability);
   const rateNum = Number(f.override);
   const ibrPct = pct(ibr.data?.value);
   // the curve answers "" when it has no points in this currency (IFRS 16.26 wants the rate in the lease's currency): no rate, not 0%
@@ -159,7 +162,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
   const quick = step === "payments" && !noIbr && f.src === "ibr" && !f.slbOn;
   // IFRS for SMEs 20.32: the sale is recognised and the leaseback's class decides the profit, unless the company can buy
   // the asset back: then it keeps control (23.51) and the price is a loan
-  const smes = setup?.book?.framework === "SMES";
+  const smes = setup?.book?.framework === "SMES", standard = standardName(setup);
   const slbSale = f.slbSale;
   const amt = (s: string) => num(s.replace(/,/g, ""));
   // an exempt leaseback (IFRS 16.5-6) still needs a rate: what the leaseback is worth decides how much of the gain waits (100(a))
@@ -258,7 +261,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
           <h1 className="font-display text-[30px] leading-tight tracking-[-0.03em] text-ink">New lease</h1>
           <p className="truncate font-ui text-sm text-body">{d ? `${d.code} · ${f.name || "Untitled"} · ${f.counterparty || "No landlord yet"}` : "Answer a few questions about the lease. We do the accounting; your work saves as you go."}</p>
         </div>
-        <span className="flex h-9 items-center gap-2 border border-line-2 px-3 font-mono text-[0.72rem] uppercase"><span aria-hidden className="size-2 bg-blue" />IFRS 16</span>
+        <span className="flex h-9 items-center gap-2 border border-line-2 px-3 font-mono text-[0.72rem] uppercase"><span aria-hidden className="size-2 bg-blue" />{standard}</span>
         <span className="flex h-9 items-center gap-2 border border-line-2 px-3 font-mono text-[0.72rem] uppercase"><span aria-hidden className="size-2 bg-blue" />Draft · {savedLabel.toLowerCase()}</span>
       </header>
 
@@ -270,7 +273,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
         </Banner>
       )}
 
-      <div className="mt-4 grid gap-3 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Cell>
           <SectionTitle>{LABELS[i]} <span className="text-body">· step {i + 1} of {LABELS.length}</span></SectionTitle>
           {step === "basics" && (
@@ -379,14 +382,14 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
           {step === "calculate" && (
             busy && !calc ? <p className="font-ui text-sm text-body" aria-live="polite">The engine is calculating the schedule…</p>
             : rows.length ? (
-              <div className="grid gap-4">
-                {slbCalc && <SaleLeaseback s={slbCalc} cur={cur} home={home} />}
+              <div className="grid grid-cols-1 gap-4">
+                {slbCalc && <SaleLeaseback s={slbCalc} cur={cur} home={home} smes={smes} />}
                 {slbCalc?.isSale !== false && <Plain rows={rows} cur={cur} liability={shown?.liability} rou={shown?.rou} />}
                 <p className="font-ui text-xs text-body">Accountant or auditor? <Link href={href("assessment")} className={linkCls}>Review the expert checks</Link> or the <Link href={href("rate")} className={linkCls}>discount rate</Link>.</p>
-                <div className="-mx-5"><ScheduleTable rows={rows} pageSize={12} openFirst={false} note={calc?.checksOk ? "All checks passed" : "Checks failed: review the inputs"} /></div>
+                <div className="-mx-5"><ScheduleTable rows={rows} loan={loan} pageSize={12} openFirst={false} note={calc?.checksOk ? "All checks passed" : "Checks failed: review the inputs"} /></div>
               </div>
             )
-            : <div className="grid gap-3">{slbCalc?.exempt ? <SaleLeaseback s={slbCalc} cur={cur} home={home} kind={f.exemption === "low_value" ? "low value" : "short-term"} /> : <p className="font-ui text-sm text-body">{exempt ? "Exempt leases have no liability or ROU asset; payments are expensed." : "No schedule yet."}</p>}<Button onClick={() => void runCalc()} loading={busy} className="self-start">Calculate again</Button></div>
+            : <div className="grid gap-3">{slbCalc?.exempt ? <SaleLeaseback s={slbCalc} cur={cur} home={home} kind={f.exemption === "low_value" ? "low value" : "short-term"} /> : <p className="font-ui text-sm text-body">{smes && calc?.checksOk ? "This is an operating lease (IFRS for SMEs 20.15). The rent is an expense, normally spread evenly over the lease, and nothing goes on your balance sheet." : exempt ? "Exempt leases have no liability or ROU asset; payments are expensed." : "No schedule yet."}</p>}<Button onClick={() => void runCalc()} loading={busy} className="self-start">Calculate again</Button></div>
           )}
           {step === "submit" && (
             <div className="grid gap-4">
@@ -401,14 +404,14 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
 
         <Cell className="bg-wash/40" title="What this lease means for you" right={<span className="font-mono text-[0.66rem] uppercase">{shown ? (shown.checksOk ? "Checks passed" : "Checks failed") : "Not calculated yet"}</span>}>
           <div aria-live="polite" className="grid gap-3">
-            <div><p className="font-ui text-sm text-ink">What you owe today <span className="text-body">(lease liability)</span></p><p className="bg-wash px-3 py-1 font-mono text-2xl tabular-nums">{cur} {fmt(shown?.liability == null ? null : num(shown.liability))}</p></div>
-            <div><p className="font-ui text-sm text-ink">Your right to use the asset <span className="text-body">(right-of-use asset)</span></p><p className="bg-wash px-3 py-1 font-mono text-2xl tabular-nums">{cur} {fmt(shown?.rou == null ? null : num(shown.rou))}</p>{f.idc && <p className="mt-1 font-mono text-xs">includes one-off costs of {fmt(num(dec(f.idc)))}</p>}</div>
+            <div><p className="font-ui text-sm text-ink">What you owe today <span className="text-body">({loan ? "loan from the buyer" : "lease liability"})</span></p><p className="bg-wash px-3 py-1 font-mono text-2xl tabular-nums">{cur} {fmt(owed)}</p></div>
+            {loan ? <p className="font-ui text-sm text-body">There’s no right-of-use asset: the asset you own stays in your books.</p> : <div><p className="font-ui text-sm text-ink">Your right to use the asset <span className="text-body">(right-of-use asset)</span></p><p className="bg-wash px-3 py-1 font-mono text-2xl tabular-nums">{cur} {fmt(shown?.rou == null ? null : num(shown.rou))}</p>{f.idc && <p className="mt-1 font-mono text-xs">includes one-off costs of {fmt(num(dec(f.idc)))}</p>}</div>}
           </div>
           <dl className="mt-4 divide-y divide-line border-y border-line font-mono text-[0.75rem] uppercase">
-            {[["Dates", datesOk ? `${f.start} → ${f.end}` : "-"], ["Rent", f.payment ? `${fmt(num(dec(f.payment)))} ${f.frequency}, ${f.timing === "advance" ? "in advance" : "in arrears"}${f.esc.trim() ? `, +${f.esc.trim()}% a year` : ""}` : "-"], ["Discount rate", f.src === "override" ? (f.override ? `${f.override}% (your own)` : "-") : ibrPct != null ? `${ibrPct.toFixed(2)}% (company rate)` : "-"]].map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1.5"><dt>{k}</dt><dd className="truncate tabular-nums">{v}</dd></div>)}
+            {[["Dates", datesOk ? `${f.start} → ${f.end}` : "-"], ["Rent", f.payment ? `${fmt(num(dec(f.payment)))} ${f.frequency}, ${f.timing === "advance" ? "in advance" : "in arrears"}${f.esc.trim() ? `, +${f.esc.trim()}% a year` : ""}` : "-"], loan ? ["Rate of the loan", slbCalc ? `${(num(str(slbCalc.rate) || "0") * 100).toFixed(2)}%` : "-"] : ["Discount rate", f.src === "override" ? (f.override ? `${f.override}% (your own)` : "-") : ibrPct != null ? `${ibrPct.toFixed(2)}% (company rate)` : "-"]].map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-1.5"><dt>{k}</dt><dd className="truncate tabular-nums">{v}</dd></div>)}
           </dl>
           {pts.length > 1 && <><p className="mt-4 font-ui text-sm text-ink">How what you owe goes down</p><LineChart title="What you owe over the lease" height={140} format={(v) => fmtCompact(v)} data={pts} /></>}
-          <p className="mt-3 font-ui text-xs text-body">Figures follow IFRS 16 and appear once you reach Results.</p>
+          <p className="mt-3 font-ui text-xs text-body">Figures follow {standard} and appear once you reach Results.</p>
         </Cell>
       </div>
 
@@ -427,7 +430,7 @@ function Wizard({ d, step, reload }: { d?: LeaseDetailDto; step: StepKey; reload
 
 /** The result in sentences, for people who don't work with IFRS 16 every day. */
 /** What a sale and leaseback did, in words, from the engine's segment 0. */
-function SaleLeaseback({ s, cur, home, kind }: { s: Rec; cur: string; home: string; kind?: string }) {
+function SaleLeaseback({ s, cur, home, kind, smes }: { s: Rec; cur: string; home: string; kind?: string; smes?: boolean }) {
   const n = (k: string) => num(str(s[k]) || "0"), m = (k: string) => `${cur} ${fmt(Math.abs(n(k)))}`;
   const booksAt = str(s.carryingFunctional) && home && home !== cur ? <>{home} {fmt(n("carryingFunctional"))} ({m("carryingAmount")} at {str(s.carryingRate)} {home} for one {cur} on the date of sale)</> : m("carryingAmount");
   if (s.exempt) return (
@@ -443,7 +446,7 @@ function SaleLeaseback({ s, cur, home, kind }: { s: Rec; cur: string; home: stri
   );
   if (s.isSale === false) return (
     <div className="grid gap-2 border border-line bg-wash/40 p-4 font-ui text-sm text-ink">
-      <p>The buyer doesn’t take control, so this <b>isn’t a sale</b> (IFRS 16.103). The asset stays in your books and the <b>{m("proceeds")}</b> you received is a <b>loan</b>, repaid by the rent and any repurchase price at an effective rate of <b>{(n("rate") * 100).toFixed(2)}%</b>.</p>
+      <p>{smes ? "You can buy the asset back, so you keep control of it and" : "The buyer doesn’t take control, so"} this <b>isn’t a sale</b> ({smes ? "IFRS for SMEs 23.51" : "IFRS 16.103"}). The asset stays in your books and the <b>{m("proceeds")}</b> you received is a <b>loan</b>, repaid by the rent and any repurchase price at an effective rate of <b>{(n("rate") * 100).toFixed(2)}%</b>.</p>
       <p>There’s no lease liability or right-of-use asset: Komputy books the loan, its interest and its repayments.</p>
     </div>
   );

@@ -30,7 +30,7 @@ export type LeaseDetailDto = {
   location: string; currency: string; ownerId: string; costCentre: string | null; status: string; exempt: boolean; versions: Version[]; docs: LeaseDoc[];
   wizardStep: number | string | null; createdAt: string | null; updatedAt: string | null; rev: number; verificationFailed?: boolean;
 };
-export type ScheduleRowDto = { month: string; periodEnd?: string; liabOpening: string; interest: string; payments: string; liabClosing: string; depreciation: string; rouOpening?: string; rouClosing: string; hasEvent?: boolean; /** Only on a lease whose asset was written down. */ impairment?: string };
+export type ScheduleRowDto = { month: string; periodEnd?: string; liabOpening: string; interest: string; payments: string; liabClosing: string; depreciation: string; rouOpening?: string; rouClosing: string; hasEvent?: boolean; /** Only on a lease whose asset was written down. */ impairment?: string; /** A sale and leaseback's loan from the buyer. */ slbInterest?: string; slbPayments?: string; slbClosing?: string };
 export type ScheduleDto = { exempt: boolean | null; engineVersion: string | null; computedAt: string | null; monthly: ScheduleRowDto[]; annual: ScheduleRowDto[]; journals: { date: string; memo: string; kind: string; account: string; debit: string; credit: string }[] };
 export type AuditRow = { at: string; actorId: string | null; actor: string; initials: string; action: string; object: string };
 export type Calc = { rev: number; versionId: string; liability: string | null; rou: string | null; checksOk: boolean; computation: Record<string, unknown> | null };
@@ -225,6 +225,13 @@ export function registerCsv(rows: RegisterRow[]) {
 export type Row = { period: string; opening: number; interest: number; payment: number; closing: number; dep: number; rouOpening: number; rouClosing: number; hasEvent?: boolean; /** Written off the asset that period (negative: taken back). */ impairment?: number };
 export const toRows = (rows: ScheduleRowDto[]): Row[] =>
   rows.map((r) => ({ period: dateLabel(r.month.slice(0, 7)), opening: num(r.liabOpening), interest: num(r.interest), payment: num(r.payments), closing: num(r.liabClosing), dep: num(r.depreciation), rouOpening: num(r.rouOpening), rouClosing: num(r.rouClosing), hasEvent: r.hasEvent, ...(r.impairment != null && { impairment: num(r.impairment) }) }));
+
+/** The schedule of a sale and leaseback that isn't a sale (IFRS 16.103; IFRS for SMEs 23.51): no lease liability and no
+ *  right-of-use asset, only the loan from the buyer, which the rent and any repurchase price repay. */
+export const toLoanRows = (rows: ScheduleRowDto[]): Row[] =>
+  toRows(rows).map((r, i) => ({ ...r, opening: num(rows[i - 1]?.slbClosing), interest: num(rows[i].slbInterest), payment: num(rows[i].slbPayments), closing: num(rows[i].slbClosing), dep: 0, rouOpening: 0, rouClosing: 0 }));
+/** A version whose sale and leaseback isn't a sale. */
+export const isLoan = (v?: Version) => (v?.terms?.saleLeaseback as { isSale?: boolean } | null | undefined)?.isSale === false;
 
 /* ---------- lease detail ---------- */
 export const latestVersion = (d: LeaseDetailDto) => [...d.versions].sort((a, b) => b.n - a.n)[0] as Version | undefined;

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { use, useEffect, useState, type FormEvent } from "react";
 import { Button, ButtonLink } from "@/components/atoms/Button";
 import { Field, FormNotice, Input, Segmented, Select } from "@/components/atoms/Form";
-import { call, fieldsOf, go, msgOf, one, type SP } from "@/lib/auth/api";
+import { callSignedIn, fieldsOf, go, msgOf, one, type SP } from "@/lib/auth/api";
 import { COUNTRIES } from "@/lib/content/auth";
 import { cn } from "@/lib/cn";
 import { authLink } from "./AuthShell";
@@ -34,13 +34,13 @@ export function WorkspacePicker({ searchParams }: { searchParams: SP }) {
 
   useEffect(() => {
     const ac = new AbortController();
-    call<Mine>("/api/workspaces", { signal: ac.signal }).then(
+    callSignedIn<Mine>("/api/workspaces", { signal: ac.signal }).then(
       (data) => {
         setList({ data });
         setSel(data.find((m) => !m.suspended)?.workspace.id ?? "");
         // One usable workspace and no error to show: pick it for them.
         if (data.length === 1 && !data[0].suspended && !sp.error) {
-          call<{ next: string }>("/api/workspaces/select", { body: { workspaceId: data[0].workspace.id, next: next.startsWith("/") ? next : undefined } })
+          callSignedIn<{ next: string }>("/api/workspaces/select", { body: { workspaceId: data[0].workspace.id, next: next.startsWith("/") ? next : undefined } })
             .then((r) => go(r.next, router.push), (er) => setState({ error: msgOf(er) }));
         }
       },
@@ -62,7 +62,7 @@ export function WorkspacePicker({ searchParams }: { searchParams: SP }) {
     e.preventDefault();
     setState({ pending: true });
     try {
-      const r = await call<{ next: string }>("/api/workspaces/select", { body: { workspaceId: sel, next: next.startsWith("/") ? next : undefined } });
+      const r = await callSignedIn<{ next: string }>("/api/workspaces/select", { body: { workspaceId: sel, next: next.startsWith("/") ? next : undefined } });
       go(r.next, router.push);
     } catch (er) { setState({ error: msgOf(er) }); }
   };
@@ -96,7 +96,7 @@ export function WorkspacePicker({ searchParams }: { searchParams: SP }) {
       {list.data.length > 0 && <Submit pending={state.pending} pendingText="Opening…" disabled={!sel}>Continue</Submit>}
       <p className="flex justify-between font-mono text-[0.75rem] uppercase">
         <Link href="/new-workspace" className={authLink}>Create a workspace</Link>
-        <button type="button" className="text-muted hover:text-ink" onClick={async () => { await call("/api/auth/sign-out", { body: {} }).catch(() => null); router.push("/sign-in?signed-out=1"); }}>Sign out</button>
+        <button type="button" className="text-muted hover:text-ink" onClick={async () => { await callSignedIn("/api/auth/sign-out", { body: {} }).catch(() => null); router.push("/sign-in?signed-out=1"); }}>Sign out</button>
       </p>
     </form>
   );
@@ -117,7 +117,7 @@ export function NewWorkspaceForm() {
     setErr({});
     setPending(true);
     try {
-      const r = await call<{ id: string; next: string }>("/api/workspaces", { body: { company, country: String(fd.get("country") ?? ""), service } });
+      const r = await callSignedIn<{ id: string; next: string }>("/api/workspaces", { body: { company, country: String(fd.get("country") ?? ""), service } });
       go(r.next, router.push);
     } catch (er) {
       setPending(false);

@@ -1,7 +1,7 @@
 // self-check: node --experimental-strip-types lib/app/adapters/leases.test.ts
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
-import { composeOverview, currentPeriod, dateLabel, fromDashboard, toClose, pct, pctToRatio, registerCsv, rentOn, toDetail, toLease, toRegister, toRows } from "./leases.ts";
+import { composeOverview, currentPeriod, dateLabel, fromDashboard, toClose, pct, pctToRatio, registerCsv, rentOn, toDetail, toLease, toLoanRows, toRegister, toRows } from "./leases.ts";
 const rec = (f: string) => JSON.parse(readFileSync(new URL(`../../../contracts/recorded/${f}`, import.meta.url), "utf8")).data;
 
 const reg = rec("leases.register.json");
@@ -50,4 +50,8 @@ assert.equal(dateLabel("2026-10"), "Oct 2026"); assert.equal(dateLabel(null), "-
 const rule = { amount: "1000", amountSteps: [{ from: "2027-01-01", amount: "1300" }, { from: "2026-07-01", amount: "1200" }] };
 assert.deepEqual(["2026-06-30", "2026-07-01", "2027-05-01"].map((d) => rentOn(rule, d)), [1000, 1200, 1300]);
 assert.equal(rentOn({ amount: "1000" }, "2026-01-01"), 1000); assert.equal(rentOn({}, "2026-01-01"), null);
+// a sale and leaseback that isn't a sale: the loan's own columns, the first month opening at nothing
+const zero = { liabOpening: "0.00", interest: "0.00", payments: "0.00", liabClosing: "0.00", depreciation: "0.00", rouClosing: "0.00" };
+const loan = toLoanRows([{ month: "2026-01", ...zero, slbInterest: "20.00", slbPayments: "50.00", slbClosing: "970.00" }, { month: "2026-02", ...zero, slbInterest: "19.40", slbPayments: "50.00", slbClosing: "939.40" }]);
+assert.deepEqual(loan.map((x) => [x.opening, x.interest, x.payment, x.closing]), [[0, 20, 50, 970], [970, 19.4, 50, 939.4]]);
 console.log("leases adapter ok");

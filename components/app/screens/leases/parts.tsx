@@ -5,6 +5,7 @@ import { Button } from "@/components/app/atoms/Button";
 import { EmptyState } from "@/components/app/molecules/Cards";
 import { AlertCircle } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
+import { standardName, useLeasesSetup } from "@/lib/hooks/leases";
 
 export { Cell, linkCls } from "../ecl/parts";
 
@@ -45,7 +46,8 @@ export const TH = "px-3 py-2 text-left font-mono text-[0.66rem] font-normal trac
 export const TD = "border-t border-line px-3 py-2.5 whitespace-nowrap";
 export const NUM = "text-right font-mono tabular-nums";
 
-export function LeasesHeader({ title, sub, actions, eyebrow = "IFRS 16" }: { title: React.ReactNode; sub?: React.ReactNode; actions?: React.ReactNode; eyebrow?: string }) {
+export function LeasesHeader({ title, sub, actions }: { title: React.ReactNode; sub?: React.ReactNode; actions?: React.ReactNode }) {
+  const eyebrow = standardName(useLeasesSetup().data);
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">

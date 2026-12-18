@@ -17,7 +17,7 @@ import { CURRENCIES, dateLabel, eventLabel, fileSize, intakeModelName, pct, pctT
 import {
   errText, FRAMEWORK_LABEL, type Framework, importErrors, intakeTemplate, memberNameOf, openUrl, reportUrl, useImport, useImportAction, useImportFields, useImports,
   useInbox, useIntakeAction, useIntakeBatch, useIntakeHistory, useIntakeSettings, useItemDraft, useLeaseDecision, useLeasesSetup, useOpenPeriod, usePeriods, useReportKinds,
-  useReports, useRequestReport, useSaveEntity, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadIntake, reviewersOf,
+  useReports, useRequestReport, useSaveEntity, useSetMapping, useSetupDecision, useSubmitImport, useSubmitSetup, useUploadIntake, reviewersOf, standardName,
 } from "@/lib/hooks/leases";
 import { useRulesInUse } from "@/lib/platform/rulebook";
 import { ChangeReview } from "./ChangeReview";
@@ -313,6 +313,7 @@ export function Approvals() {
 export function LeaseReports() {
   const kinds = useReportKinds();
   const files = useReports();
+  const standard = standardName(useLeasesSetup().data);
   const periods = usePeriods().data ?? [];
   const closed = periods.filter((p) => p.status === "locked");
   const [period, setPeriod] = useState<string>();
@@ -322,7 +323,7 @@ export function LeaseReports() {
   if (!kinds.data) return <Failed error={kinds.error} retry={() => kinds.refetch()} />;
   return (
     <Page>
-      <LeasesHeader title="Reports" sub="The IFRS 16 notes and supporting reports for the period you pick, from the approved schedules."
+      <LeasesHeader title="Reports" sub={`The ${standard} notes and supporting reports for the period you pick, from the approved schedules.`}
         actions={<Select aria-label="Period" value={p} onChange={(e) => setPeriod(e.target.value)} className="w-44">{periods.map((x) => <option key={x.key} value={x.key}>{dateLabel(x.key)}{x.status === "locked" ? " · locked" : ""}</option>)}</Select>} />
       <LeaseNotesCell period={p} />
       <div className="grid gap-3 sm:grid-cols-2">

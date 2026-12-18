@@ -12,7 +12,7 @@ import { Tabs } from "@/components/app/molecules/Controls";
 import { ConfirmModal, Menu } from "@/components/app/molecules/Overlays";
 import { toast } from "@/components/app/molecules/Toast";
 import { LineChart, fmtCompact } from "@/components/app/charts";
-import { dateLabel, num, toRows, type EventKind } from "@/lib/app/adapters/leases";
+import { dateLabel, isLoan, num, toLoanRows, toRows, type EventKind } from "@/lib/app/adapters/leases";
 import { docUrl, errText, openUrl, useDeleteDoc, useDuplicateLease, useDuplicates, useLease, useLeaseAudit, useSchedule, useUploadDoc } from "@/lib/hooks/leases";
 import { Cell, Failed, Loading, SectionTitle, fmt, leaseHref, when } from "./parts";
 import { ScheduleTable } from "./Schedule";
@@ -54,7 +54,8 @@ export function LeaseDetail({ id }: { id: string }) {
   if (isLoading || l?.draft) return <Loading />;
   if (!l || !raw) return <Failed error={error} retry={() => refetch()} />;
 
-  const all = toRows(sched.data?.monthly ?? []);
+  const loan = raw.versions.some(isLoan); // a sale and leaseback that isn't a sale: the loan from the buyer, with no lease beside it
+  const all = (loan ? toLoanRows : toRows)(sched.data?.monthly ?? []);
   const today = new Date().toISOString().slice(0, 7);
   const firstOpen = (sched.data?.monthly ?? []).findIndex((r) => r.month.slice(0, 7) >= today);
   const offOn = events.offOn, off = !!offOn && offOn <= new Date().toISOString().slice(0, 10); // a finance lease until then, an operating lease since
@@ -102,7 +103,7 @@ export function LeaseDetail({ id }: { id: string }) {
             <MonoId>{l.code}</MonoId><StatusChip status={l.status} /><span className="border border-line-blue px-1.5 font-mono text-xs text-blue">v{l.version}</span>
           </div>
           <p className="mt-1 font-mono text-[0.72rem] tracking-[0.04em] text-body uppercase">
-            {l.counterparty} · {l.cls} · {l.start} - {l.end}{live && <> · {s.length} months left</>}{rate != null && <> · discount rate {rate.toFixed(2)}% ({rateFrom})</>}{l.approvedAt && <> · approved by {l.approvedBy ?? "-"} {when(l.approvedAt)}</>}
+            {l.counterparty} · {l.cls} · {l.start} - {l.end}{live && <> · {s.length} months left</>}{loan ? <> · a loan from the buyer, not a lease</> : rate != null && <> · discount rate {rate.toFixed(2)}% ({rateFrom})</>}{l.approvedAt && <> · approved by {l.approvedBy ?? "-"} {when(l.approvedAt)}</>}
           </p>
         </div>
         <Button disabled={!live && !off} onClick={() => void downloadSchedule(id, l.code).catch((e) => toast(errText(e)))}>Download schedule <Download aria-hidden className="size-3.5" /></Button>
@@ -120,7 +121,7 @@ export function LeaseDetail({ id }: { id: string }) {
         items={[{ value: "summary", label: "Summary" }, { value: "schedule", label: "Schedule" }, { value: "versions", label: "Versions", count: l.versions.length }, { value: "documents", label: "Documents", count: l.docs.length }, { value: "audit", label: "Audit" }]} />
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[["What you owe today", inCur(fmt(live ? owed : events.expensed ? 0 : l.liability))], ["Right-of-use asset today", inCur(fmt(live ? asset : events.expensed ? 0 : l.rou))], ["Rent", l.payment != null ? <>{inCur(fmt(l.payment))} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
+        {[["What you owe today", inCur(fmt(live ? owed : events.expensed ? 0 : l.liability))], ["Right-of-use asset today", loan ? <span key="none" className="text-sm text-body">None: the asset stays yours</span> : inCur(fmt(live ? asset : events.expensed ? 0 : l.rou))], ["Rent", l.payment != null ? <>{inCur(fmt(l.payment))} <span className="text-sm text-body">({l.frequency}, {l.timing === "advance" ? "in advance" : "in arrears"})</span></> : "-"], ["Remaining", live ? `${s.length} of ${all.length} months` : "-"]].map(([k, v]) => (
           <div key={String(k)} className="min-w-0 border border-line bg-white p-4"><dt className="font-mono text-[0.7rem] tracking-[0.06em] text-body uppercase">{k}</dt><dd className="mt-1 truncate font-mono text-xl text-ink tabular-nums">{v}</dd></div>
         ))}
       </dl>
@@ -128,16 +129,16 @@ export function LeaseDetail({ id }: { id: string }) {
       <div className="mt-3 grid gap-3 xl:grid-cols-[1fr_340px]">
         <div role="tabpanel" aria-label={tab} className="min-w-0">
           {tab === "schedule" && (sched.isLoading ? <Cell title="Schedule"><p className="font-ui text-sm text-body">Loading the schedule…</p></Cell> : live ? (
-            <Cell title="What you owe and the asset, over the lease" sub={`${s[0].period} - ${s.at(-1)!.period} · ${cur}`} className="p-0 [&>div:first-of-type]:p-5 [&>div:first-of-type]:pb-0"
+            <Cell title={loan ? "What you owe the buyer, over the leaseback" : "What you owe and the asset, over the lease"} sub={`${s[0].period} - ${s.at(-1)!.period} · ${cur}`} className="p-0 [&>div:first-of-type]:p-5 [&>div:first-of-type]:pb-0"
               right={<div role="radiogroup" aria-label="Window" className="flex gap-1">{(["term", "12", "3"] as Win[]).map((w) => <button key={w} type="button" role="radio" aria-checked={win === w} onClick={() => setWin(w)} className={cn("h-8 border px-3 font-mono text-[0.7rem] uppercase focus-visible:outline-2 focus-visible:outline-blue", win === w ? "border-blue bg-blue text-white" : "border-line-2 hover:border-ink")}>{w === "term" ? "Term" : `${w}M`}</button>)}</div>}>
-              <div className="px-5"><LineChart title={`${l.code} liability and ROU rundown`} data={pts} height={220} legend={["What you owe (lease liability)", "Right-of-use asset"]} format={(v) => fmtCompact(v)}
-                tooltip={(p, i) => { const r = s[Math.min(i * every, n - 1)]; return <><div className="font-medium">{p.label}</div><div>Liability {fmtCompact(p.value)}</div><div>Asset {fmtCompact(p.compare ?? 0)}</div><div className="text-subtle">Interest {fmt(r.interest)}</div></>; }} /></div>
-              <div className="mt-4 border-t border-line"><ScheduleTable rows={s} pageSize={12} note={rate != null ? `Interest is ${(((1 + rate / 100) ** (1 / 12) - 1) * 100).toFixed(3)}% a month, which compounds to ${rate.toFixed(2)}% a year` : undefined} /></div>
+              <div className="px-5"><LineChart title={loan ? `${l.code} loan rundown` : `${l.code} liability and ROU rundown`} data={loan ? pts.map(({ label, value }) => ({ label, value })) : pts} height={220} legend={loan ? undefined : ["What you owe (lease liability)", "Right-of-use asset"]} format={(v) => fmtCompact(v)}
+                tooltip={(p, i) => { const r = s[Math.min(i * every, n - 1)]; return <><div className="font-medium">{p.label}</div><div>{loan ? "Loan" : "Liability"} {fmtCompact(p.value)}</div>{!loan && <div>Asset {fmtCompact(p.compare ?? 0)}</div>}<div className="text-subtle">Interest {fmt(r.interest)}</div></>; }} /></div>
+              <div className="mt-4 border-t border-line"><ScheduleTable rows={s} loan={loan} pageSize={12} note={loan ? undefined : rate != null ? `Interest is ${(((1 + rate / 100) ** (1 / 12) - 1) * 100).toFixed(3)}% a month, which compounds to ${rate.toFixed(2)}% a year` : undefined} /></div>
             </Cell>
           ) : <Cell title="Schedule"><p className="font-ui text-sm text-body">{l.status === "terminated" ? "This lease was terminated; no balances remain." : l.status === "pending" ? "The schedule is calculated once this version is approved." : off ? `This has been an operating lease since ${dateLabel(offOn)}, so its rent is an expense. Nothing is owed on the balance sheet any more. Download schedule has the months until then.` : all.length ? "The term has ended; no balances remain." : raw.exempt ? "This lease is expensed under the short-term or low-value exemption, so nothing is owed on the balance sheet and there is no schedule to show." : events.expensed ? "This is an operating lease, so its rent is an expense. Nothing is owed on the balance sheet and there is no schedule to show." : "No schedule has been calculated for this lease yet."}</p></Cell>)}
           {tab === "summary" && (
             <Cell title="Summary"><dl className="grid gap-x-6 gap-y-3 font-ui text-sm sm:grid-cols-2">
-              {[["Landlord", l.counterparty], ["Asset type", l.cls], ["Location", l.location || "-"], ["Start date", l.start], ["End date", l.end], ["Discount rate", rate != null ? `${rate.toFixed(2)}% (${rateFrom})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}
+              {[["Landlord", l.counterparty], ["Asset type", l.cls], ["Location", l.location || "-"], ["Start date", l.start], ["End date", l.end], ["Discount rate", loan ? "Not used: a loan" : rate != null ? `${rate.toFixed(2)}% (${rateFrom})` : "-"], ["Currency", cur], ["Status", l.status]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="font-mono text-[0.68rem] text-body uppercase">{k}</dt><dd className="truncate text-ink capitalize" title={v}>{v}</dd></div>)}
             </dl></Cell>
           )}
           {tab === "summary" && <LeaseClassificationCell id={id} />}
@@ -170,7 +171,7 @@ export function LeaseDetail({ id }: { id: string }) {
           <Cell>
             <SectionTitle>Events</SectionTitle>
             <ul className="grid gap-2">
-              {EVENTS.filter((e) => e.kind !== "impairment" || !events.expensed).map((e) => (
+              {EVENTS.filter((e) => e.kind !== "impairment" || !(events.expensed || loan)).map((e) => (
                 <li key={e.kind}><button type="button" onClick={() => setEvent(e.kind)} disabled={!l.active} title={l.active ? undefined : "Only active leases take events"} className={cn("flex w-full items-start gap-3 border p-3 text-left hover:border-ink focus-visible:outline-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-50", e.danger ? "border-s3/40" : "border-line-2")}>
                   <e.icon aria-hidden strokeWidth={1.5} className={cn("mt-0.5 size-5 shrink-0", e.danger ? "text-bad" : "text-blue")} />
                   <span className="flex-1"><span className={cn("block font-mono text-[0.75rem] uppercase", e.danger && "text-bad")}>{e.title}</span><span className="block font-ui text-xs text-body">{events.body(e.kind, e.body)}</span></span>

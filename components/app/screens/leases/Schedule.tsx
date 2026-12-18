@@ -6,7 +6,7 @@ import type { Row } from "@/lib/app/adapters/leases";
 import { NUM, TH, fmt } from "./parts";
 
 /** Amortisation table, paged. First row is the open period. */
-export function ScheduleTable({ rows, pageSize = 12, openFirst = true, note }: { rows: Row[]; pageSize?: number; openFirst?: boolean; note?: React.ReactNode }) {
+export function ScheduleTable({ rows, pageSize = 12, openFirst = true, note, loan }: { rows: Row[]; pageSize?: number; openFirst?: boolean; note?: React.ReactNode; /** toLoanRows: what is owed is a loan, with no right-of-use asset beside it. */ loan?: boolean }) {
   const [page, setPage] = useState(1);
   const td = "border-t border-line px-3 py-2 whitespace-nowrap";
   // what came on or off the books in the period (first recognition, a remeasurement, a termination): without it the first
@@ -14,11 +14,11 @@ export function ScheduleTable({ rows, pageSize = 12, openFirst = true, note }: {
   const moved = (r: Row) => { const v = Math.round((r.closing - r.opening - r.interest + r.payment) * 100) / 100; return Math.abs(v) < 0.005 ? 0 : v; };
   const anyMoved = rows.some((r) => moved(r) !== 0);
   const impaired = rows.some((r) => r.impairment);
-  const heads = ["Period", "Opening liability", ...(anyMoved ? ["New or changed"] : []), "Interest", "Payment", "Closing liability", "ROU depreciation", ...(impaired ? ["ROU impairment"] : []), "ROU closing"];
+  const heads = ["Period", loan ? "Opening loan" : "Opening liability", ...(anyMoved ? ["New or changed"] : []), "Interest", "Payment", loan ? "Closing loan" : "Closing liability", ...(loan ? [] : ["ROU depreciation", ...(impaired ? ["ROU impairment"] : []), "ROU closing"])];
   return (
     <div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] font-ui text-sm">
+        <table className={cn("w-full font-ui text-sm", loan ? "min-w-[560px]" : "min-w-[760px]")}>
           <caption className="sr-only">Amortisation schedule, {rows.length} periods. Opening{anyMoved ? " + new or changed" : ""} + interest − payment = closing.</caption>
           <thead><tr>{heads.map((h, i) => <th key={h} className={cn(TH, i && "text-right")}>{h}</th>)}</tr></thead>
           <tbody>
@@ -27,7 +27,7 @@ export function ScheduleTable({ rows, pageSize = 12, openFirst = true, note }: {
               return (
                 <tr key={`${page}-${i}`} className={cn(open && "bg-wash")}>
                   <td className={td}>{r.period}{open && <span className="ml-2 border border-line-blue px-1.5 font-mono text-[0.62rem] text-blue uppercase">Open</span>}</td>
-                  {[r.opening, ...(anyMoved ? [moved(r)] : []), r.interest, r.payment, r.closing, r.dep, ...(impaired ? [r.impairment ?? 0] : []), r.rouClosing].map((v, j) => <td key={j} className={cn(td, NUM)}>{fmt(v)}</td>)}
+                  {[r.opening, ...(anyMoved ? [moved(r)] : []), r.interest, r.payment, r.closing, ...(loan ? [] : [r.dep, ...(impaired ? [r.impairment ?? 0] : []), r.rouClosing])].map((v, j) => <td key={j} className={cn(td, NUM)}>{fmt(v)}</td>)}
                 </tr>
               );
             })}

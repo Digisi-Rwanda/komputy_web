@@ -54,7 +54,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const members = useQuery({ queryKey: qk.members, queryFn: () => api.get<Member[]>("/api/members"), enabled: hasWs, retry: false });
 
   useEffect(() => {
-    const onExpired = () => qc.setQueryData(qk.session, null);
+    // Only signed-in screens mount this provider, so an ended session has nothing left to show here.
+    const onExpired = () => {
+      qc.setQueryData(qk.session, null);
+      window.location.replace(`/sign-in?expired=1&next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+    };
     window.addEventListener("auth:expired", onExpired);
     return () => window.removeEventListener("auth:expired", onExpired);
   }, [qc]);

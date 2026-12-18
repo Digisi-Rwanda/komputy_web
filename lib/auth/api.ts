@@ -2,6 +2,8 @@ import { apiFetch, ApiError, safeNext } from "@/lib/api";
 
 /** Thin alias kept for the auth forms; envelope unwrapping and field errors live in lib/api.ts. */
 export const call = apiFetch;
+/** The same for a form that needs a session: an expired access cookie is refreshed first. */
+export const callSignedIn = <T>(path: string, init: Parameters<typeof apiFetch>[1] = {}) => apiFetch<T>(path, { ...init, refresh: true });
 
 /** Field errors from a 400 (`detail`), keyed by field name. */
 export const fieldsOf = (e: unknown): Record<string, string> => (e instanceof ApiError ? e.fields : {});
