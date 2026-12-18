@@ -49,6 +49,11 @@ function refresh() {
   return refreshing;
 }
 
+/** Tell the API this person is still here: a refresh is the one thing that counts as activity there. */
+export async function keepSession() {
+  if ((await refresh()) === 401) window.dispatchEvent(new Event("auth:expired"));
+}
+
 async function request<T>(method: string, path: string, body?: unknown, o: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = { "x-request-id": uuid(), ...o.headers };
   if (body !== undefined) headers["content-type"] = "application/json";

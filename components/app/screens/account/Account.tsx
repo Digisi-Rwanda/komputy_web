@@ -242,7 +242,7 @@ function SessionsPanel({ timeoutHours }: { timeoutHours?: number }) {
         <ConfirmModal title="Sign out other sessions?" description={`${others.length} other device${others.length === 1 ? "" : "s"} will need to sign in again.`} confirmLabel="Sign out"
           onConfirm={() => revoke.mutate("others", { onSuccess: () => toast("Other sessions signed out"), onError: (x) => toast(msg(x)) })}
           trigger={<Button size="sm" loading={revoke.isPending && revoke.variables === "others"} disabledReason={!others.length ? "No other sessions" : undefined}>Sign out other sessions</Button>} />
-        {timeoutHours != null && <span className={cn(MONO, "text-body")}>Sessions end after {timeoutHours} hours of inactivity · set by your workspace</span>}
+        {timeoutHours != null && <span className={cn(MONO, "text-body")}>Sessions end {timeoutHours} hour{timeoutHours === 1 ? "" : "s"} after you sign in · set by your workspace</span>}
       </div>
     </Panel>
   );

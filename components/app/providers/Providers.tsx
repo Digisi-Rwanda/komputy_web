@@ -3,6 +3,7 @@ import { QueryProvider } from "@/lib/query/client";
 import { SessionProvider, useSession } from "@/lib/auth/session";
 import { StepUpProvider } from "@/lib/auth/step-up";
 import { useRealtime } from "@/lib/realtime";
+import { IdleSignOut } from "./IdleSignOut";
 
 function Realtime() {
   const s = useSession();
@@ -17,6 +18,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <SessionProvider>
         <StepUpProvider>
           <Realtime />
+          <IdleSignOut />
           {children}
         </StepUpProvider>
       </SessionProvider>

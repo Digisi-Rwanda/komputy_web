@@ -13,7 +13,7 @@ type SignInResult = { next: string; mfaRequired: boolean; challenge?: string };
 export function SignInForm({ searchParams }: { searchParams: SP }) {
   const sp = use(searchParams);
   const next = one(sp.next);
-  const notice = sp.expired ? "Your session expired. Sign in again to continue." : sp["signed-out"] ? "You've been signed out." : sp.reset ? "Password updated. Sign in with your new password." : null;
+  const notice = sp.idle ? "You were signed out after 30 minutes without activity. Sign in to carry on where you left off." : sp.expired ? "Your session expired. Sign in again to continue." : sp["signed-out"] ? "You've been signed out." : sp.reset ? "Password updated. Sign in with your new password." : null;
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});

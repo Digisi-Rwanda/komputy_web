@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Clock, Globe, KeyRound, ShieldCheck, TriangleAlert, X } from "lucide-react";
+import { Clock, Globe, KeyRound, ShieldCheck, TimerOff, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { MemberDto, SecurityDto } from "@/lib/app/adapters/admin";
 import { useMembers, useRemindMfa, useUpdateSecurity, useWorkspaceSecurity } from "@/lib/hooks/admin";
@@ -51,8 +51,11 @@ export function WorkspaceSecurity({ policy, members }: { policy: SecurityDto["po
       <SettingRow label="Session length" htmlFor="sess" icon={Clock}>
         <div className="flex flex-wrap items-center gap-3 text-sm text-body">
           <Select id="sess" value={String(policy.timeoutHours)} disabled={save.isPending} onChange={(e) => patch({ timeoutHours: Number(e.target.value) }, `Sessions now end after ${e.target.value} hour${e.target.value === "1" ? "" : "s"}`)} className="w-36">{["1", "8", "24"].map((h) => <option key={h} value={h}>{h} hour{h === "1" ? "" : "s"}</option>)}</Select>
-          Members are signed out after this much inactivity.
+          Members sign in again this long after they last signed in.
         </div>
+      </SettingRow>
+      <SettingRow label="Idle sign-out" icon={TimerOff}>
+        <span className="flex items-center gap-3 text-sm text-body"><Switch label="Idle sign-out" checked={policy.idleSignout} disabled={save.isPending} onChange={(v) => patch({ idleSignout: v }, v ? "Idle members are now signed out after 30 minutes" : "Idle sign-out is off")} />Sign members out after 30 minutes without activity, with a warning first.</span>
       </SettingRow>
       <SettingRow label="Allowed email domains" icon={Globe}>
         <form className="grid gap-1.5" onSubmit={add} noValidate>
